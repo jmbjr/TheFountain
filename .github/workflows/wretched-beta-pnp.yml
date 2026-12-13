@@ -76,13 +76,19 @@ jobs:
 
       - name: Build matching PnP and TTS artifacts
         shell: bash
+        env:
+          E1_BETA_SITE_BASE_URL: ${{ vars.E1_BETA_SITE_BASE_URL }}
         run: |
           SHORT_SHA="${GITHUB_SHA::12}"
           python tools/export_wretched_beta_pnp.py --git-sha "$GITHUB_SHA"
           PNP_PDF="wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-pnp-${SHORT_SHA}.pdf"
           PNP_MANIFEST="wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-pnp-manifest-${SHORT_SHA}.json"
           python tools/verify_wretched_beta_pnp.py --pdf "$PNP_PDF" --manifest "$PNP_MANIFEST" --git-sha "$GITHUB_SHA"
-          python tools/export_wretched_beta_tts.py --git-sha "$GITHUB_SHA"
+          # The default production URL derives from the current repository.
+          # A configured site URL supports custom domains and sandbox isolation.
+          SITE_BASE="${E1_BETA_SITE_BASE_URL:-https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}}"
+          TTS_ASSET_BASE="${SITE_BASE%/}/wretched-demesne/beta/tts/assets"
+          python tools/export_wretched_beta_tts.py --git-sha "$GITHUB_SHA" --asset-base-url "$TTS_ASSET_BASE"
           TTS_JSON="wretched-demesne-scenario-01-beta-tts-${SHORT_SHA}.json"
           TTS_MANIFEST="wretched-demesne-scenario-01-beta-tts-manifest-${SHORT_SHA}.json"
           TTS_ZIP="wretched-demesne-scenario-01-beta-tts-${SHORT_SHA}.zip"
@@ -90,7 +96,8 @@ jobs:
             --save "wretched-demesne/beta/downloads/$TTS_JSON" \
             --manifest "wretched-demesne/beta/downloads/$TTS_MANIFEST" \
             --asset-dir "wretched-demesne/beta/tts/assets/${SHORT_SHA}" \
-            --git-sha "$GITHUB_SHA"
+            --git-sha "$GITHUB_SHA" \
+            --asset-base-url "$TTS_ASSET_BASE"
           STAGE="$(mktemp -d)"
           mkdir -p "$STAGE/assets"
           cp "wretched-demesne/beta/downloads/$TTS_JSON" "$STAGE/"
@@ -102,6 +109,7 @@ jobs:
             --manifest "wretched-demesne/beta/downloads/$TTS_MANIFEST" \
             --asset-dir "wretched-demesne/beta/tts/assets/${SHORT_SHA}" \
             --git-sha "$GITHUB_SHA" \
+            --asset-base-url "$TTS_ASSET_BASE" \
             --zip "wretched-demesne/beta/downloads/$TTS_ZIP"
           printf '{"git_sha":"%s","artifact":"%s","save":"%s","manifest":"%s"}\n' "$GITHUB_SHA" "$TTS_ZIP" "$TTS_JSON" "$TTS_MANIFEST" > wretched-demesne/beta/tts-build.json
           printf '{"git_sha":"%s"}\n' "$GITHUB_SHA" > wretched-demesne/beta/build.json
@@ -218,16 +226,9 @@ jobs:
           versions.insert(0,{"git_sha":sha,"short_sha":short,"label":"Build "+short,"path":"./web/"+short+"/index.html"})
           path.write_text(json.dumps({"format":"wretched-beta-versions.v1","current":sha,"versions":versions},indent=2)+"\n")
           PY
-          SHORT_SHA="$SHORT_SHA" python - <<'PY'
-          import os, re
-          from pathlib import Path
-          path=Path("wretched-demesne/beta/index.html")
-          html=path.read_text()
-          short=os.environ["SHORT_SHA"]
-          html=re.sub(r'wretched-demesne-scenario-01-beta-pnp-[^"]*\.pdf', f'wretched-demesne-scenario-01-beta-pnp-{short}.pdf', html)
-          html=re.sub(r'wretched-demesne-scenario-01-beta-tts-[^"]*\.zip', f'wretched-demesne-scenario-01-beta-tts-{short}.zip', html)
-          path.write_text(html)
-          PY
+          # Finalize links in both the landing page and the new versioned copy.
+          # Only the just-generated versioned page is writable; history is immutable.
+          python tools/wretched_beta_html.py --git-sha "$GITHUB_SHA"
 
       - name: Stage immutable output, verify build identity
         shell: bash
@@ -244,7 +245,11 @@ jobs:
           git -C "$RELEASE_DIR" config user.name "TheFountain Beta Publisher App"
           git -C "$RELEASE_DIR" config user.email "beta-publisher@users.noreply.github.com"
           git -C "$RELEASE_DIR" add -A
-          git -C "$RELEASE_DIR" diff --cached --check
+          # Old and new immutable renderers can contain existing blank lines
+          # at EOF: a whole-tree git whitespace check would reject valid
+          # orphan output without identifying a release integrity problem.
+          # Validate manifests/source identity instead; never rewrite history.
+          python tools/beta_release_history.py verify --site "$RELEASE_DIR" --source-sha "$GITHUB_SHA"
 
       - name: Mint dedicated publisher GitHub App token (protected environment)
         uses: actions/create-github-app-token@v3
