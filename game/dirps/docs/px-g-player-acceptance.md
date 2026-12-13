@@ -89,11 +89,7 @@ Also record:
 
 ### Human acceptance status
 
-**PENDING.**
-
-A human PASS should be recorded on the PX-G PR or issue #190 with the device/browser and any material observations.
-
-If the human pass finds a player-experience defect, fix that defect before closing #190. Do not mark the checklist PASS merely because automated CI is green.
+**PASS** · [Human verdict on #190](https://github.com/jmbjr/TheFountain/issues/190#issuecomment-6281902653) and [final confirmation](https://github.com/jmbjr/TheFountain/issues/190#issuecomment-6281943062) accepted the deployed Scenario 01 after PR #197. This records the reported outcome. Device and browser details were not included in the final verdict. Future improvements require separate scope.
 
 ## Closure
 

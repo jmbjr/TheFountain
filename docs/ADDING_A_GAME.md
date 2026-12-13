@@ -1,5 +1,7 @@
 # Adding a Game to TheFountain
 
+For a first design conversation start with [one player decision](project/START.md). Use [working examples and the sidecar exercise](project/BLOCKS.md) before choosing a reference. DIRPS demonstrates experimental mechanics alongside DODGE. Wretched demonstrates physical target parity. Neither game is a required template for gameplay.
+
 This is the repository-specific onboarding guide for adding a new game or a major new game implementation to TheFountain.
 
 It assumes the implementation targets DODGE and follows the portable lifecycle defined by the DODGE implementation guide:

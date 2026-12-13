@@ -1,5 +1,7 @@
 # Bug 001: The Entrance Branch Topology Hack
 
+> Historical observation. The preserved reference now limits exploration origins. See [the restart record](../docs/archive/RESUME.md) before using this example for a new design.
+
 ## Summary
 
 During a deterministic Wretched Demesne Beta playtest, the player explored deeply into the cave, deliberately backtracked all the way to the Cave Mouth, and then chose **Explore** again.

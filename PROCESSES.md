@@ -6,6 +6,10 @@ This document is the working adapter between game-domain leadership and implemen
 
 It is deliberately not a project history. `HISTORY.md` records what happened; this file records the practices we want to repeat.
 
+## Collaboration before implementation
+
+Start with the [working agreement](docs/project/WORK.md) for attribution, optional offers and review. See the [decision record](docs/project/DECISIONS.md) before reviving a prior approach. A game-local paper or Python test can precede registration. Record its limits in the [handoff](docs/project/HANDOFF.md). The Design Lead owns player intent and priority. The Integration Lead alone merges upstream. Sammy and Engineering AI assist those roles and identify their voice when writing.
+
 ## Roles and authority
 
 ### Design Lead
@@ -295,6 +299,8 @@ Master convergence issue: #NNN
 This makes the next implementation turn deterministic and keeps review knowledge out of chat history.
 
 ## Scenario 2 starting checklist
+
+Parked until deliberately selected. Check the [archived Design Lead choices](docs/archive/RESUME.md) first.
 
 When the revised Wretched design becomes Scenario 2, start here rather than copying Scenario 1 code:
 
