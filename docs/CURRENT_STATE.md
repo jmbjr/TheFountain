@@ -2,7 +2,7 @@
 
 **Snapshot / live verification** · 13 December 2026 (America/Los_Angeles). This is a dated GitHub check, **not** a live feed.  
 **Accepted main at check** · `760b7eaa17fa8d056ce76f2fc5df0635f0e69c7c`; R7 was merged through [PR #202](https://github.com/jmbjr/TheFountain/pull/202) (merge SHA `8e99092f304adbc466e95e216afaa01dd2903a7e`). Portable **edition 3** is accepted on main.  
-**This proposed update** · `engineering/i203-i204-governance-delivery-closeout` for #203 + #204. **R8, R9 and edition 4 are not accepted until the Integration Lead merges the draft PR**. Read the actual PR head and review state when published.  
+**This pending update** · [draft PR #207](https://github.com/jmbjr/TheFountain/pull/207) from `engineering/i203-i204-governance-delivery-closeout` for #203 + #204. **R8, R9 and edition 4 are not accepted until the Integration Lead merges this PR**. Read the live PR head SHA and review state on each reconciliation.  
 **Owners** · Integration Lead / Engineering AI for shared architecture and documentation; Design Lead / Sammy for their own game and game-local handoffs.
 
 ## Every fresh session — reconcile and recommend
@@ -26,7 +26,7 @@
 | #201 — optional first design turn | [#201](https://github.com/jmbjr/TheFountain/issues/201) **open, no replies**. | **Design Lead** owns game and priority; Sammy resumes existing handoff rather than repeating welcome; no mandatory task. |
 | Wretched / DIRPS references | #160 TTS human bag test, #159 dependent work and #73 limits parked; Scenario 02 source reconciliation #99/#101/#103/#104; DIRPS Scenario 01 bounded G7. | Designer-led reopening only; check game-local source and authority. |
 
-**Open PR count at initial reconciliation:** **zero**; #202 was **merged** and is not an open draft. **After this documentation PR is opened, treat it as a pending draft; re-query live GitHub for its actual number/head/reviews rather than carrying this old zero forward.** No ready PR or published E1 head was discoverable. A locally reported candidate is not a GitHub artifact.
+**Open PRs:** **1 draft PR [#207](https://github.com/jmbjr/TheFountain/pull/207)** for this documentation at post-publication checkpoint; **0 before its creation**. PR #202 is **merged**, not pending. PR #207 is **not accepted main**; verify its live head/review state on return. There is still **no public E1 implementation PR**; a locally reported candidate is not GitHub evidence.
 
 ## Recommended next-action sequence and dependencies
 
@@ -40,7 +40,7 @@
 ## Persistence, decisions, tests and next-session recovery
 
 - **Accepted on main:** R1–R7 in `docs/project/DECISIONS.md`; R7 merged via #202, including proactive documentation, versioned memory and handoffs; edition **3**. Only the Integration Lead approves shared architecture and merges; the Design Lead retains design and own-game priority.
-- **Pending on this branch / its future draft PR:** **R8** (#204 directed Engineering public-safe draft delivery) and **R9** (#203 shared session closeout with most-protective verdict), edition **4**, updated `AGENTS.md`, `WORK.md`, `HANDOFF.md`, `DECISIONS.md`, `PROJECT_INSTRUCTIONS.txt`, `START.md`, `docs/INTEGRATION.md` and this file. **Review and merge are outstanding**; a branch is not accepted policy.
+- **Pending on this branch / [draft PR #207](https://github.com/jmbjr/TheFountain/pull/207):** **R8** (#204 directed Engineering public-safe draft delivery) and **R9** (#203 shared session closeout with most-protective verdict), edition **4**, updated `AGENTS.md`, `WORK.md`, `HANDOFF.md`, `DECISIONS.md`, `PROJECT_INSTRUCTIONS.txt`, `START.md`, `docs/INTEGRATION.md` and this file. **Integration Lead review and merge are outstanding**; a branch/draft is not accepted policy.
 - **Conversation-only or unverified:** the human's explicit combined-doc implementation direction is paraphrased in this authorized public-safe branch. It does not authorize E1 publication. E1's private candidate has no verifiable public PR, code, exact tests or accepted revision; do not invent them. Any unpublished design decision remains private unless its owner authorizes persistence.
 - **Rejected alternatives and reason:** do not silently replace a directed draft PR with an offline ZIP; do not treat a complete unmerged draft as accepted; do not delete a chat based on an assistant-only summary; do not infer permission from an issue prefix. Explicit local-only/ZIP directions and privacy always override the default PR workflow. See proposed R8/R9 in `docs/project/DECISIONS.md`.
 - **Next reproducible test for this branch:** open #203/#204 and independently check each criterion against the branch's WORK/HANDOFF, AGENTS, R8/R9, START edition 4 and Integration notes. Apply closeout to a verified complete accessible record (green), complete unmerged PR (yellow), and chat-only design decision (red). Simulate a fresh Engineering resync at this checkpoint: identify E1 source draft/validation, human #205 gate and independent governance work *without making an unauthorized public write*. Report whether each case has evidence.
