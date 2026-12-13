@@ -21,6 +21,20 @@ Read `docs/project/HANDOFF.md` for task-specific handoffs. `docs/CURRENT_STATE.m
 3. Prefer the current game or a pending next test. Explain relevant offers by number, benefit, reason, blockers and finish condition. The designer can choose, reorder, pass or try a new idea. If they already chose, proceed within that choice. A first-session offer counts as an invitation to make their game. Skip it after a first turn exists.
 4. If access fails or the search is partial, say **queue unverified**. Continue from the latest shared note or play a turn locally. Never infer an empty queue or successful write. Publish only within explicit human authorization.
 
+## Engineering startup and directed delivery · #204
+
+At each Engineering startup, resync, task switch and handoff, inspect live accepted main, ROADMAP, [CURRENT_STATE](../CURRENT_STATE.md), all relevant `[Integration]` issues/replies and `[Design]`/`[Discussion]` decisions, **active PRs including drafts and review state**, and recently merged/closed work. Always report **recommended next action | owner | evidence | hard prerequisite, preferred order or independent work | blocker and smallest unblock step**. Recheck old snapshots; state **queue unverified** when any required search or source is incomplete.
+
+- A **hard prerequisite** prevents an identified step. Example: E1's human [#205](https://github.com/jmbjr/TheFountain/issues/205) disposable test and production protection gate blocks **activation and collaborator write access**, **not** preparing E1 code or a draft PR. Name missing evidence, responsible owner and the exact blocked step.
+- A **preferred order** expresses risk/priority, not impossibility. E1 before E2 rollout is roadmap preference; do not invent an unverified technical dependency on isolated planning.
+- **Independent work** can run in parallel: #203/#204 shared documentation versus E1 development/validation; E3 validator work is separately schedulable with direction.
+
+**Explicit, direct, scoped Integration Lead instruction to implement a public-safe Engineering task** includes authorization for ordinary delivery: verify main and CI/publication effects; create/reuse an `engineering/*` branch in TheFountain; implement, test and **commit code with relevant documentation/decisions/handoff**; open/update a **draft PR to main**; return the **PR URL, exact head SHA, checks, gaps, blocker and next human owner**. Revise only in that scope. A draft gives no right to merge, deploy, alter protections or approve architecture. Stop and report a blocker if a publication would expose private material or trigger unsafe automation. This rule does not retroactively authorize the private E1 candidate.
+
+When the Integration Lead directs **“work on the next priority”**, choose **one** clearly scoped, public-safe, authorized, unblocked task using human priorities and real dependencies. Explain why that task, and stop there. If priority ties, scope or authorization are ambiguous, ask **one focused question**. A **status check, resynchronization, roadmap item, issue prefix, issue relay, planning discussion or assistant suggestion alone** authorizes **no implementation or public write**. The designer-led Sammy queue and game-local branches are unchanged.
+
+An explicit **local-only experiment stays local**. Supply an **offline ZIP only if requested for offline use**; never silently replace a requested draft PR with one. If draft delivery fails, preserve the work, identify the exact failed/unverified step, owner and smallest unblock action; do not claim PR delivery.
+
 ## Which issue should I open?
 
 | Exact prefix | Purpose | Who sets priority |
@@ -42,6 +56,25 @@ Use one matching `state:` label where available and an attributed update for eac
 | Design review | Try the specific revision, record the verdict and address revisions. |
 | Integration review | Mark the PR ready and submit scope, evidence and unresolved impacts. |
 | Closed | Preserve the result and rationale. Distinguish delivered, declined and deferred. Record any restart condition. |
+
+## Shared session closeout · #203
+
+**Trigger for either human and either assistant:** “Perform session closeout. Is this conversation safe to delete?” Apply it to **implementation, strategy-only and design sessions**. Closeout produces a recommendation, not permission to delete, archive, publish, review, merge or close an issue. The **human retains the final deletion decision**; private game material stays private.
+
+1. **Reconcile live state:** main SHA/accepted docs, all relevant issues/replies, active PRs including draft/review state, recent merges/closures and task/game handoffs; identify what is **accepted on main**, **pending in a branch/PR** and **conversation-only**. Check any uploaded source edition and discrepancies.
+2. **Verify preservation and successor access:** explicit decisions and human authority/source, rationale, rejected alternatives and reasons, deferrals/reopen triggers, discoveries and changed assumptions, test evidence with exact revision, files/artifacts/required playable examples, open questions, owners, blockers and **one reproducible next test/action**. A securely preserved private record must be available to its authorized successor; do not make it public just to obtain green.
+3. **Choose the most protective applicable verdict:** **🟢 Safe to delete** only if *all* essential material is independently verified, preserved and accessible and a fresh chat can resume from it; **🟡 Archive for now** if recorded but review, merge, documentation, access check or verification remains; **🔴 Retain** if an essential decision, artifact, draft or context is only in chat or would be lost. A **fully documented unmerged PR is yellow**; a **conversation-only design decision is red**. Missing access or contradictory records preclude green; if loss cannot be excluded, red.
+4. **Respond using [HANDOFF closeout format](HANDOFF.md):** verdict, evidence (paths, exact SHAs/PRs, authorized private record), gaps, owner, smallest next action and a fresh-session replay (last decision, **why**, **who** and **next test**). Do not claim unverified tests or persistence.
+
+### Closeout acceptance walkthroughs — illustrative, not live game decisions
+
+| Scenario | Verdict | Verified resume evidence / next action |
+|---|---|---|
+| **Complete accepted game-local handoff** | **🟢 Safe to delete** | A *hypothetical* `Late Ferry v2` handoff exists on a verified, accessible main revision. Its recorded last decision: **test two minutes for timetable inspection**, **because** one minute forced the same failure. **Owner:** Design Lead. **Next test:** replay board-vs-check from the same starting state. A fresh Sammy session using only that record can identify the decision, rationale, owner and next test, without the old chat. This example does **not** assert such a game document actually exists. |
+| **Fully documented, unmerged draft PR** | **🟡 Archive for now** | Engineering's draft has all decisions, evidence and handoff on branch, but Integration Lead review/merge is pending. Cite its actual PR URL, head SHA, reviewer and recheck-after-merge action. Recorded is not accepted. |
+| **Design decision only in chat** | **🔴 Retain** | Design Lead discarded a timer with a reason, but no verified, authorized successor-accessible handoff contains it. Preserve owner, decision, rationale and next test in approved private/game-local memory; then reassess. |
+
+If conditions overlap, choose the **most protective** verdict. Inability to read essential records and conflicting authority never produce green.
 
 ## Documentation is part of the definition of done
 

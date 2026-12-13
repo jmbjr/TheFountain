@@ -1,6 +1,6 @@
 # Make your game with Sammy
 
-**TheFountain · Shared project edition 3 · 12 December 2026**
+**TheFountain · Shared project edition 4 · 13 December 2026**
 
 > Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
 
@@ -40,6 +40,6 @@ A useful ending sounds like “We kept the hidden destination and dropped the ti
 | HANDOFF.md | Leave a playable example, decision and next step. |
 | PROJECT_INSTRUCTIONS.txt | Shared instructions for both assistants. |
 
-**Live resume point** · [docs/CURRENT_STATE.md](../CURRENT_STATE.md) tracks the cross-project status, outstanding questions, publication state and next implementation. Unlike the six portable files it must be checked live; a phone copy can become stale.
+**Live resume point** · [docs/CURRENT_STATE.md](../CURRENT_STATE.md) tracks the cross-project status, outstanding questions, publication state and next implementation. For Engineering delivery/next-task selection see [WORK.md](WORK.md). Either human may request **“Perform session closeout. Is this conversation safe to delete?”**; both assistants follow [WORK](WORK.md) and [HANDOFF](HANDOFF.md) to recommend 🟢/🟡/🔴 with verified evidence. Only the human decides deletion. Unlike the six portable files it must be checked live; a phone copy can become stale.
 
 The accepted copy lives in `jmbjr/TheFountain` on `main` under `docs/project/`. A PR copy is provisional. Downloaded files do not update automatically; after this edition is merged, refresh the six uploaded sources and project instructions as described in `docs/INTEGRATION.md`. Documentation maintenance is part of done, subject to publication authorization. The Design Lead directs design and priority. The Integration Lead owns platform decisions and alone merges to main.

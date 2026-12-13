@@ -6,7 +6,7 @@
 
 ## Organizational memory · both collaborating pairs
 
-The Integration Lead has directed a persistent documentation operating procedure (R7 in [DECISIONS](docs/project/DECISIONS.md)). Every session reconciles live GitHub against the uploaded sources; both pairs maintain decisions, rejected paths, deferrals, evidence and next steps in version control. The [current-state handoff](docs/CURRENT_STATE.md) carries shared progress between fresh conversations. Documentation accompanies implementation PRs and is part of done; strategy-only documentation PRs require publication authorization. The SOP is proposed until its documentation PR is merged by Integration. This changes no permission, merge or design-acceptance boundary.
+The Integration Lead has directed a persistent documentation operating procedure (R7 in [DECISIONS](docs/project/DECISIONS.md)). Every session reconciles live GitHub against the uploaded sources; both pairs maintain decisions, rejected paths, deferrals, evidence and next steps in version control. The [current-state handoff](docs/CURRENT_STATE.md) carries shared progress between fresh conversations. Documentation accompanies implementation PRs and is part of done; strategy-only documentation PRs require publication authorization. **R7 was accepted on main by merged PR #202.** The separate #203/#204 governance additions (R8/R9) and portable edition 4 are pending until their documentation PR is merged by Integration. This changes no permission, merge or design-acceptance boundary.
 
 ## Engineering backlog · Integration owns these
 
