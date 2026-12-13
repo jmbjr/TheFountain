@@ -35,6 +35,13 @@ When the Integration Lead directs **“work on the next priority”**, choose **
 
 An explicit **local-only experiment stays local**. Supply an **offline ZIP only if requested for offline use**; never silently replace a requested draft PR with one. If draft delivery fails, preserve the work, identify the exact failed/unverified step, owner and smallest unblock action; do not claim PR delivery.
 
+## Engineering PR readiness handoff · R11
+
+- **Draft** = Engineering still owns implementation, test design, failures, negative cases, evidence, documentation and task-specific readiness. A Draft is not an Integration review request.
+- **Ready for review** = Engineering has checked the exact proposed head and completed the task's readiness criteria, with reproducible tests, rejected alternatives, security/compatibility checks, status of every known blocker and a concise review package. Only then use GitHub's **Ready for review** transition to hand the PR to the Integration Lead.
+- **For E1**, the required disposable-repository App publisher, branch-rule/role denial, two-release append, historical integrity, source/race, failed build/deploy and recovery matrix must have real observed evidence. Owner-only production settings can remain pending at review, but missing sandbox verification means the PR **stays Draft** and Engineering gives the smallest next human setup action.
+- The Integration Lead exclusively approves shared architecture, merges to main, activates production rulesets and environments/Pages, and grants collaborator access. **Ready for review never means production verified or permission to merge**. Recheck live PR/review/CI status before reporting handoff.
+
 ## Which issue should I open?
 
 | Exact prefix | Purpose | Who sets priority |

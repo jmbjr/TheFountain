@@ -44,6 +44,10 @@ Human choice: final deletion/archive choice remains with the requester; no autom
 
 Use **the most protective applicable** result. **🟢** needs all essentials verified, preserved and accessible. **🟡** covers recorded but still unmerged/unreviewed/unverified work (including a complete draft PR). **🔴** covers essential chat-only or otherwise lost material, including a game decision made only here. Missing access/conflicting evidence never warrants green and warrants red if loss cannot be ruled out. See WORK's three sample cases and fresh-session replay example. Keep private game material out of public sources unless approved.
 
+### Engineering Draft / Ready for review evidence · R11
+
+Engineering owns Draft preparation. A Ready-for-review handoff states exact head/base SHA, passing required CI, negative and positive tests, reproducible evidence/run URLs, security and cross-game effects, source-only versus production deployment status, unresolved human-controlled gates, rejected alternatives and the exact safe merge/activation sequence. E1 requires the live disposable-repository #205 test matrix, not just source CI. If missing, remain Draft and identify the smallest owner setup step; do not claim a formal review handoff.
+
 ### Engineering handoff next move · #204
 
 Every Engineering startup and handoff ends with **one recommended next action, owner, evidence, hard dependency vs preferred ordering vs independent work, exact blocker and smallest unblock step**. For directed public-safe work return its **draft PR link/head SHA**, checks and gaps; if blocked say which step failed and who unblocks it. Mark accepted-main, pending-PR and conversation-only claims distinctly; a draft is not Integration approval.
