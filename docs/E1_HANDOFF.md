@@ -33,3 +33,14 @@
 - **Implementation preservation:** E1 history helper/tests, beta workflow, conformance workflow and retired unpinned Pages workflow are replayed onto current `main`. Governance R8/R9, closeout and PR-delivery text are inherited rather than reverted; R10 is distinct.
 - **Pre-rebase evidence:** `schema` succeeded at former PR head `0b1acb2cc9841f64f9947d2fe84f5f190236b91e` ([CI run 49112324016](https://github.com/jmbjr/TheFountain/actions/runs/49112324016)). That is **not** a passing check for the rebased head. Re-run the exact new head's CI before requesting integration review. No production publication or role activation is implied.
 - **Next reproducible step:** compare [draft PR #206](https://github.com/jmbjr/TheFountain/pull/206) against updated main; verify its merge base is current main, review E1-only files and doc changes, capture CI check on exact new head, then run the #205 disposable role/release tests before any protected production cutover. Only Integration Lead can merge or change production settings.
+
+
+## Engineering readiness — 13 December 2026
+
+The Integration Lead's directed process is **Draft = Engineering-owned preparation**; **Ready for review = verified Engineering readiness and formal handoff** (R11). PR #206 must remain Draft while #205's independent publisher, role, Pages, release and recovery tests are unverified.
+
+**Read-only baseline:** 77 indexed Beta versions, 10,938 regular files (10,932 immutable), Git tree `520e80138e73d09e8c6937f9d7736714e80994fe`, current source identity `5c095dc0b0c1be4463b2080d1b47ac7e82f66600`, current manifests and TTS paths agree. The source is NOT proof of output migration.
+
+**Engineering improvements:** added offline SHA-256 parity capture/compare, **8 local synthetic tests passed**, added `version-lab.js` to output asset staging, and scoped GitHub App token to the current repository so the identical workflow can run in a sandbox.
+
+**Smallest human unblock:** Integration Lead creates a new, empty, public-safe disposable test repository and shares its URL. The connected GitHub tools do not provide repository creation or admin APIs for App secrets, environments or rulesets, so the required live security and release matrix cannot be completed from this chat without owner setup. See [runbook](E1_SANDBOX_RUNBOOK.md). No production settings are to be modified.

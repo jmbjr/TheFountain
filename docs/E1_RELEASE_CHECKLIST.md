@@ -47,3 +47,10 @@ On build failure, Pages deploy job is skipped; the previously published site rem
 ## Governance and edition reconciliation (PR #206 rebase)
 
 [PR #207](https://github.com/jmbjr/TheFountain/pull/207) merged **R8** (directed Engineering draft-PR delivery) and **R9** (session closeout), with portable guide **edition 4**. This E1 PR preserves those decisions on its new base and allocates **R10** to the distinct PR-documentation resulting-state convention. It advances portable **edition 5** after E1 acceptance. Only GitHub reports the actual state of PR #206; source-merged does not mean Beta publishing or branch rulesets are activated. The earlier E1 CI runs are retained as historical evidence, not rebase-head test results.
+
+
+## Read-only historical baseline and repeatable verification
+
+At `main` commit `40afb5efaddcd568cb5a3674359761c7d5ed9e30` the Beta Git tree was `520e80138e73d09e8c6937f9d7736714e80994fe`: **77** indexed Web versions, **10,938** Beta regular files (**10,932 immutable** Web/download/TTS assets), no Git symlinks, all indexed Web pages present, current catalog/build/TTS SHA `5c095dc0b0c1be4463b2080d1b47ac7e82f66600`, referenced latest TTS downloads present. This is **source-tree evidence**, not evidence of published branch parity. The output branch also carries `version-lab.js`, needed by `lab.html`.
+
+`tools/e1_release_audit.py` captures an immutable-file SHA-256 baseline outside the checkout and compares it against output branch bytes and catalog entries after publishing. Run `python tools/e1_release_audit.py baseline --root . --file ../e1-history-baseline.json`, then `python tools/e1_release_audit.py compare --root ../e1-output --file ../e1-history-baseline.json`. **Eight synthetic local audit tests passed** (append and identical success; tampered/missing asset, missing version, symlink, missing lab script and invalid baseline negative cases). The real #205 App/branch/Pages/roles matrix is unverified. Follow [disposable owner setup and test matrix](E1_SANDBOX_RUNBOOK.md).
