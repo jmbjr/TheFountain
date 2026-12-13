@@ -11,7 +11,7 @@ def asset_prefix(base_url: str, short_sha: str) -> str:
     parts = urlsplit(base)
     if (parts.scheme != "https" or not parts.hostname or parts.username or parts.password
             or parts.query or parts.fragment or not parts.netloc
-            or any(x in {".", ".."} for x in parts.path.split("/")):
+            or any(x in {".", ".."} for x in parts.path.split("/"))):
         raise ValueError("TTS asset base must be an HTTPS site path without credentials, query or traversal")
     return f"{base}/{short_sha}/"
 
