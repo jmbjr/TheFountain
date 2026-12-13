@@ -20,4 +20,6 @@ Drafts may be incomplete. Leave the review sections pending until ready. Request
 - Record the design verdict and its basis (human, relay or delegated scope), or explain why gameplay is unaffected. Distinguish simulation from a human test.
 - Record lasting decisions, changes of direction and how to undo the change. Quote only exact authorized text with provenance.
 
+**R10 documentation convention:** source docs describe the resulting state after acceptance. Keep PR draft/review/closed status in GitHub; separately identify unverified deployment, access and test gates.
+
 Only the Integration Lead approves platform changes and merges into main. Report deployment separately.
