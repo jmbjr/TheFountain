@@ -44,3 +44,12 @@ The Integration Lead's directed process is **Draft = Engineering-owned preparati
 **Engineering improvements:** added offline SHA-256 parity capture/compare, **8 local synthetic tests passed**, added `version-lab.js` to output asset staging, and scoped GitHub App token to the current repository so the identical workflow can run in a sandbox.
 
 **Smallest human unblock:** Integration Lead creates a new, empty, public-safe disposable test repository and shares its URL. The connected GitHub tools do not provide repository creation or admin APIs for App secrets, environments or rulesets, so the required live security and release matrix cannot be completed from this chat without owner setup. See [runbook](E1_SANDBOX_RUNBOOK.md). No production settings are to be modified.
+
+
+## Independent E1 findings and demonstrated local release behavior
+
+**Human source:** Integration Lead passed on three independent review findings from PR #206 head `4c16ba5372947cbdcf8a6f74d36473efc8547386`. All were verified and addressed: the blanket staged whitespace check rejected valid unchanged renderer files; copied version-specific HTML contained stale PnP/TTS SHA and wrong relative download paths; TTS exporter/verifier expected production-only asset URLs. Detailed source evidence, rejected alternatives and negative tests are in [E1_LOCAL_REHEARSAL.md](E1_LOCAL_REHEARSAL.md).
+
+**Rehearsed:** the standalone disposable local bare Git publisher completed orphan creation, first publication, append, ancestry check and historical hash parity (15/15 private fixture tests). [GitHub Actions run 49171876875](https://github.com/jmbjr/TheFountain/actions/runs/49171876875) at `e90f658687c0a000f779a8efc1539c486e2c41bd` passed **297 Python tests** with the actual historical/new renderer blobs, real TTS sandbox-URL exporter/verifier and full Beta-tree staging, showing **77 versions / 10,932 files SHA-256 identical**. These are Git worktrees and scripts on the runner, *not* GitHub-hosted publisher/Pages permission checks. Update the evidence if exact final PR head differs.
+
+**Remaining Engineering blocker / owner:** GitHub App publisher, environment access, branch integrity/authority denial, hosted Pages, failed build, race and recovery matrix in a disposable repository (`#205`). Integration Lead creates an empty public-safe test repository and shares its URL; Engineering then follows [E1_SANDBOX_RUNBOOK.md](E1_SANDBOX_RUNBOOK.md) and retains **Draft** until negative/positive evidence passes. No production settings or merge.
