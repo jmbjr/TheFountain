@@ -1,6 +1,6 @@
 # What can we build with the existing games?
 
-Ask the player question first. Look up one example. Say what it does, what must change for this game and what has yet to be demonstrated. With only the phone copy available, treat code claims as reference examples until the relevant revision is checked.
+Start with the Design Lead’s game. During a draft, try the smallest useful experiment and keep a list of differences. Before integration, show what connects, what remains provisional and what needs help. An unsupported player need is worth reporting even without a design for the missing block. Look up one example. Say what it does, what must change for this game and what has yet to be demonstrated. With only the phone copy available, treat code claims as reference examples until the relevant revision is checked.
 
 ## Pick a starting point
 
@@ -63,5 +63,7 @@ Follow the rule from `game/dirps/scenarios/scenario-01/scenario.json` through th
 This is a planning example outside the registry. It neither extends the schema nor asserts conformance. Check `game/dirps/docs/compatibility-audit.md` for a full example.
 
 **Suspected** means a possible gap. **Exercised** requires execution through a validated game path with evidence. **Candidate** requires evidence of reuse beyond this game and a proposal for review. Only the upstream DODGE process can change the specification.
+
+When a game registers a Python semantic validator, plan for `PROFILE_ID` and `PROFILE_VERSION` to match its declared profile. R5 is approved for TheFountain. Automated module identity checking is still pending. Do not claim a pass from comparing two declarations alone.
 
 For onboarding, follow `docs/ADDING_A_GAME.md`. A paper idea or standalone script has no maturity automatically. G0 is a scaffold with source and audit. G1 verifies schema, G2 generic core checks, G3 game semantics, G4 the resolved model, G5 bounded execution, G6 a consuming target and G7 the whole stated reference scope. Carry evidence for this game at each claim.

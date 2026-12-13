@@ -800,3 +800,7 @@ After G7, PRs #191–197 changed how players encounter and understand The Missin
 ## December 2026 collaboration transition
 
 The new goal is an independent design and prototype handoff. [Decisions](docs/project/DECISIONS.md) record why a choice survives and when to reopen it. The [archive](docs/archive/RESUME.md) reconciles all 37 pre-transition issues and preserves the earlier roadmap, source text and restart conditions. Game code, the three registry entries and old releases remain in place. Review #199 separates proposed operating choices from accepted game design.
+
+### Integration Lead review of #199
+
+The [recorded answers](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835) chose same-repository branches, delegated design acceptance and independent drafts. They parked historical work, retained the Wretched source checkpoint and approved validator identity checks as future engineering work. #201 is an optional first session for the designer’s own game. The [roadmap](ROADMAP.md) tracks release prerequisites, experimental previews and validator enforcement separately from these decisions.

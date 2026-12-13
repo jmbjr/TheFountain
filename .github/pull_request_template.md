@@ -1,22 +1,23 @@
 **Voice** · Design Lead / Sammy / Integration Lead / Engineering AI (choose one)  
 **Human sponsor** · Self if human, otherwise name the sponsoring role  
-**Kind** · Proposal / report / question / decision / relay (choose one)  
+**Kind** · Proposal / report / question / decision / relay / delegated decision (choose one)  
 **Scope** · Game, scenario and revision or experiment ID
 
-## Outcome and boundaries
+**Stage** · Draft / Ready for integration  
+**Issue or handoff** ·  
+**Branch and target** ·
 
-What can a player or collaborator do now? Link the issue or handoff. Identify the base repository and branch, excluded work, other games affected, shared obligations and how to undo the change.
+## Player outcome and next test
 
-## Decisions and sources
+What changed? How can someone try it? What is the next small test?
 
-Identify the human decision, any proposal or assumption, changed direction and the durable record. Attribute summaries. Quote only exact text authorized for this audience with speaker, date and source.
+Drafts may be incomplete. Leave the review sections pending until ready. Request specific shared help through [Integration] when needed. A draft alone does not request Integration attention.
 
-## How to review
+## When ready for review
 
-Give one example, expected and observed results, exact revision tested, commands or manual steps, failure and changed-input evidence, and any checks skipped. For experimental support, state the sidecar status and scope of conformance.
+- Which shared blocks work, what differs and where are sidecar records? Name any impact on other games, dependencies, authority or releases.
+- Which revision was tested? Give expected vs observed results, failure and changed-input examples, and remaining checks.
+- Record the design verdict and its basis (human, relay or delegated scope), or explain why gameplay is unaffected. Distinguish simulation from a human test.
+- Record lasting decisions, changes of direction and how to undo the change. Quote only exact authorized text with provenance.
 
-- [ ] Design verdict on this revision recorded, or explain why gameplay is unaffected.
-- [ ] Lasting decisions captured and incomplete acceptance carried forward.
-- [ ] Integration reviewed target and evidence. Only the Integration Lead merges upstream.
-
-A test merge belongs only in a designated sandbox. Record a release or deployment result separately.
+Only the Integration Lead approves platform changes and merges into main. Report deployment separately.

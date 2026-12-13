@@ -385,6 +385,8 @@ def resolve_context(context, export_contract_path=None):
     ...
 ```
 
+**Approved contract for new implementations (R5).** A Python semantic validator should expose `PROFILE_ID` and `PROFILE_VERSION` matching the required profile ID and version. Record both and test a mismatch. This is a TheFountain implementation decision. [E3](../ROADMAP.md) tracks automated module identity enforcement, including tests for absent or mismatched identities before stage hooks. The generic runner currently compares declaration and source versions only. Do not claim module identity verification from that check. An isolated experiment need not register a validator.
+
 Game/application semantic validators are **not** listed again in `game.json`. Declare them in the DODGE document using `validation.required_profiles` and a `semantic_validator` source. The required profile version must exactly match the referenced semantic-validator source `version`; the generic conformance runner hard-fails a mismatch before importing or invoking the validator. The referenced validator module must expose the TheFountain hooks:
 
 ```python

@@ -10,9 +10,10 @@ Human source and confirmed rules
 Assistant proposals and unconfirmed assumptions
 Before → choice → after
 What we tried, what failed, why we stopped or changed course
-What the Design Lead accepted or declined, with date and version
+Verdict, date and revision, including who decided and the basis of any delegation
 What remains open, who decides it and what would reopen a parked idea
-Next small step and any requested help
+Next session starts with this one test or question
+Requested help, if any, with the player need and what can proceed independently
 ```
 
 ### If there is a prototype
@@ -33,4 +34,4 @@ For each new rule, give its authoritative source, the nearest DODGE or DIRPS pat
 
 ### Finish the review
 
-Sammy asks for a verdict on the specific revision. Capture the human’s approval to share before posting a quote. Record design acceptance separately from Integration's technical review. If the outcome is a pause, preserve the reason and restart condition. Keep a versioned copy of any lasting change. A new collaborator should be able to repeat the example without opening the original conversation.
+Record a direct design verdict, an authorized relay or Sammy’s decision within explicitly delegated scope for the specific revision. Name which one. Give the next session one action to try before any wider planning. Capture the human’s approval to share before posting a quote. Record design acceptance separately from Integration's technical review. If the outcome is a pause, preserve the reason and restart condition. Keep a versioned copy of any lasting change. A new collaborator should be able to repeat the example without opening the original conversation.

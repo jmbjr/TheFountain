@@ -9,6 +9,9 @@ title: "[Discussion] "
 **Kind** · Proposal / report / question / decision / relay (choose one)  
 **Scope** · Game, scenario and revision or experiment ID
 
+**Routing** · Use [Integration] for platform help, [Design] for a human design question or [Discussion] for a shared topic. Replace the default title prefix accordingly.  
+**State** · Offered / Active / Held / Blocked / Design review / Integration review / Closed  
+**Depends on** · None or issue references  
 **Requested from** ·  
 **Question or status** ·
 
@@ -18,4 +21,4 @@ Separate verified observations, assistant suggestions and unresolved assumptions
 
 ## Consequences and next step
 
-What is blocked? What can continue independently? Where should the lasting decision and rationale be recorded before closure?
+What player need is unmet? A short example is sufficient even without an implementation proposal. What is blocked? What can continue independently? Where should the lasting decision and rationale be recorded before closure?

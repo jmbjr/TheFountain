@@ -6,7 +6,7 @@ Start with the [current project](../project/START.md) and [decisions](../project
 
 ## Which work was left open?
 
-The transition proposes to archive thirteen issues outside the active schedule, and close one delivered item. Archiving preserves reopen criteria. It does not certify the feature. Reopen the relevant thread, link this checkpoint and record the new objective when it becomes a priority. If the scope changes, open a smaller successor.
+The transition parked thirteen issues outside the active schedule and closed one delivered item. Archiving preserves reopen criteria. It does not certify the feature. Reopen the relevant thread, link this checkpoint and record the new objective when it becomes a priority. If the scope changes, open a smaller successor.
 
 | Issue | What to retain | Restart condition |
 |---|---|---|
@@ -20,7 +20,7 @@ The transition proposes to archive thirteen issues outside the active schedule, 
 | [#159](https://github.com/jmbjr/TheFountain/issues/159) | Card typography and wrapping were cramped. | Resume after the #160 in-app check. Compare long cards at normal zoom without deck regressions. |
 | [#160](https://github.com/jmbjr/TheFountain/issues/160) | Fix merged. Human bag test outstanding. The old request to keep the issue open protected this test. Its acceptance condition survives the pause. | Restore as an active blocker before resuming TTS release work. Test below. |
 | [#170](https://github.com/jmbjr/TheFountain/issues/170) | **Delivered** by #171. See §15.3 evidence in [onboarding](../ADDING_A_GAME.md) and [worked G2 audit](../../game/dirps/docs/g2-core-validation.md). | Revisit only if the evidence contract changes. |
-| [#173](https://github.com/jmbjr/TheFountain/issues/173) | #172 and #174 enforce declared profile/source versions before loading. A further module identity check remains optional and unresolved. | Integration identifies a concrete mismatch risk or changes the repository contract. |
+| [#173](https://github.com/jmbjr/TheFountain/issues/173) | #172 and #174 enforce declared profile/source versions before loading. R5 subsequently approved executable module identity verification for TheFountain. | [E3](../../ROADMAP.md) tracks implementation and negative tests. |
 
 ## Wretched Demesne · The Cave
 
@@ -46,7 +46,7 @@ Load the Beta at `wretched-demesne/beta/`. Recover the Ancient Power Cell, activ
 
 ## Wretched Demesne · Scenario 02
 
-Reserved sibling only. [The first #104 reply](https://github.com/jmbjr/TheFountain/issues/104#issuecomment-5937971961) selects #99 and #101 and retires routine draw-to-five. Four designated class-specific Backpack slots per character at prototype start. The character sheet represents current availability. General loot stays separate. The deck represents preparation and progression.
+Reserved sibling only. R6 retains this checkpoint. No new authoritative material was identified in the transition review. Informal brainstorming adds no rules. Source reconciliation is a possible future project only if the designer chooses it. [The first #104 reply](https://github.com/jmbjr/TheFountain/issues/104#issuecomment-5937971961) selects #99 and #101 and retires routine draw-to-five. Four designated class-specific Backpack slots per character at prototype start. The character sheet represents current availability. General loot stays separate. The deck represents preparation and progression.
 
 [The map reply](https://github.com/jmbjr/TheFountain/issues/104#issuecomment-5957935890) specifies the whole connected layout face down with visible connections. #103 allows a visible room name or ID. Explore reveals an existing connection. Move uses revealed rooms. Keep the graph fixed initially. The attached `Wretched_Demesne_Map_Room_System_v0.2.pdf` needs independent review before claiming fidelity. No separate PDF copy is included.
 
@@ -72,4 +72,4 @@ All 23 previously closed issue numbers are mapped here. They supply context for 
 | #169, #174 | Validate the literal PR revision and fail on a mismatched declared validator source version. |
 | #163, #178, #190 | Technical conformance, gameplay and human acceptance are separate claims. DIRPS met all three within the stated bounds. |
 
-For issue N use `https://github.com/jmbjr/TheFountain/issues/N`. Review #199 collects transition questions. Historical conclusions based on open questions stay provisional until the appropriate human records a verdict.
+For issue N use `https://github.com/jmbjr/TheFountain/issues/N`. See the [six recorded answers](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835) and [current decisions](../project/DECISIONS.md) for changes since the snapshot.

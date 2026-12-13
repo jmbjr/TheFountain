@@ -1,30 +1,27 @@
 ---
-name: Offer work to Sammy
-about: Offer a bounded task for the Design Lead to prioritize
+name: Sammy task or offer
+about: Begin your own game work or offer an independent task
 title: "[Sammy] "
 ---
 
 **Voice** · Design Lead / Sammy / Integration Lead / Engineering AI (choose one)  
 **Human sponsor** · Self if human, otherwise name the sponsoring role  
-**Kind** · Proposal / report / question / decision / relay (choose one)  
+**Kind** · Proposal / report / question / decision / relay / delegated decision (choose one)  
 **Scope** · Game, scenario and revision or experiment ID
 
-**State** · Offered  
-**Integration sponsor and evidence of authorization** ·  
-**Decision owner for priority** · Design Lead
+**Origin** · Design Lead initiative / Integration offer  
+**State** · Active if chosen, otherwise Offered  
+**Priority owner** · Design Lead  
+**Depends on** · None or issue references
 
-## Player benefit and why Sammy
+## What should a player be able to do?
 
-What would change for a player? Why can this be tried independently? What will the designer learn?
+Describe the decision and one example. For an offer, explain why Sammy can work independently. For your own game start with the designer’s goal.
 
-## Scope and boundaries
+## Boundaries and evidence
 
-Inputs and reference example, allowed changes, excluded shared work, dependencies and any blocker.
+What stays inside this game? Which existing block might help? What is unknown or needs Integration? Include one way to try it.
 
-## What to return
+## Next move
 
-One example turn, expected result, test or review evidence and any question for Integration.
-
-## Design Lead choice
-
-Await a human decision to accept, reorder, hold, decline or work on a new idea. Add an attributed update when it changes. Quote only authorized exact words with speaker, date and source. Label paraphrases and proposals.
+Name one small test. The designer can continue, hold, redirect or pass. For a decision give its source and scope. Do not publish private design details without permission.

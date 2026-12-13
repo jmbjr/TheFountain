@@ -8,7 +8,7 @@ It is deliberately not a project history. `HISTORY.md` records what happened; th
 
 ## Collaboration before implementation
 
-Start with the [working agreement](docs/project/WORK.md) for attribution, optional offers and review. See the [decision record](docs/project/DECISIONS.md) before reviving a prior approach. A game-local paper or Python test can precede registration. Record its limits in the [handoff](docs/project/HANDOFF.md). The Design Lead owns player intent and priority. The Integration Lead alone merges upstream. Sammy and Engineering AI assist those roles and identify their voice when writing.
+Start with the [working agreement](docs/project/WORK.md) for attribution, optional offers and review. See the [decision record](docs/project/DECISIONS.md) before reviving a prior approach. A game-local paper or Python test can precede registration. Record its limits in the [handoff](docs/project/HANDOFF.md). The Design Lead owns intent and priority, may delegate game-specific acceptance to Sammy and may originate work independently. Distinguish a relayed verdict from a delegated one. Both need scope and revision. Use direct `sammy/*` branches. Isolated drafts can be incomplete without requesting Integration attention. Escalate shared needs and show compatibility or explicit gaps before requesting review. Engineering AI audits missing approval and drift. Only the Integration Lead decides platform changes and merges to main.
 
 ## Roles and authority
 

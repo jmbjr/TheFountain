@@ -1,17 +1,22 @@
 # Direction and decision record
 
-**Mission** · Help a designer take a new game from one player decision to an independently tested example that another person can understand, reproduce and integrate. The first milestone is a handoff that works without its original chat. The Design Lead picks the game.
+**Mission** · A designer and Sammy can build a game independently and hand off a result someone else can reproduce without their chat. Start with their own idea. Keep the reason for every important pivot.
 
-**How to read this record** · The operating rules apply when accepted on main. Historical entries summarize repository evidence. Proposals, hypotheses and unresolved questions carry no implied human approval. Check the latest version and relevant source before reusing a decision.
+## Decisions from #199 · 12 December 2026
 
-## Current operating rules
+**Owner** · Integration Lead, summarized by Engineering AI. The six answers in GitHub #199, comment 7665710835, supersede the original proposed defaults. Approval of direction is separate from delivery. The Design Lead still owns the game.
 
-| ID | Decision and reason | When to reconsider |
+| ID | Decision and rationale | Boundary or revisit condition |
 |---|---|---|
-| C01 | Separate design authority from integration authority. A designer can revise play independently. Integration owns changes affecting existing consumers and release obligations. | Both leads explicitly change the division of responsibility. |
-| C02 | Begin with shared files, dialogue and voluntary work offers. A GitHub account or development install is unnecessary for a first turn. | The designer wants a direct PR and the integration boundary has been tested. |
-| C03 | Use versioned records for lasting decisions. Issues carry offers, questions, status and review. Record dead ends because an attractive idea can recur across sessions. | A different durable system preserves rationale, attribution and reversals as well as the source. |
-| C04 | A one-off transformation or Python experiment is welcome for learning. Shared outputs must preserve the meaning of the same inputs across consumers. | A proposed replacement demonstrates equivalent authority, reproducibility and cost across the affected targets. |
+| R1 | Work directly in TheFountain on `sammy/*` branches with draft PRs for independent iteration. No forks. Only Integration Lead merges to main. | The two main rulesets were disabled at review. Fix and verify release automation and access before write onboarding. Branch names alone cannot enforce authority. |
+| R1a | Keep accepted Stable, integrated Beta and self-service Experimental previews distinct. The designer should see the result without waiting for a reviewer. | Early engineering priority. Until deployed, use local tests. Preserve only the latest successful preview per active PR. Clean up when closed. |
+| R2 | Permit the Design Lead’s verdict by relay or explicit delegation to Sammy within design scope. Requiring a separate GitHub approval would obstruct work under one account. | Record decision basis and revision. Revisit human confirmation if attribution breaks down. Engineering AI audits drift and missing approvals. Platform decisions stay with Integration Lead. |
+| R3 | Both pairs can start, offer, decline and prioritize work. Game-local drafts may evolve toward compatibility. Use existing blocks, record gaps and explain shared needs early. | A draft alone calls for no Integration action. Ask for help when needed, even without a proposed solution. Review compatibility at integration. The optional welcome offer replaces the earlier empty-queue suggestion. |
+| R4 | Keep #160, #159 and #73 parked. They are outside the first game experiment. | Reopen #160 before Wretched TTS release work. The human bag test precedes #159. Ask the designer about #73 before treating physical quantities as limits. |
+| R5 | Adopt an executable ID and version check for registered semantic validators in TheFountain to catch mismatches across contributors. | Enforcement pending. Require negative tests before claiming it works. DODGE remains language independent. Defer validator content hashing. |
+| R6 | Keep the historical checkpoint. Integration reported no additional authoritative changes. Informal brainstorming adds no requirements. | Only if Wretched resumes, reconcile the map PDF and later authoritative material with #99, #101, #103 and the replies in #104. |
+
+**Earlier rationale (C01–C04)** · Separate creative and platform decisions. A first turn can use conversation and local files. The agreed direct contribution path is R1. Keep durable choices beside versioned sources and use issues to communicate. A one-off transformation may answer a prototype question. Any integrated implementation must preserve meaning across all affected targets.
 
 ## Decisions inherited from the games
 
@@ -25,7 +30,7 @@
 | D06 | Evaluate human understanding separately. #190 and #160. | DIRPS passed a human playthrough. Wretched TTS still lacks in-app confirmation for the bag fix. Automated checks answer different questions. |
 | D07 | Keep design revisions scoped. #99–104 and PR #142. | The Cave preserves the solo linear reference and its hand. A future Wretched variant has a persistent sheet, four Backpack slots and a laid-out face-down map. These choices stay in Wretched. |
 
-Detailed history and restart conditions are in `docs/archive/RESUME.md` and `HISTORY.md`. Transition proposals are tracked in #199. The accepted version of this file should carry any later changes to shared direction.
+Detailed history and restart conditions are in `docs/archive/RESUME.md` and `HISTORY.md`. Record later changes to shared direction here.
 
 ## Record a pivot when it happens
 

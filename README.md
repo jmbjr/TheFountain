@@ -1,13 +1,17 @@
 # TheFountain
 
-Build a game with a designer, try one decision, and hand the result to someone who can reproduce it. **The Design Lead chooses what to make next.** The shared project is ready for paper tests and local experiments without a development setup.
+**Design Lead?** Once access is ready, send Sammy this one line.
+
+> Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
+
+Choose your own game. Try a turn, see what changes, then decide what to build. Returning players start from the last decision. No existing game is assigned.
 
 [Start here](docs/project/START.md) · [Play the examples](https://jmbjr.github.io/TheFountain/) · [Current direction](ROADMAP.md) · [Project files](docs/project/)
 
 | I want to… | Start with |
 |---|---|
 | Make a new game with Sammy | [First working session](docs/project/START.md) and [examples you can adapt](docs/project/BLOCKS.md) |
-| See work offered to Sammy | [Open offers](https://github.com/jmbjr/TheFountain/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20Sammy) and [how to interpret them](docs/project/WORK.md) |
+| Find Sammy’s tasks and offers | [Open offers](https://github.com/jmbjr/TheFountain/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20Sammy) and [how to interpret them](docs/project/WORK.md) |
 | Send a design or test result | [Copyable handoff](docs/project/HANDOFF.md) |
 | Understand a previous choice | [Decisions and reasons](docs/project/DECISIONS.md) and [parked work](docs/archive/RESUME.md) |
 | Set up shared project files or review a change | [Integration checklist](docs/INTEGRATION.md) and [implementation process](PROCESSES.md) |
