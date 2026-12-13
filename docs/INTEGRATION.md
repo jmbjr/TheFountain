@@ -15,6 +15,19 @@
 
 Use a fresh conversation with no issue number in the prompt. Confirm Sammy discovers the open welcome offer through the queue, asks about the designer’s own game and can try a choice without selecting a reference project. Leave a replayable note with a next test. Start again with that note. Success means Sammy resumes the designer’s work without repeating the welcome exercise. Once completed or declined, an authorized participant can close the offer with a non-sensitive outcome.
 
+## Organizational memory and documentation acceptance
+
+Both pairs follow the [session reconciliation and definition-of-done rules](project/WORK.md) and [repository-wide current-state handoff](CURRENT_STATE.md). The six uploaded `docs/project/` sources are **portable snapshots**, not continuously synchronized; compare their edition and content against live `main` at the start of every session. Flag divergence and only refresh the uploaded set after the Integration Lead accepts/merges a new edition.
+
+At each meaningful review, the responsible assistant reports:
+- Live main SHA, active PRs (including drafts), relevant open issues and replies, and existing task/game handoffs, with failures to verify identified.
+- Decisions, rationale, rejected paths, deferrals, discoveries and questions that are committed to main, only on a branch/in a PR, or conversation-only.
+- What was learned, the next reproducible test, the human decision owner, and any missing publication authorization.
+
+Before calling an implementation ready/done, ensure relevant source docs, decision entries, alternative rationale, test evidence and handoff changes travel **in its PR**. Strategy-only outcomes merit documentation-only PRs when authorized, otherwise an unpublished patch. Review documentation status independently from executable tests, human design acceptance and deployment. A PR is never accepted direction until merged; no branch or issue itself authorizes public publication.
+
+`docs/CURRENT_STATE.md` should change when cross-project status, blockers, decisions or next engineering work materially changes. Avoid churn for trivial steps; game-local handoffs remain game-local. No assistant may approve shared architecture or merge to main. The Integration Lead retains public publication/access and platform authority; the Design Lead retains game design and priority authority.
+
 ## Routing and audit
 
 Use the [work protocol](project/WORK.md). At session start, task changes and status reviews, Engineering AI checks open `[Integration]` issues, dependent questions, incoming ready PRs and relevant decisions since the last review. Report changes, open requests, who owes what decision, drift, any missed approvals and the evidence or remedy. Separate suspected from confirmed problems. Include retrospective issues even after merge. Draft failures alone need no intervention. A shared change crossing authority boundaries still deserves a flag.
@@ -23,7 +36,7 @@ Use `state:offered`, `state:active`, `state:held`, `state:blocked`, `state:desig
 
 ## Refresh the six phone files
 
-Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload.
+Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload. After a merged update to the six portable sources, increase START.md's edition and refresh the copies and project settings; until that happens, older uploads must be identified as stale.
 
 ```sh
 git rev-parse HEAD

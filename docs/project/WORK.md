@@ -2,6 +2,18 @@
 
 **Design Lead and Sammy** choose, plan, implement and test their own game. They may start work and open their own issues without waiting for Integration. The Design Lead decides priorities and can delegate design acceptance to Sammy. **Integration Lead and Engineering AI** manage shared systems. Only the Integration Lead approves platform changes and merges into main.
 
+## Every session: reconcile live state and durable memory
+
+Before planning or resuming work, verify the latest `main` SHA and `docs/CURRENT_STATE.md`, active PRs **including drafts**, relevant branches/commits, open issues and replies, recently merged or closed work affecting the task, and any game-local or task handoff. Compare these to the uploaded six-file edition and conversation summaries. Prefer accepted `main` for current instructions; a PR is a pending proposal, not authoritative. An attributed human decision may be valid before it is committed but must be flagged as unpersisted until recorded. Report stale uploads, conflicting evidence, missing approvals and the one next action. If a source cannot be read, identify it and do not silently treat its cached copy as current.
+
+At meaningful checkpoints explicitly separate:
+
+- **Committed to main:** accepted repo path, commit and scope;
+- **Committed to branch / pending PR:** proposed path, PR/branch, review status and who may accept it;
+- **Conversation-only:** uncaptured decisions, drafts or discoveries, proposed persistence location and publication blocker.
+
+Read `docs/project/HANDOFF.md` for task-specific handoffs. `docs/CURRENT_STATE.md` is the **cross-project fresh-session resume point**, not a replacement for live verification. Update it when project direction, active coordination, blockers, deployment facts or next implementation changes materially. Keep game-specific details beside the game instead of turning the shared state into a diary.
+
 ## Find work at session start and when switching tasks
 
 1. In `jmbjr/TheFountain`, Sammy searches `repo:jmbjr/TheFountain is:issue is:open in:title Sammy`. Read all result pages and keep exact `[Sammy] ` title prefixes. Engineering AI does the same for `Integration`. Check relevant `[Design]` and `[Discussion]` threads, linked PRs and replies for changed priorities or decisions. No background polling is implied.
@@ -31,13 +43,24 @@ Use one matching `state:` label where available and an attributed update for eac
 | Integration review | Mark the PR ready and submit scope, evidence and unresolved impacts. |
 | Closed | Preserve the result and rationale. Distinguish delivered, declined and deferred. Record any restart condition. |
 
+## Documentation is part of the definition of done
+
+Each pair maintains version-controlled memory as work progresses, not only at the end. Record decisions, rationale and authority; rejected approaches and why; deferred work and reopening conditions; discoveries and changed assumptions; unresolved questions with owners; tested revision and evidence; and the next reproducible step. Do not invent decisions or silently convert a proposal into an accepted rule.
+
+- **Implementation PRs:** include the relevant game or platform documentation, decisions, tests, and handoff changes in the same PR. A PR requesting integration review is not complete if important rationale, impacts or next steps exist only in chat. Explain any deliberate documentation exception and who must resolve it. Keep drafts lightweight and independently evolvable; document them at meaningful checkpoints, not after every keystroke.
+- **Strategy-only sessions:** prepare documentation-only changes or a focused proposal when the discussion produces durable direction. Publishing a branch, issue, comment or PR requires the human owner's authorization for its scope. Without it, provide an unpublished patch or handoff and state that the decision is conversation-only. Do not imply an AI summary is a direct human quote.
+- **Checkpoint audit:** say which accepted facts are committed to main, which changes await review in a PR or branch, and which decisions/discoveries are still conversation-only. Surface missing persistence before calling a task done or closing its issue.
+- **Finish:** a fresh conversation should reproduce the problem, understand the accepted decision and its alternatives, locate evidence, identify blockers/owners and take one next action without the previous chat. Update `docs/CURRENT_STATE.md` for a meaningful shared status transition and the task/game handoff for local work.
+
+These requirements do **not** grant publication permission, impose routine Integration review on drafts, alter design delegation, or authorize either assistant to merge.
+
 ## From first turn to integration
 
 1. **Own the experiment.** With authorized access, create a branch directly in TheFountain from current main, for example `sammy/i204-hidden-information` or `sammy/exp-ferry`. Engineering uses `engineering/i<number>-<description>`. No forks. Keep private ideas in the shared conversation until cleared for public posting. The branch name helps filtering and grants no rights.
 2. **Use a draft PR.** Keep changes inside the game or isolated experiment. Drafts can be incomplete, incompatible or failing tests. Use diagnostics to improve them. Do not ask Integration to review a draft by default. If you need something shared, open a focused request and keep working locally. Self-service preview hosting is planned. Give playable steps or a local test in the meantime.
 3. **Review the design.** Explain what changed and how to try it. Capture the verdict and version. A human instruction relayed by Sammy is valid. Sammy may also decide within explicit delegated scope. See attribution below. Recheck affected decisions if behavior changes.
 4. **Request integration deliberately.** Show working behavior, changed-input and failure evidence, compatibility with existing blocks, unresolved gaps and relevant sidecars. Identify who would maintain new dependencies. A documented gap is visible for review, never an automatic waiver. Do not claim conformance beyond tested scope. Mark ready when requesting review.
-5. **Check the boundary.** Engineering AI flags missing approvals, platform drift and effects on other games. The Integration Lead decides shared changes and performs the final merge. Neither assistant merges to main. Record deployment separately.
+5. **Check the boundary and handoff.** Engineering AI flags missing approvals, platform drift and effects on other games. Include the decision/documentation audit and exact state of the PR versus main. The Integration Lead decides shared changes and performs the final merge. Neither assistant merges to main. Record deployment separately.
 
 ## Make every voice visible
 

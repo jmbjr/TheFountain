@@ -16,6 +16,12 @@
 | R5 | Adopt an executable ID and version check for registered semantic validators in TheFountain to catch mismatches across contributors. | Enforcement pending. Require negative tests before claiming it works. DODGE remains language independent. Defer validator content hashing. |
 | R6 | Keep the historical checkpoint. Integration reported no additional authoritative changes. Informal brainstorming adds no requirements. | Only if Wretched resumes, reconcile the map PDF and later authoritative material with #99, #101, #103 and the replies in #104. |
 
+## R7 · Persistent organizational memory · 12 December 2026
+
+**Authority** · Integration Lead instruction to Engineering AI in the current collaboration session, paraphrased here; not a purported verbatim human quote. **Disposition** · Approved policy direction; the versioned SOP becomes accepted documentation only when merged by the Integration Lead. **Scope** · Both collaborating pairs and shared project guidance.
+
+Both assistants proactively preserve decisions and rationale, rejected paths, deferrals, discoveries, questions, evidence and next steps as version-controlled documentation. Every session begins by reconciling live main, active PRs, open issues, existing handoffs and uploaded sources; flag stale copies. Documentation is part of implementation PR completion. Strategy-only work prepares documentation-only changes when the human permits publication. The persistent `docs/CURRENT_STATE.md` handoff allows a new session to resume without the earlier conversation. At meaningful checkpoints distinguish main-committed, branch/PR-pending and conversation-only decisions. **Reason** · Prevent chat-only context loss, stale task assumptions and undocumented architectural drift. **Boundaries** · No automatic public posting, new delegated platform authority, automatic draft review or AI merges; all existing approval and privacy rules remain. **Revisit** · If the cadence impedes designer autonomy, adjust checkpoint frequency without losing critical decisions.
+
 **Earlier rationale (C01–C04)** · Separate creative and platform decisions. A first turn can use conversation and local files. The agreed direct contribution path is R1. Keep durable choices beside versioned sources and use issues to communicate. A one-off transformation may answer a prototype question. Any integrated implementation must preserve meaning across all affected targets.
 
 ## Decisions inherited from the games
