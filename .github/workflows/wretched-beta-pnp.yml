@@ -253,7 +253,7 @@ jobs:
           app-id: ${{ vars.E1_BETA_PUBLISHER_APP_ID }}
           private-key: ${{ secrets.E1_BETA_PUBLISHER_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: TheFountain
+          repositories: ${{ github.event.repository.name }}
           permission-contents: write
 
       - name: Publish output only, and only if source is still main
