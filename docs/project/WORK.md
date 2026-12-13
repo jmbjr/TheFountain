@@ -35,6 +35,13 @@ When the Integration Lead directs **“work on the next priority”**, choose **
 
 An explicit **local-only experiment stays local**. Supply an **offline ZIP only if requested for offline use**; never silently replace a requested draft PR with one. If draft delivery fails, preserve the work, identify the exact failed/unverified step, owner and smallest unblock action; do not claim PR delivery.
 
+## Engineering PR readiness handoff · R11
+
+- **Draft** = Engineering still owns implementation, test design, failures, negative cases, evidence, documentation and task-specific readiness. A Draft is not an Integration review request.
+- **Ready for review** = Engineering has checked the exact proposed head and completed the task's readiness criteria, with reproducible tests, rejected alternatives, security/compatibility checks, status of every known blocker and a concise review package. Only then use GitHub's **Ready for review** transition to hand the PR to the Integration Lead.
+- **For E1**, the required disposable-repository App publisher, branch-rule/role denial, two-release append, historical integrity, source/race, failed build/deploy and recovery matrix must have real observed evidence. Owner-only production settings can remain pending at review, but missing sandbox verification means the PR **stays Draft** and Engineering gives the smallest next human setup action.
+- The Integration Lead exclusively approves shared architecture, merges to main, activates production rulesets and environments/Pages, and grants collaborator access. **Ready for review never means production verified or permission to merge**. Recheck live PR/review/CI status before reporting handoff.
+
 ## Which issue should I open?
 
 | Exact prefix | Purpose | Who sets priority |
@@ -80,6 +87,7 @@ If conditions overlap, choose the **most protective** verdict. Inability to read
 
 Each pair maintains version-controlled memory as work progresses, not only at the end. Record decisions, rationale and authority; rejected approaches and why; deferred work and reopening conditions; discoveries and changed assumptions; unresolved questions with owners; tested revision and evidence; and the next reproducible step. Do not invent decisions or silently convert a proposal into an accepted rule.
 
+- **R10, PR documentation convention:** write source documents for the **resulting accepted state after merge**, rather than embedding a PR's draft/open/awaiting-review state in evergreen text. GitHub PR state, reviews and merge commits are authoritative for lifecycle. Use dated observations for queue snapshots and retain the distinction between accepted policy, merged code, active configuration, validated behavior and live deployment. Keep review and pending claims in the PR description, and update it when the head changes.
 - **Implementation PRs:** include the relevant game or platform documentation, decisions, tests, and handoff changes in the same PR. A PR requesting integration review is not complete if important rationale, impacts or next steps exist only in chat. Explain any deliberate documentation exception and who must resolve it. Keep drafts lightweight and independently evolvable; document them at meaningful checkpoints, not after every keystroke.
 - **Strategy-only sessions:** prepare documentation-only changes or a focused proposal when the discussion produces durable direction. Publishing a branch, issue, comment or PR requires the human owner's authorization for its scope. Without it, provide an unpublished patch or handoff and state that the decision is conversation-only. Do not imply an AI summary is a direct human quote.
 - **Checkpoint audit:** say which accepted facts are committed to main, which changes await review in a PR or branch, and which decisions/discoveries are still conversation-only. Surface missing persistence before calling a task done or closing its issue.

@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).parents[1]
 from game_registry import scenario_config
+from wretched_beta_asset_url import PRODUCTION_ASSET_BASE, check_asset_urls
 SCENARIO=scenario_config("wretched-demesne","scenario-01")["source"]
 
 # Object names intentionally emitted by this exporter. DeckCustom/CardCustom are the
@@ -36,6 +37,7 @@ def main():
     p.add_argument("--manifest",required=True)
     p.add_argument("--asset-dir",required=True)
     p.add_argument("--git-sha",required=True)
+    p.add_argument("--asset-base-url",default=PRODUCTION_ASSET_BASE)
     p.add_argument("--zip")
     a=p.parse_args()
 
@@ -148,16 +150,17 @@ def main():
             fail(f"{name} quantity differs from manifest")
 
     asset_dir=Path(a.asset_dir)
-    expected_prefix=f"https://jmbjr.github.io/TheFountain/wretched-demesne/beta/tts/assets/{short}/"
     urls=set()
     for obj in all_objs:
         for cd in (obj.get("CustomDeck") or {}).values():
             for k in ("FaceURL","BackURL"):
                 url=cd.get(k)
                 if url:
-                    if not url.startswith(expected_prefix): fail(f"asset URL outside build namespace: {url}")
                     urls.add(url)
-    referenced={u.rsplit("/",1)[-1] for u in urls}
+    try:
+        referenced=check_asset_urls(urls,a.asset_base_url,short)
+    except ValueError as error:
+        fail(str(error))
     actual={p.name for p in asset_dir.glob("*.png")}
     if referenced!=actual:
         fail(f"asset file set mismatch: missing={sorted(referenced-actual)} extra={sorted(actual-referenced)}")

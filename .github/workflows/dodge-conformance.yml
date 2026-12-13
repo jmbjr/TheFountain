@@ -2,28 +2,8 @@ name: Validate DODGE 0.2.1 Conformance
 
 on:
   pull_request:
-    paths:
-      - "game/**"
-      - "tools/**"
-      - "tests/**"
-      - "src/**"
-      - "dirps/**"
-      - "index.html"
-      - "style.css"
-      - "package.json"
-      - ".github/workflows/dodge-conformance.yml"
   push:
     branches: [main]
-    paths:
-      - "game/**"
-      - "tools/**"
-      - "tests/**"
-      - "src/**"
-      - "dirps/**"
-      - "index.html"
-      - "style.css"
-      - "package.json"
-      - ".github/workflows/dodge-conformance.yml"
   workflow_dispatch:
 
 jobs:

@@ -1,6 +1,6 @@
 # Make your game with Sammy
 
-**TheFountain · Shared project edition 4 · 13 December 2026**
+**TheFountain · Shared project edition 6 · 13 December 2026**
 
 > Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
 

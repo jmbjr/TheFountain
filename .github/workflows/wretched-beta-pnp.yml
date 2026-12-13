@@ -9,20 +9,51 @@ on:
       - "wretched-demesne/beta/tts/assets/**"
       - "wretched-demesne/beta/build.json"
       - "wretched-demesne/beta/tts-build.json"
-  workflow_dispatch:
+
+concurrency:
+  group: wretched-beta-release
+  cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
-    if: github.actor != 'github-actions[bot]'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    environment:
+      name: beta-publisher
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore historic output and reject stale source runs
+        shell: bash
+        env:
+          RELEASE_BRANCH: beta-release
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin "refs/heads/$RELEASE_BRANCH" > "$RUNNER_TEMP/e1-ref"; then
+            git fetch origin "refs/heads/$RELEASE_BRANCH:refs/remotes/origin/$RELEASE_BRANCH"
+            git worktree add -B "$RELEASE_BRANCH" "$RUNNER_TEMP/beta-output" "refs/remotes/origin/$RELEASE_BRANCH"
+            python tools/beta_release_history.py hydrate --site . --history "$RUNNER_TEMP/beta-output"
+          else
+            status="$?"
+            if [ "$status" -ne 2 ]; then
+              echo "History fetch failed: $status" >&2
+              exit "$status"
+            fi
+            echo "First release: seed from historical files on main"
+          fi
+          python tools/beta_release_history.py guard --site . --source-sha "$GITHUB_SHA"
+
       - run: pip install reportlab pillow pypdf
 
       - name: Validate exporters and PnP geometry
@@ -45,13 +76,19 @@ jobs:
 
       - name: Build matching PnP and TTS artifacts
         shell: bash
+        env:
+          E1_BETA_SITE_BASE_URL: ${{ vars.E1_BETA_SITE_BASE_URL }}
         run: |
           SHORT_SHA="${GITHUB_SHA::12}"
           python tools/export_wretched_beta_pnp.py --git-sha "$GITHUB_SHA"
           PNP_PDF="wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-pnp-${SHORT_SHA}.pdf"
           PNP_MANIFEST="wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-pnp-manifest-${SHORT_SHA}.json"
           python tools/verify_wretched_beta_pnp.py --pdf "$PNP_PDF" --manifest "$PNP_MANIFEST" --git-sha "$GITHUB_SHA"
-          python tools/export_wretched_beta_tts.py --git-sha "$GITHUB_SHA"
+          # The default production URL derives from the current repository.
+          # A configured site URL supports custom domains and sandbox isolation.
+          SITE_BASE="${E1_BETA_SITE_BASE_URL:-https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}}"
+          TTS_ASSET_BASE="${SITE_BASE%/}/wretched-demesne/beta/tts/assets"
+          python tools/export_wretched_beta_tts.py --git-sha "$GITHUB_SHA" --asset-base-url "$TTS_ASSET_BASE"
           TTS_JSON="wretched-demesne-scenario-01-beta-tts-${SHORT_SHA}.json"
           TTS_MANIFEST="wretched-demesne-scenario-01-beta-tts-manifest-${SHORT_SHA}.json"
           TTS_ZIP="wretched-demesne-scenario-01-beta-tts-${SHORT_SHA}.zip"
@@ -59,7 +96,8 @@ jobs:
             --save "wretched-demesne/beta/downloads/$TTS_JSON" \
             --manifest "wretched-demesne/beta/downloads/$TTS_MANIFEST" \
             --asset-dir "wretched-demesne/beta/tts/assets/${SHORT_SHA}" \
-            --git-sha "$GITHUB_SHA"
+            --git-sha "$GITHUB_SHA" \
+            --asset-base-url "$TTS_ASSET_BASE"
           STAGE="$(mktemp -d)"
           mkdir -p "$STAGE/assets"
           cp "wretched-demesne/beta/downloads/$TTS_JSON" "$STAGE/"
@@ -71,6 +109,7 @@ jobs:
             --manifest "wretched-demesne/beta/downloads/$TTS_MANIFEST" \
             --asset-dir "wretched-demesne/beta/tts/assets/${SHORT_SHA}" \
             --git-sha "$GITHUB_SHA" \
+            --asset-base-url "$TTS_ASSET_BASE" \
             --zip "wretched-demesne/beta/downloads/$TTS_ZIP"
           printf '{"git_sha":"%s","artifact":"%s","save":"%s","manifest":"%s"}\n' "$GITHUB_SHA" "$TTS_ZIP" "$TTS_JSON" "$TTS_MANIFEST" > wretched-demesne/beta/tts-build.json
           printf '{"git_sha":"%s"}\n' "$GITHUB_SHA" > wretched-demesne/beta/build.json
@@ -187,29 +226,96 @@ jobs:
           versions.insert(0,{"git_sha":sha,"short_sha":short,"label":"Build "+short,"path":"./web/"+short+"/index.html"})
           path.write_text(json.dumps({"format":"wretched-beta-versions.v1","current":sha,"versions":versions},indent=2)+"\n")
           PY
-          SHORT_SHA="$SHORT_SHA" python - <<'PY'
-          import os, re
-          from pathlib import Path
-          path=Path("wretched-demesne/beta/index.html")
-          html=path.read_text()
-          short=os.environ["SHORT_SHA"]
-          html=re.sub(r'wretched-demesne-scenario-01-beta-pnp-[^"]*\.pdf', f'wretched-demesne-scenario-01-beta-pnp-{short}.pdf', html)
-          html=re.sub(r'wretched-demesne-scenario-01-beta-tts-[^"]*\.zip', f'wretched-demesne-scenario-01-beta-tts-{short}.zip', html)
-          path.write_text(html)
-          PY
+          # Finalize links in both the landing page and the new versioned copy.
+          # Only the just-generated versioned page is writable; history is immutable.
+          python tools/wretched_beta_html.py --git-sha "$GITHUB_SHA"
 
-      - name: Commit generated Beta release
+      - name: Stage immutable output, verify build identity
         shell: bash
+        env:
+          RELEASE_BRANCH: beta-release
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add wretched-demesne/beta/index.html wretched-demesne/beta/lab.html wretched-demesne/beta/build.json wretched-demesne/beta/tts-build.json wretched-demesne/beta/versions.json
-          git add wretched-demesne/beta/web/
-          git add wretched-demesne/beta/tts/
-          git add wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-pnp-*.pdf
-          git add wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-pnp-manifest-*.json
-          git add wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-tts-*.json
-          git add wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-tts-*.zip
-          git diff --cached --quiet && exit 0
-          git commit -m "Build Wretched beta release"
-          git push
+          set -euo pipefail
+          RELEASE_DIR="$RUNNER_TEMP/beta-output"
+          if [ ! -e "$RELEASE_DIR/.git" ]; then
+            git worktree add --detach "$RELEASE_DIR" "$GITHUB_SHA"
+            git -C "$RELEASE_DIR" switch --orphan "$RELEASE_BRANCH"
+          fi
+          python tools/beta_release_history.py stage --site . --history "$RELEASE_DIR" --source-sha "$GITHUB_SHA"
+          git -C "$RELEASE_DIR" config user.name "TheFountain Beta Publisher App"
+          git -C "$RELEASE_DIR" config user.email "beta-publisher@users.noreply.github.com"
+          git -C "$RELEASE_DIR" add -A
+          # Old and new immutable renderers can contain existing blank lines
+          # at EOF: a whole-tree git whitespace check would reject valid
+          # orphan output without identifying a release integrity problem.
+          # Validate manifests/source identity instead; never rewrite history.
+          python tools/beta_release_history.py verify --site "$RELEASE_DIR" --source-sha "$GITHUB_SHA"
+
+      - name: Mint dedicated publisher GitHub App token (protected environment)
+        uses: actions/create-github-app-token@v3
+        id: beta_app
+        with:
+          app-id: ${{ vars.E1_BETA_PUBLISHER_APP_ID }}
+          private-key: ${{ secrets.E1_BETA_PUBLISHER_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      - name: Publish output only, and only if source is still main
+        shell: bash
+        env:
+          RELEASE_BRANCH: beta-release
+          BETA_APP_TOKEN: ${{ steps.beta_app.outputs.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BETA_APP_TOKEN" ]; then echo "Missing approved publisher token" >&2; exit 1; fi
+          REMOTE_MAIN="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ -z "$REMOTE_MAIN" ] || [ "$REMOTE_MAIN" != "$GITHUB_SHA" ]; then
+            echo "Superseded source revision; refusing stale publication" >&2
+            exit 1
+          fi
+          RELEASE_DIR="$RUNNER_TEMP/beta-output"
+          if ! git -C "$RELEASE_DIR" diff --cached --quiet; then
+            git -C "$RELEASE_DIR" commit -m "Publish Wretched beta for ${GITHUB_SHA:0:12}"
+            # Do not store the token in the remote, history or git config.
+            ASKPASS="$(mktemp "$RUNNER_TEMP/e1-askpass.XXXXXX")"
+            printf '%s\n' '#!/usr/bin/env bash' 'case "$1" in *Username*) echo x-access-token ;; *) echo "$BETA_APP_TOKEN" ;; esac' > "$ASKPASS"
+            chmod 700 "$ASKPASS"
+            export GIT_ASKPASS="$ASKPASS" GIT_TERMINAL_PROMPT=0
+            trap 'rm -f "$ASKPASS"' EXIT
+            git -C "$RELEASE_DIR" push origin "HEAD:refs/heads/$RELEASE_BRANCH"
+            rm -f "$ASKPASS"
+            trap - EXIT
+          fi
+
+      - name: Upload Pages artifact built from this successful source
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Guard against a superseding main commit
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          REMOTE_MAIN="$(git ls-remote https://github.com/${GITHUB_REPOSITORY}.git refs/heads/main | awk '{print $1}')"
+          if [ -z "$REMOTE_MAIN" ] || [ "$REMOTE_MAIN" != "$EXPECTED_SHA" ]; then
+            echo "Newer main exists; previous good Pages deployment remains" >&2
+            exit 1
+          fi
+      - name: Deploy same-run Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

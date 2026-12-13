@@ -8,11 +8,12 @@ ROOT=pathlib.Path(__file__).parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
 from resolve_wretched_dodge import resolve
 from game_registry import scenario_config
+from wretched_beta_asset_url import PRODUCTION_ASSET_BASE, asset_prefix
 WD_SCENARIO=scenario_config("wretched-demesne","scenario-01")
 DODGE=WD_SCENARIO["dodge"]
 SCENARIO=WD_SCENARIO["source"]
 CONTRACT=WD_SCENARIO["export_contracts"]["tts"]
-p=argparse.ArgumentParser();p.add_argument("--git-sha",default="local");a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument("--git-sha",default="local");p.add_argument("--asset-base-url",default=PRODUCTION_ASSET_BASE);a=p.parse_args()
 sha=a.git_sha[:12] if a.git_sha!="local" else "local"
 resolved=resolve(DODGE,CONTRACT); dodge=json.loads(DODGE.read_text()); data=resolved["canonical"]; contract=resolved["export_contract"]; manifest=resolved["target_manifest"]; manifest_by_id={x["content_id"]:x for x in manifest["contents"]}
 if dodge["dodge_version"]!="0.2.1": raise SystemExit("TTS beta requires DODGE 0.2.1")
@@ -23,7 +24,7 @@ outdir.mkdir(parents=True,exist_ok=True);assetdir.mkdir(parents=True,exist_ok=Tr
 outfile=outdir/f"wretched-demesne-scenario-01-beta-tts-{sha}.json"
 MANIFEST_OUT=outdir/f"wretched-demesne-scenario-01-beta-tts-manifest-{sha}.json"
 MANIFEST_OUT.write_text(json.dumps(manifest,indent=2)+"\n")
-BASE=f"https://jmbjr.github.io/TheFountain/wretched-demesne/beta/tts/assets/{sha}"
+BASE=asset_prefix(a.asset_base_url, sha).rstrip("/")
 
 font=ImageFont.load_default()
 def face(key,title,body,kind="CARD"):

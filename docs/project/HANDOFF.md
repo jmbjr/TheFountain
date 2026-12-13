@@ -24,7 +24,7 @@ Closeout: decision owner/source, rationale, rejected alternatives, deferred/reop
 
 ### Shared checkpoint versus game handoff
 
-`docs/CURRENT_STATE.md` is the durable **cross-project** starting point: verified main revision, active requests and PRs, outstanding decisions, engineering priorities, latest handoff locations and one next action. It is a dated snapshot, not a substitute for checking live GitHub at the next session. Keep game-specific design, tests and local next steps beside the game/PR, and link them from current state when needed. Never upload private content to this public repository without its owner's permission.
+`docs/CURRENT_STATE.md` is the durable **cross-project** starting point: verified main revision, active requests and PRs, outstanding decisions, engineering priorities, latest handoff locations and one next action. It is a dated snapshot, not a substitute for checking live GitHub at the next session. Under R10, PR source documentation describes the resulting state if accepted; only GitHub determines live PR draft/review/merge status. Preserve separate evidence for effective settings, validation and deployment. Keep game-specific design, tests and local next steps beside the game/PR, and link them from current state when needed. Never upload private content to this public repository without its owner's permission.
 
 Before finishing a meaningful session or asking for integration review, audit what is **accepted on main**, **pending in a branch/PR**, and **only in conversation**. State unpersisted decisions and why they could not be published; prepare an unpublished patch where appropriate. A draft may remain incomplete, but its owner should be able to resume. Do not represent an authorized relay, AI proposal or delegated judgment as a direct human quote.
 
@@ -43,6 +43,10 @@ Human choice: final deletion/archive choice remains with the requester; no autom
 ```
 
 Use **the most protective applicable** result. **🟢** needs all essentials verified, preserved and accessible. **🟡** covers recorded but still unmerged/unreviewed/unverified work (including a complete draft PR). **🔴** covers essential chat-only or otherwise lost material, including a game decision made only here. Missing access/conflicting evidence never warrants green and warrants red if loss cannot be ruled out. See WORK's three sample cases and fresh-session replay example. Keep private game material out of public sources unless approved.
+
+### Engineering Draft / Ready for review evidence · R11
+
+Engineering owns Draft preparation. A Ready-for-review handoff states exact head/base SHA, passing required CI, negative and positive tests, reproducible evidence/run URLs, security and cross-game effects, source-only versus production deployment status, unresolved human-controlled gates, rejected alternatives and the exact safe merge/activation sequence. E1 requires the live disposable-repository #205 test matrix, not just source CI. If missing, remain Draft and identify the smallest owner setup step; do not claim a formal review handoff.
 
 ### Engineering handoff next move · #204
 
