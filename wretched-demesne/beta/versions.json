@@ -1,7 +1,13 @@
 {
   "format": "wretched-beta-versions.v1",
-  "current": "367ddc81b80a28841208d04dbd24ccb67160aced",
+  "current": "8e99092f304adbc466e95e216afaa01dd2903a7e",
   "versions": [
+    {
+      "git_sha": "8e99092f304adbc466e95e216afaa01dd2903a7e",
+      "short_sha": "8e99092f304a",
+      "label": "Build 8e99092f304a",
+      "path": "./web/8e99092f304a/index.html"
+    },
     {
       "git_sha": "367ddc81b80a28841208d04dbd24ccb67160aced",
       "short_sha": "367ddc81b80a",
