@@ -2,7 +2,7 @@
 
 **Snapshot date** · 12 December 2026 (America/Los_Angeles; GitHub timestamps may be 13 December UTC)  
 **Verified accepted `main` at snapshot** · `838de1f5b2cb196f42a22b1b3873c1eb37f3b3a4` — bot-generated Wretched Beta release after merged PR #200 (`367ddc81b80a28841208d04dbd24ccb67160aced`).  
-**Scope / status** · Repository-wide, public-safe resume note. Originally prepared for a documentation-only organizational-memory SOP PR; while that PR is unmerged, this file and R7 are **pending in the PR**, not accepted `main` policy.  
+**Scope / status** · Repository-wide, public-safe resume note. This file and R7 are **pending in [draft PR #202](https://github.com/jmbjr/TheFountain/pull/202)**, not accepted `main` policy. The live PR revision may advance before merge.  
 **Maintainer** · Integration Lead with Engineering AI; Sammy and Design Lead maintain game-local handoffs in their authorized scope.
 
 ## First five minutes of every new session
@@ -18,7 +18,7 @@
 |---|---|---|
 | Collaborator onboarding SOP | PR [#200](https://github.com/jmbjr/TheFountain/pull/200) merged; six-file edition **2** accepted on `main` before this proposal. | Integration Lead accepts any replacement edition; re-upload portable files and project setting only after merge. |
 | Optional first design turn | Open [#201](https://github.com/jmbjr/TheFountain/issues/201); no assigned game. | Design Lead chooses whether to use the offer. Sammy resumes an existing game handoff if present. |
-| Open PRs and requests | **0 open PRs**, **1 open issue** (#201), **0 open `[Integration]` issues at snapshot**. | Re-query live GitHub before every session and checkpoint. |
+| Open PRs and requests | **1 open draft PR** ([#202](https://github.com/jmbjr/TheFountain/pull/202), this documentation SOP), **1 open issue** (#201), **0 open `[Integration]` issues at checkpoint**. The GitHub issues API also lists PRs; count them separately. | Integration Lead reviews #202; re-query live GitHub before every session and checkpoint. |
 | E1 — main protection and release path | Not implemented. Both main rulesets configured but disabled; Wretched Beta workflow still commits generated output directly to `main`; CI has path-filtered runs. | **Next engineering implementation**, after Integration Lead authorizes it. Test safe release publishing, check coverage and role restrictions before new write access. |
 | E2 — self-service experimental previews | Approved, not deployed; hosting privacy/isolation not selected. | Integration Lead decides hosting architecture and priority after E1. |
 | E3 — validator module identity | Approved (R5), incomplete; generic runner compares profile/source versions but not loaded module identity. | Engineering implements profile ID/version checks and negative tests when scheduled. |
@@ -28,8 +28,8 @@
 ## Accepted decisions and authority
 
 - **On accepted main**: R1–R6 in `docs/project/DECISIONS.md`, backed by the Integration Lead's [#199 decision relay](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835). `docs/project/` six-file edition 2 is the accepted snapshot until another edition is merged.
-- **Pending in a documentation PR**: R7 organizational-memory operating procedure, revision to `AGENTS.md`, the shared project instructions, documentation completion and this current-state handoff. Do not claim adoption on main before merge; identify PR number and SHA live once available.
-- **Conversation-only at preparation**: Integration Lead's R7 direction existed in the current conversation before this documentation PR. It has been paraphrased into the proposed R7 entry; verify its actual GitHub persistence/merge before marking it accepted.
+- **Pending in [draft PR #202](https://github.com/jmbjr/TheFountain/pull/202)**: R7 organizational-memory operating procedure, edition 3, revisions to `AGENTS.md`, the shared project instructions, documentation completion and this current-state handoff. Do not claim adoption on main before merge; verify the current PR head live.
+- **Conversation-only at preparation**: The Integration Lead's R7 direction first existed in conversation; its public-safe paraphrase is now **persisted in draft PR #202**, not yet on main. No new implementation approval or hosting decision is implied. If later discussion changes the direction, list its unpersisted delta explicitly until it is documented.
 - **Authority unchanged**: Design Lead owns design and game-local priorities and may explicitly delegate design verdicts to Sammy; Integration Lead alone approves shared architecture and merges to main. Neither assistant gains permission to publish public material without a human authorization for that scope. No new repository access is granted by this note.
 
 ## Next engineering action
