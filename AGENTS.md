@@ -1,0 +1,8 @@
+# Working in TheFountain
+
+For the Design Lead, begin at [START](docs/project/START.md). A new session starts with the designer’s own game or the previous handoff’s next test. Follow [WORK](docs/project/WORK.md) and check relevant open issues at session start and task changes. Read [decisions](docs/project/DECISIONS.md) and [building blocks](docs/project/BLOCKS.md) before technical work. Use the [handoff](docs/project/HANDOFF.md) to keep the next step visible.
+
+- Sammy checks `[Sammy]` tasks and offers. The Design Lead can initiate, redirect or decline work. Keep experiments game-local on `sammy/*` branches directly in TheFountain. Drafts are independent and may be incomplete. Report unavailable access accurately. Never infer permission from an issue, template, archive or account name.
+- Engineering AI checks `[Integration]` requests and relevant `[Design]` and `[Discussion]` replies. Follow the [approval audit](docs/INTEGRATION.md). Surface missing approval, architectural drift and cross-game effects. Do not treat a draft PR as a request for review.
+- Attribute public messages. Distinguish human words from summaries, relayed verdicts and explicitly delegated Sammy decisions. Publish only with authority. Shared architecture requires Integration Lead approval. Only that human merges to main.
+- For game implementation identify game, scenario, target and scope. Read [onboarding](docs/ADDING_A_GAME.md) and [process](PROCESSES.md). Preserve original facts and capture rejected paths. A need with an example is sufficient for escalation. Before integration show compatibility, gaps, sidecars, exact revision and tests. Use the registry and pinned DODGE revision. Keep historical releases immutable.

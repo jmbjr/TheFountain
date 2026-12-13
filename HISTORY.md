@@ -792,3 +792,15 @@ DIRPS Scenario 01 is now **G7 — Reference**. The reference claim is deliberate
 Phase J promoted no DIRPS proto concept upstream merely to obtain G7. Exercised proto concepts remain `not-yet-candidate`, and `visibility_and_secret_state` remains `suspected`. Any future DODGE proposal still requires independent reusable/cross-game evidence.
 
 Gameplay roadmap #178 and convergence tracker #163 are complete at this milestone. No Phase K is created and no further gameplay phase is required for the Scenario 01 reference gate.
+
+## DIRPS player review and Wretched TTS checkpoint
+
+After G7, PRs #191–197 changed how players encounter and understand The Missing Courier. On October 19, 2026 Pacific time the human pass was recorded in #190. Subsequent wishes require separate scope. On October 22 PR #198 changed Wretched bag tokens to `Chip_10`, added recursive checks and arranged the supplies. Automated checks passed. The physical test remains outstanding.
+
+## December 2026 collaboration transition
+
+The new goal is an independent design and prototype handoff. [Decisions](docs/project/DECISIONS.md) record why a choice survives and when to reopen it. The [archive](docs/archive/RESUME.md) reconciles all 37 pre-transition issues and preserves the earlier roadmap, source text and restart conditions. Game code, the three registry entries and old releases remain in place. Review #199 separates proposed operating choices from accepted game design.
+
+### Integration Lead review of #199
+
+The [recorded answers](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835) chose same-repository branches, delegated design acceptance and independent drafts. They parked historical work, retained the Wretched source checkpoint and approved validator identity checks as future engineering work. #201 is an optional first session for the designer’s own game. The [roadmap](ROADMAP.md) tracks release prerequisites, experimental previews and validator enforcement separately from these decisions.

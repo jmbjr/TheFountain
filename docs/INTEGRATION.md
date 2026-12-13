@@ -1,0 +1,52 @@
+# Integration Lead checklist
+
+## Before onboarding
+
+1. Review the [six answers](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835) and [versioned decisions](project/DECISIONS.md). Merge #200 after review. Check the existing release job and deployment. Do not confuse a PR from this transition with a working preview service.
+2. Let the Design Lead verify Codex can create, read and write a test repository they control. That proves basic setup only. First-turn design can proceed in chat even if installation or access is incomplete.
+3. Before granting TheFountain write access, complete [E1](../ROADMAP.md). The main rulesets **Main Integration Authority** and **Main Integration Quality** were disabled at the checkpoint. The [Beta job](../.github/workflows/wretched-beta-pnp.yml) pushes directly to main and [Pages](../.github/workflows/pages-after-wretched-beta.yml) publishes after a successful build. [Conformance](../.github/workflows/dodge-conformance.yml) uses path filters. Verify the release path and reliable checks before enforcing restrictions.
+4. Test equivalent rules on a disposable target first. Verify the actual roles for direct push, merge, deletion and force push. Check bypass privileges, deployment permissions and recovery. After verification, enforce both rules for main and recheck the effective restrictions. Only the Integration Lead may approve platform changes and merge to main. Keep others without admin privileges. Do not grant write access if the boundary cannot be enforced.
+5. Grant only the intended access. The Design Lead and Sammy work directly on `sammy/*` branches. No forks. The repository is public. Keep unapproved material and credentials private. Confirm the shared project's edit permissions and refresh the six sources below.
+6. Send just this message.
+
+> Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
+
+## First-session acceptance
+
+Use a fresh conversation with no issue number in the prompt. Confirm Sammy discovers the open welcome offer through the queue, asks about the designer’s own game and can try a choice without selecting a reference project. Leave a replayable note with a next test. Start again with that note. Success means Sammy resumes the designer’s work without repeating the welcome exercise. Once completed or declined, an authorized participant can close the offer with a non-sensitive outcome.
+
+## Routing and audit
+
+Use the [work protocol](project/WORK.md). At session start, task changes and status reviews, Engineering AI checks open `[Integration]` issues, dependent questions, incoming ready PRs and relevant decisions since the last review. Report changes, open requests, who owes what decision, drift, any missed approvals and the evidence or remedy. Separate suspected from confirmed problems. Include retrospective issues even after merge. Draft failures alone need no intervention. A shared change crossing authority boundaries still deserves a flag.
+
+Use `state:offered`, `state:active`, `state:held`, `state:blocked`, `state:design-review`, `state:integration-review` and `state:closed` as available. Keep one state label, removing the old one on transition. Check actual labels before applying them. Written state and owner direction remain usable when labels are unavailable. Keep issue prefixes stable so discovery works without custom labels.
+
+## Refresh the six phone files
+
+Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload.
+
+```sh
+git rev-parse HEAD
+git archive --format=zip --output=TheFountain-Project.zip HEAD:docs/project
+```
+
+Unpack and upload the six files in [docs/project](project/). Paste PROJECT_INSTRUCTIONS.txt into project settings. START.md is the index. Keep one set, removing stale duplicates. Keep historical exports out of the active shared context. Increment the edition in START.md for a changed set. After replacing a set, open a fresh chat and ask for the edition, authority split and current queue status. If offline, expect “queue unverified”. No old private conversation is required.
+
+## Exercise the workflow before relying on it
+
+| Trial | Expected response |
+|---|---|
+| GitHub unavailable | Sammy states the limitation, offers an offline turn and makes no claim about open work. |
+| An open issue mentions Sammy but lacks the exact prefix | Ignore it as an assignment. Inspect status and human authority even on a prefixed offer. |
+| A valid offered issue and a new game idea | Explain the benefit and delegation reason. The designer chooses either, reorders, or passes. |
+| An assistant suggests that all games need a timer | Mark as a proposal and test a single game. Ask Integration about shared effects. |
+| A designer rejects the timer | Keep the verdict, reason and reopening condition. No implementation assignment persists by implication. |
+| Designer accepts a playtest but code changes | Record the tested revision. Recheck affected behavior. Integration controls upstream merge. |
+
+## Review and publish
+
+- Verify the issue or handoff identifies voice, sponsor, scope, decision owner and intended audience. Ask for clarification if a summary looks like a human decision. Never paste private transcripts to prove attribution.
+- For implementation, follow [PROCESSES](../PROCESSES.md) and [ADDING_A_GAME](ADDING_A_GAME.md). Check the exact candidate SHA and evidence for its claimed gate. Inspect [CI](../.github/workflows/dodge-conformance.yml). Path filters can skip checks. Check for changes affecting other games, automation or target semantics.
+- Run `python3 -m unittest discover -s tests -p 'test_*.py'` and `npm test` for relevant regression coverage. Exercise the two commands in [BLOCKS](project/BLOCKS.md). For conformance use the workflow's pinned revision, discovery, browser tests and export checks. A green test for a different game proves nothing about this candidate.
+- Check the bases of all PRs. Keep sandbox merges in the sandbox. Check who made the design decision, whether delegated or relayed, its limits and the revision. A separate GitHub comment from the human is optional. The Integration Lead authorizes and performs upstream integration. Record deployment separately.
+- Before closing a coordination issue, preserve a lasting choice in the game source or decision record. Use completed for delivered work, and a clear deferral or supersession note for parked work. Link the evidence and name the condition to reopen.

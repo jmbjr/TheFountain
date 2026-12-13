@@ -91,7 +91,7 @@ runtime state.connections (the actual discovered graph)
 Web / PnP / TTS views
 ```
 
-For Scenario 01, each room's canonical `connections` number is currently interpreted by the prototype `rules.topology.exploration_capacity` policy. `declared` is the safe default: Explore may add an edge only while the current room's materialized degree is below that value. `unbounded` intentionally permits over-capacity branching so the emergent/non-Euclidean behavior can be tested without forking the engine. This policy is marked a prototype assumption pending Design Lead issue #50; the exact field/value vocabulary is **not yet asserted to be final DODGE semantics**.
+Scenario 01 preserves one Explore origin per room under the reference policy. The engine checks the explored origins and remaining deck in `canExplore()`. The optional unbounded mode bypasses the origin limit. The earlier degree-based assumption and question #50 are historical. The new authored face-down graph belongs to a separate variant. See the [decision record](docs/project/DECISIONS.md).
 
 The runtime's `canExplore()` is the common rule boundary. `revealRoom()` guards it as well as `explore()`, preventing cards or future adapters from bypassing capacity. Move and Explore are distinct semantic actions: Move requires an explicit existing neighbor; Explore materializes a new room/edge from the current room. Deterministic replay records those semantic actions and topology diagnostics, making the origin of graph mutations inspectable.
 
@@ -420,21 +420,9 @@ Historical retention begins with the Version Lab release. Pre-Lab generated web 
 
 **Build identity rule:** the user-facing build/replay identity is the human/source Git SHA that triggered release generation. The bot commit containing generated artifacts is not a new gameplay version.
 
-## Immediate technical roadmap
+## Wretched technical checkpoint
 
-The shared resolver (`tools/resolve_wretched_dodge.py`) is now the common semantic boundary for the Wretched Web and PnP paths. Semantic collections, starter decks, enemy/scenario supplies, diagnostic contents, runtime room/encounter/salvage decks, and core resource values have progressively moved onto that resolved model. The Beta release workflow and source-SHA provenance infrastructure are also operational.
-
-The next implementation phase is a **runtime semantic audit**, performed one coherent mechanic at a time. For every remaining procedural/hardcoded mechanic:
-
-1. If DODGE 0.2.1 already expresses it, migrate it into shared resolved semantics.
-2. If it is a canonical Wretched/Scenario fact, place or reference it in canonical Scenario data.
-3. If the required semantics are not expressible in DODGE 0.2.1, open a DODGE blocker instead of inventing a Wretched-only DSL.
-4. If it is genuinely an engine implementation detail, keep it in runtime code and test the boundary.
-
-Known audit candidates include Ancient Relay insertion, the Search/Power Cell special case, salvage and relay effects, reload +2, Threat-threshold spawn IDs, encounter/room setup effects keyed by IDs, feeding/evolution/chrysalis behavior, and action-card effects. Before migrating any of them, inspect the exact DODGE 0.2.1 rules/timing contract.
-
-TTS gameplay work remains paused until Web/PnP and DODGE convergence are satisfactory. Stable remains untouched until the DODGE 0.2.1 release gate and Design Lead feedback are ready.
-
+The bounded audit in #121 closed. The shared resolver supplies Web and physical target inventory. Semantic checks and manifest parity landed through #154–158. PR #198 addresses TTS serialization. Its [manual acceptance procedure](docs/archive/RESUME.md) remains outstanding. The [current direction](ROADMAP.md) replaces the previous sequence of implementation tasks.
 
 ### Wretched Beta PnP
 
@@ -443,14 +431,9 @@ DODGE **0.2.1 is the current project baseline**. `tools/export_wretched_beta_pnp
 The first physical build intentionally labels its token-sheet counts non-canonical because Scenario 01 does not yet declare physical supply quantities. The known Medic starter deck discrepancy is likewise rendered from source rather than silently corrected. GitHub Actions generates the Beta PDF after the 0.2.1 adoption reaches `main`.
 
 
-## Current semantic-audit cadence
+## Reusing the semantic audit
 
-The preserved Scenario 01 implementation is being audited one coherent mechanic at a time. Each slice classifies ownership before code changes: DODGE-expressible semantics, canonical Scenario facts, genuine DODGE gaps, or legitimate generic runtime behavior. Perturbation tests deliberately change identities and values to prove that runtime behavior follows data rather than historical literals. Reusable findings are copied to DODGE issue #31 before the next slice.
-
-Completed examples include Reload, Threat thresholds and encounter effects. Room setup follows the same pattern: room identity is not executable behavior; setup is canonical Scenario data expressed with the existing generic effect vocabulary and interpreted by the shared runtime effect boundary.
-
-The authoritative Design Lead source refresh is tracked in TheFountain issues #99–#103, with cross-document clarification in #104. Those sources describe a revised topology and Character Sheet/Backpack direction. They are intentionally not being mixed into the current reference variant mid-audit. After the current audit, the revised requirements receive a DODGE compatibility audit first; format gaps go to DODGE before implementation, and the revised game can be built as a separate DODGE-derived variant to test the intended clean requirements-to-target workflow.
-
+Classify each requirement as an existing DODGE construct, canonical game fact, engine behavior, target presentation or suspected gap. Change an input and verify the corresponding output. Record unsupported requirements and their maturity. Use the [DIRPS evidence](game/dirps/docs/compatibility-audit.md) as an example. See [design history](docs/archive/RESUME.md) before applying newer Wretched source material to a sibling scenario.
 
 ## Wretched semantic validation profile
 
