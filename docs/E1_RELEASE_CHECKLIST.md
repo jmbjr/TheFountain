@@ -1,7 +1,7 @@
 # E1 — source protection without breaking Beta releases
 
 **Owner:** Integration Lead; Engineering AI implements and reports evidence.
-**Related:** [Integration checklist #205](https://github.com/jmbjr/TheFountain/issues/205), [R1/R7/R8/R9/R10](project/DECISIONS.md), [CURRENT_STATE](CURRENT_STATE.md).
+**Related:** [Integration checklist #205](https://github.com/jmbjr/TheFountain/issues/205), [R1/R7/R8/R9/R10/R11](project/DECISIONS.md), [CURRENT_STATE](CURRENT_STATE.md).
 **State:** Implemented release-separation source; **production cutover and effective enforcement unverified, not approved**.
 
 ## Selected implementation for review
@@ -46,7 +46,7 @@ On build failure, Pages deploy job is skipped; the previously published site rem
 
 ## Governance and edition reconciliation (PR #206 rebase)
 
-[PR #207](https://github.com/jmbjr/TheFountain/pull/207) merged **R8** (directed Engineering draft-PR delivery) and **R9** (session closeout), with portable guide **edition 4**. This E1 PR preserves those decisions on its new base and allocates **R10** to the distinct PR-documentation resulting-state convention. It advances portable **edition 5** after E1 acceptance. Only GitHub reports the actual state of PR #206; source-merged does not mean Beta publishing or branch rulesets are activated. The earlier E1 CI runs are retained as historical evidence, not rebase-head test results.
+[PR #207](https://github.com/jmbjr/TheFountain/pull/207) merged **R8** (directed Engineering draft-PR delivery) and **R9** (session closeout), with portable guide **edition 4**. This E1 PR preserves those decisions on its new base and allocates **R10** to the distinct PR-documentation resulting-state convention. It advances portable **edition 6** (R10/R11) after E1 acceptance. Only GitHub reports the actual state of PR #206; source-merged does not mean Beta publishing or branch rulesets are activated. The earlier E1 CI runs are retained as historical evidence, not rebase-head test results.
 
 
 ## Read-only historical baseline and repeatable verification

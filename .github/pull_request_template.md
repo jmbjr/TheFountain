@@ -3,7 +3,7 @@
 **Kind** · Proposal / report / question / decision / relay / delegated decision (choose one)  
 **Scope** · Game, scenario and revision or experiment ID
 
-**Stage** · Draft / Ready for integration  
+**Stage** · Draft / Ready for review  
 **Issue or handoff** ·  
 **Branch and target** ·
 
@@ -11,7 +11,7 @@
 
 What changed? How can someone try it? What is the next small test?
 
-Drafts may be incomplete. Leave the review sections pending until ready. Request specific shared help through [Integration] when needed. A draft alone does not request Integration attention.
+Drafts may be incomplete. For Engineering PRs under R11, Draft means Engineering still owns readiness work. Only mark Ready for review when the exact head's required checks and task-specific positive/negative verification are complete and a reproducible handoff is provided; state unverified production gates separately. Request specific shared help through [Integration] when needed. An incomplete draft alone does not request Integration attention.
 
 ## When ready for review
 
