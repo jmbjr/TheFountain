@@ -2,7 +2,7 @@
 
 ## Before onboarding
 
-1. Review the [six answers](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835) and [versioned decisions](project/DECISIONS.md). Merge #200 after review. Check the existing release job and deployment. Do not confuse a PR from this transition with a working preview service.
+1. Review the [six answers](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835) and [versioned decisions](project/DECISIONS.md). **PR #200 is already merged**; recheck live accepted main and the existing release job/deployment. Do not confuse a PR from this transition with a working preview service.
 2. Let the Design Lead verify Codex can create, read and write a test repository they control. That proves basic setup only. First-turn design can proceed in chat even if installation or access is incomplete.
 3. Before granting TheFountain write access, complete [E1](../ROADMAP.md). The main rulesets **Main Integration Authority** and **Main Integration Quality** were disabled at the checkpoint. The [Beta job](../.github/workflows/wretched-beta-pnp.yml) pushes directly to main and [Pages](../.github/workflows/pages-after-wretched-beta.yml) publishes after a successful build. [Conformance](../.github/workflows/dodge-conformance.yml) uses path filters. Verify the release path and reliable checks before enforcing restrictions.
 4. Test equivalent rules on a disposable target first. Verify the actual roles for direct push, merge, deletion and force push. Check bypass privileges, deployment permissions and recovery. After verification, enforce both rules for main and recheck the effective restrictions. Only the Integration Lead may approve platform changes and merge to main. Keep others without admin privileges. Do not grant write access if the boundary cannot be enforced.
@@ -17,7 +17,7 @@ Use a fresh conversation with no issue number in the prompt. Confirm Sammy disco
 
 ## Organizational memory and documentation acceptance
 
-Both pairs follow the [session reconciliation and definition-of-done rules](project/WORK.md) and [repository-wide current-state handoff](CURRENT_STATE.md). The six uploaded `docs/project/` sources are **portable snapshots**, not continuously synchronized; compare their edition and content against live `main` at the start of every session. Flag divergence and only refresh the uploaded set after the Integration Lead accepts/merges a new edition.
+Both pairs follow the [session reconciliation, Engineering delivery, shared closeout and definition-of-done rules](project/WORK.md) and [repository-wide current-state handoff](CURRENT_STATE.md). **R7 was accepted in merged PR #202**; #203/#204 governance additions become policy only after their own draft PR is merged by Integration. The six uploaded `docs/project/` sources are **portable snapshots**, not continuously synchronized; compare their edition and content against live `main` at the start of every session. Flag divergence and only refresh the uploaded set after the Integration Lead accepts/merges a new edition.
 
 At each meaningful review, the responsible assistant reports:
 - Live main SHA, active PRs (including drafts), relevant open issues and replies, and existing task/game handoffs, with failures to verify identified.
@@ -28,6 +28,16 @@ Before calling an implementation ready/done, ensure relevant source docs, decisi
 
 `docs/CURRENT_STATE.md` should change when cross-project status, blockers, decisions or next engineering work materially changes. Avoid churn for trivial steps; game-local handoffs remain game-local. No assistant may approve shared architecture or merge to main. The Integration Lead retains public publication/access and platform authority; the Design Lead retains game design and priority authority.
 
+## Directed Engineering and session closeout acceptance · #204 / #203
+
+For **#204**, a direct, explicit, scoped instruction to implement ordinary public-safe Engineering work includes authorization for the `engineering/*` branch, documentation/tests, commits and **draft PR to main**. Return the verified PR URL/head SHA and checks/gaps; do not silently hand back a local ZIP. A status check, resync, issue prefix/relay or roadmap entry alone authorizes no implementation. If explicitly directed to work on the next priority, select **one clearly authorized, unblocked task** and explain the dependencies; ask one focused question for a tie, ambiguity or unsafe public scope. Keep local-only work local; a specifically requested offline ZIP is delivered offline. A draft is not approval to merge, enable rulesets, grant access or deploy. Every startup/handoff shows **recommended next action, owner, hard dependency/preferred order/independent work, blocker/unblock and live evidence**.
+
+For **#203**, both assistants answer the exact **“Perform session closeout. Is this conversation safe to delete?”** request using the [WORK procedure](project/WORK.md) and [HANDOFF format](project/HANDOFF.md). Verify authority, decision, rationale and rejected alternatives, artifact/test revisions, successor access and next reproducible action. Test the **🟢** verified accepted accessible-record case (fresh chat identifies decision, reason, owner and next test), **🟡** fully recorded but **unmerged PR**, and **🔴** design decision only in chat. Missing or conflicting records prevent green. Use the most protective verdict; only the human chooses deletion. No implied publication or merge.
+
+**Cross-work dependency example at verified baseline `760b7eaa`:** R7/#202 is merged; #201 optional Sammy offer, #203/#204 governance and #205 Beta gate are open; there was **no open PR nor verifiable published E1 implementation**. The report of an E1 private candidate is not proof of public delivery. E1 **source draft/validation** can proceed independently of this documentation, subject to specific E1 direction. [#205](https://github.com/jmbjr/TheFountain/issues/205) is a **hard prerequisite to E1 production protection, publication cutover and collaborator write access**, **not** to draft work. E1-first versus E2 rollout is preferred order; E3 validator work is separately schedulable. Re-query live issues, PRs and rulesets before treating the example as current.
+
+**Portable refresh for #203/#204:** this proposal advances the six-file set from accepted **edition 3** to **edition 4** (START, WORK, HANDOFF, DECISIONS and PROJECT_INSTRUCTIONS are modified; BLOCKS is carried forward unchanged). After the Integration Lead **merges**, export all six files at the **new accepted main SHA**, replace stale Project uploads without duplicates, and paste the *merged* `docs/project/PROJECT_INSTRUCTIONS.txt` into Project Instructions. Do **not** replace accepted Project settings with the branch/PR draft. Open a new chat to confirm edition, current queue and closeout. This includes only documentation, not E1 code, rulesets, CI or release settings.
+
 ## Routing and audit
 
 Use the [work protocol](project/WORK.md). At session start, task changes and status reviews, Engineering AI checks open `[Integration]` issues, dependent questions, incoming ready PRs and relevant decisions since the last review. Report changes, open requests, who owes what decision, drift, any missed approvals and the evidence or remedy. Separate suspected from confirmed problems. Include retrospective issues even after merge. Draft failures alone need no intervention. A shared change crossing authority boundaries still deserves a flag.
@@ -36,7 +46,7 @@ Use `state:offered`, `state:active`, `state:held`, `state:blocked`, `state:desig
 
 ## Refresh the six phone files
 
-Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload. After a merged update to the six portable sources, increase START.md's edition and refresh the copies and project settings; until that happens, older uploads must be identified as stale.
+Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload. After a merged update to the six portable sources, increase START.md's edition and refresh the copies and project settings (**edition 4 for #203/#204 only after Integration merge**); until that happens, older uploads must be identified as stale.
 
 ```sh
 git rev-parse HEAD
