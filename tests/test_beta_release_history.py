@@ -32,6 +32,7 @@ def make_release(root: Path, sha: str, prior: list[str] | None = None) -> None:
     (beta / "tts-build.json").write_text(json.dumps({"git_sha": sha}))
     (beta / "index.html").write_text('Current ' + sha + ' <a href="./downloads/replay-' + sha[:12] + '.json">download</a>')
     (beta / "lab.html").write_text("Lab " + sha)
+    (beta / "version-lab.js").write_text("Lab script " + sha)
 
 class HistoryTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -58,6 +59,7 @@ class HistoryTests(unittest.TestCase):
         versions = json.loads((self.history / BETA / "versions.json").read_text())
         self.assertEqual([v["git_sha"] for v in versions["versions"]], [SHA_B, SHA_A])
         self.assertTrue((self.history / BETA / "web" / SHA_A[:12] / "index.html").is_file())
+        self.assertEqual((self.history / BETA / "version-lab.js").read_text(), "Lab script " + SHA_B)
 
     def test_collision_rejected(self):
         make_release(self.history, SHA_A)
