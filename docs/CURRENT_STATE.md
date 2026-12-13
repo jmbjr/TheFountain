@@ -30,7 +30,7 @@
 
 ## Recommended next-action sequence and dependencies
 
-| Recommendation | Owner | Type | Blocker and smallest unblock | Evidence |
+| Recommended next action | Owner | Type (hard / preferred / independent) | Blocker and smallest unblock | Evidence |
 |---|---|---|---|---|
 | **Now: deliver one coordinated public-safe #203/#204 documentation draft PR with acceptance walkthroughs.** | Engineering AI delivers; Integration Lead reviews and merges. | #203/#204 **independent of E1**; task directly authorized by human in current Engineering conversation. | None for docs; don't change E1 workflows, release configuration, main rules or permissions. | #203, #204, accepted baseline `760b7eaa`, edition 3 source and the scoped instruction. |
 | **Next: reconcile and deliver the actual E1 source candidate through a reviewable draft PR, when its own scope/publication is explicitly directed.** | Engineering AI; Integration Lead decides architecture and reviews. | E1 **draft independent** of production #205 gate; E1-first versus E2 is **preferred** roadmap order. | Private candidate's branch/code/tests/CI consequences not verified; inspect them before any publication or report one specific obstacle. | #204 E1 report, ROADMAP, Beta/Pages/conformance and ruleset reads. |
