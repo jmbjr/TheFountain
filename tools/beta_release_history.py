@@ -16,7 +16,7 @@ import subprocess
 
 BETA = Path("wretched-demesne/beta")
 IMMUTABLE = (Path("web"), Path("downloads"), Path("tts/assets"))
-MUTABLE = (Path("versions.json"), Path("build.json"), Path("tts-build.json"), Path("index.html"), Path("lab.html"))
+MUTABLE = (Path("versions.json"), Path("build.json"), Path("tts-build.json"), Path("index.html"), Path("lab.html"), Path("version-lab.js"))
 SHA_RE = re.compile(r"^[a-f0-9]{40}$")
 SHORT_RE = re.compile(r"^[a-f0-9]{12}$")
 
