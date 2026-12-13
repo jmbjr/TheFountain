@@ -4,6 +4,10 @@
 
 **Decided** · The Integration Lead answered [R1–R6](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835). The [decision record](docs/project/DECISIONS.md) explains why. Approval of a capability below does not mean the capability is running.
 
+## Organizational memory · both collaborating pairs
+
+The Integration Lead has directed a persistent documentation operating procedure (R7 in [DECISIONS](docs/project/DECISIONS.md)). Every session reconciles live GitHub against the uploaded sources; both pairs maintain decisions, rejected paths, deferrals, evidence and next steps in version control. The [current-state handoff](docs/CURRENT_STATE.md) carries shared progress between fresh conversations. Documentation accompanies implementation PRs and is part of done; strategy-only documentation PRs require publication authorization. The SOP is proposed until its documentation PR is merged by Integration. This changes no permission, merge or design-acceptance boundary.
+
 ## Engineering backlog · Integration owns these
 
 ### E1 · Protect main without breaking releases — before granting write access

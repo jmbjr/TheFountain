@@ -1,6 +1,6 @@
 # Leave a contribution someone else can use
 
-Copy the short form into a chat or a file. Plain language is enough. Use “unknown” where details are missing. The Design Lead can ask Sammy to prepare it. Review the result before sending.
+Copy the short form into a chat or a file. Plain language is enough. Use “unknown” where details are missing. The Design Lead can ask Sammy to prepare it. Review the result before sending. At meaningful checkpoints, preserve an authorized version-controlled copy beside the task/game. The repository-wide cross-project resume point is [docs/CURRENT_STATE.md](../CURRENT_STATE.md).
 
 ```text
 Voice / human sponsor / kind of message
@@ -14,7 +14,16 @@ Verdict, date and revision, including who decided and the basis of any delegatio
 What remains open, who decides it and what would reopen a parked idea
 Next session starts with this one test or question
 Requested help, if any, with the player need and what can proceed independently
+Memory/persistence: committed on main (path/SHA); pending branch/PR (link/status); conversation-only (who may authorize publication)
+Last live-repository reconciliation (main SHA, open issue/PR state, uploaded-source edition, gaps)
+Required documentation update, owner and publication status
 ```
+
+### Shared checkpoint versus game handoff
+
+`docs/CURRENT_STATE.md` is the durable **cross-project** starting point: verified main revision, active requests and PRs, outstanding decisions, engineering priorities, latest handoff locations and one next action. It is a dated snapshot, not a substitute for checking live GitHub at the next session. Keep game-specific design, tests and local next steps beside the game/PR, and link them from current state when needed. Never upload private content to this public repository without its owner's permission.
+
+Before finishing a meaningful session or asking for integration review, audit what is **accepted on main**, **pending in a branch/PR**, and **only in conversation**. State unpersisted decisions and why they could not be published; prepare an unpublished patch where appropriate. A draft may remain incomplete, but its owner should be able to resume. Do not represent an authorized relay, AI proposal or delegated judgment as a direct human quote.
 
 ### If there is a prototype
 
