@@ -2,6 +2,10 @@
 
 For new or returning domain participants, begin at [START](docs/project/START.md); use the universal starter only for new pairs and retain Sammy's direct design route and Engineering's existing route. Confirm public-safe registration, authority, access and compatibility separately under [WORK](docs/project/WORK.md); no identity or permission follows from a prefix. All pairs follow [WORK](docs/project/WORK.md); review [decisions](docs/project/DECISIONS.md), [building blocks](docs/project/BLOCKS.md) and the [handoff guide](docs/project/HANDOFF.md). The persistent, repository-wide resume point is [CURRENT_STATE](docs/CURRENT_STATE.md). The Integration Lead's audit is in [INTEGRATION](docs/INTEGRATION.md).
 
+## Working environments and Ensemble procedures
+
+[START](docs/project/START.md#universal-starter-conversation) is the permanent full starter, linked from README. Shared, personal and hybrid environments are valid; preserve established relationships and verify actual memory/tools. Generate the single-block [Domain Bootstrap](docs/project/HANDOFF.md#domain-bootstrap--single-copyable-personal-instruction-seed) on request or completion. Use [Ensemble Sync / Ensemble Update](docs/project/WORK.md#ensemble-sync-and-ensemble-update) for read-only live reconciliation and reviewed outbound handoffs; an Update request alone grants no publication authority. No routine personal file updates when live retrieval works. Private preferences stay private; E1/#205 and Integration-only architecture/main merge are unchanged.
+
 ## Start of every session: reconcile before acting
 
 1. Read the **live repository**: current default-branch SHA, active PRs (including drafts and review state), outstanding issues and relevant replies, and the current-state and task/game handoffs. Check recently merged/closed work when it affects the next action.

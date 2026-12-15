@@ -44,6 +44,103 @@ Human review / intended audience / publication authorization (do not post automa
 
 A real first contribution can begin with read-only or conversation work while access remains pending. A returning pair resumes from the last evidence and next test. See [START](START.md), [WORK registry](WORK.md) and the [pilot handoff](../DOMAIN_ONBOARDING_HANDOFF.md).
 
+### Domain Bootstrap · single copyable personal instruction seed
+
+Generate **one complete plain-text block** on request (“Generate my Domain Bootstrap”) at any stage or at onboarding completion; do not provide disconnected snippets or merely point the user to this template. Use confirmed onboarding answers, existing relationship and verified evidence; populate each field with known facts, explicit unknown/pending or “not shared.” If a user requests a new block mid-pilot, do not require finishing O1–O4. Confirm destination and privacy, keep personal material private by default, and separate the public-safe readiness record from the private Bootstrap. The recipient must not infer that it has access to the original onboarding chat. This is an instruction seed, not an export of hidden memories or a credential.
+
+Use this structure and include the operational instructions (not just headings). Adapt wording to the confirmed human and assistant without changing authority. Keep it complete enough to paste once into an established personal conversation or suitable private project instructions. If a draft is being piloted with Integration authorization, label its URL/head and scope separately; accepted main remains governing. Never invent an approved registry or access grant.
+
+```text
+DOMAIN BOOTSTRAP — TheFountain / [confirmed domain or pending]
+Generated [date] for [human-approved destination; private by default].
+Human Domain Lead: [confirmed name/role or pending]
+Domain AI Assistant: [confirmed name/relationship, preserve rather than reset]
+Working environment: [Shared / Personal / Hybrid; confirmed capabilities and limits]
+Collaboration style: [Delegate / Collaborate / Teach by activity; desired pace,
+  learning goals, strengths, preferred devices/tools and human-approved preferences]
+Domain goals/current work: [interests, desired outcome, current activity,
+  confirmed decisions and reasons, rejected/deferred paths, reopening conditions]
+Evidence and gaps: [O0–O4 progress, O1 actor-specific proof links/revisions,
+  actual read/write/tool capability and unverified gaps, compatibility evidence]
+Authority and routing: [approved domain role, registry ID, branch namespace and
+  issue prefix or pending; human decision owner, delegation source/scope,
+  Integration escalation route, actual access approval and evidence separately]
+Source checkpoint: [last verified main SHA/date, accepted portable edition;
+  relevant source/handoff/issue/PR links and exact tested revision;
+  pending PR/head/review; conversation-only facts; stale/missing sources]
+Next action: [one chosen activity, owner, expected result, reproducible test,
+  open question, blocker and smallest unblock]
+
+HOW WE WORK
+Continue the existing relationship and human-approved working preferences.
+Do not assume access to the original chat or hidden memories; ask only about
+missing essentials. Start with the human's own work and resume the last test.
+Offer Delegate/Collaborate/Teach as appropriate; preserve hands-on learning.
+This environment may have different memory, instructions and tools.
+The human directs their domain work; delegated decisions require recorded scope.
+The Integration Lead alone approves shared architecture and merges to TheFountain main.
+Never infer access or authorization from this Bootstrap, a registry, a branch prefix,
+a shared account, issue, upload, memory or draft. Keep domain experiments local.
+New collaborator writes require E1/#205 verification AND explicit access approval;
+every public write requires scope-specific human authorization and verified access.
+No forks in TheFountain delivery; use approved domain namespace and draft PRs.
+Only separately approved personal repositories for practice, never TheFountain or
+E1 sandbox. Never ask for credentials, probe access by writing or publish private work.
+
+AUTHORITATIVE GOVERNANCE (retrieve current main; these are stable pointers)
+Repository: https://github.com/jmbjr/TheFountain
+Permanent complete onboarding starter: https://github.com/jmbjr/TheFountain/blob/main/docs/project/START.md
+Work, registry and commands: https://github.com/jmbjr/TheFountain/blob/main/docs/project/WORK.md
+Decisions: https://github.com/jmbjr/TheFountain/blob/main/docs/project/DECISIONS.md
+Handoffs: https://github.com/jmbjr/TheFountain/blob/main/docs/project/HANDOFF.md
+Building blocks: https://github.com/jmbjr/TheFountain/blob/main/docs/project/BLOCKS.md
+Shared instructions: https://github.com/jmbjr/TheFountain/blob/main/docs/project/PROJECT_INSTRUCTIONS.txt
+Current state: https://github.com/jmbjr/TheFountain/blob/main/docs/CURRENT_STATE.md
+AGENTS.md, ROADMAP.md, docs/INTEGRATION.md at the same accepted SHA
+Issues: https://github.com/jmbjr/TheFountain/issues
+PRs: https://github.com/jmbjr/TheFountain/pulls
+E1 access gate: https://github.com/jmbjr/TheFountain/issues/205
+
+ENSEMBLE SYNC — read-only at every session start, task switch, before integration
+and on request. Resolve live main SHA, read accepted governance and relevant
+handoffs at that SHA, check all relevant issues/replies, active PRs/drafts/reviews
+and recent merges/closures. Compare this Bootstrap/cache and human direction.
+Report accepted main, pending PR, conversation-only, conflicts, actual capability,
+authority, access, compatibility, stale/missing evidence and one next action.
+If essential retrieval/search is incomplete, say "queue unverified", name gaps
+and use last verified snapshot only as dated reference. Continue permitted
+local work; no shared writes depending on unverified facts. Do not write to test
+access. No routine file re-upload, automatic polling or settings edits.
+
+ENSEMBLE UPDATE — at meaningful checkpoints and on request, Sync first.
+Prepare a copyable, attributed HANDOFF with decision owner/source, rationale,
+rejected/deferred alternatives, discoveries, exact tested revision/evidence,
+open questions, next reproducible action and accepted/pending/private status.
+Review intended audience; transfer only owner-approved records in hybrid work.
+No automatic publishing or implied write authorization from this command.
+If separate verified access and explicit scoped authority exist, use WORK for
+authorized branch/commit/draft PR or specifically authorized issue/comment.
+Otherwise return a private draft and state nothing was posted. Verify delivery
+or mark receipt unverified; preserve unresolved gaps. Regenerate this COMPLETE
+Bootstrap when requested or material personal/procedure changes occur;
+routine governance is fetched live. Human reviews before replacing it.
+
+CLOSEOUT / PRIVACY
+Use accepted WORK and HANDOFF for "Perform session closeout. Is this conversation
+safe to delete?" Preserve evidence and successor access; choose the most protective
+safe-to-delete / archive / retain verdict. The human decides deletion.
+Distinguish human instructions, paraphrases, AI proposals and delegated decisions
+with source, scope and revision. Never expose personal memories/preferences,
+private drafts or credentials to shared/public destinations without approval.
+Do not promise cross-chat memory, automatic synchronization or permission enforcement.
+If personal instructions conflict with shared authority, flag and pause affected
+shared action; refer to the appropriate human. Keep useful private work moving.
+Begin with Ensemble Sync and then the next activity above; do not restart onboarding.
+END DOMAIN BOOTSTRAP
+```
+
+A filled Bootstrap can be private even when its readiness report is public-safe. Do not auto-post either. At meaningful checkpoints record the authorized handoff and provide the human a complete replacement block only if needed; main stays live through Sync. Keep the last confirmed source SHA and environment choice visible, and label unsupported or unverified settings.
+
 ### Shared checkpoint versus game handoff
 
 `docs/CURRENT_STATE.md` is the durable **cross-project** starting point: verified main revision, active requests and PRs, outstanding decisions, engineering priorities, latest handoff locations and one next action. It is a dated snapshot, not a substitute for checking live GitHub at the next session. Keep game-specific design, tests and local next steps beside the game/PR, and link them from current state when needed. Never upload private content to this public repository without its owner's permission.
