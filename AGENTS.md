@@ -1,6 +1,12 @@
 # Working in TheFountain
 
-For the Design Lead, begin at [START](docs/project/START.md). Both pairs follow [WORK](docs/project/WORK.md); review [decisions](docs/project/DECISIONS.md), [building blocks](docs/project/BLOCKS.md) and the [handoff guide](docs/project/HANDOFF.md). The persistent, repository-wide resume point is [CURRENT_STATE](docs/CURRENT_STATE.md). The Integration Lead's audit is in [INTEGRATION](docs/INTEGRATION.md).
+For new or returning domain participants, begin at [START](docs/project/START.md); use the universal starter only for new pairs and retain Sammy's direct design route and Engineering's existing route. Confirm public-safe registration, authority, access and compatibility separately under [WORK](docs/project/WORK.md); no identity or permission follows from a prefix. All pairs follow [WORK](docs/project/WORK.md); review [decisions](docs/project/DECISIONS.md), [building blocks](docs/project/BLOCKS.md) and the [handoff guide](docs/project/HANDOFF.md). The persistent, repository-wide resume point is [CURRENT_STATE](docs/CURRENT_STATE.md). The Integration Lead's audit is in [INTEGRATION](docs/INTEGRATION.md).
+
+## Working environments and Ensemble procedures
+
+[START](docs/project/START.md#universal-starter-conversation) is the permanent full starter, linked from README. Shared, personal and hybrid environments are valid; preserve established relationships and verify actual memory/tools. Generate the single-block [Domain Bootstrap](docs/project/HANDOFF.md#domain-bootstrap--single-copyable-personal-instruction-seed) on request or completion. Use [Ensemble Sync / Ensemble Update](docs/project/WORK.md#ensemble-sync-and-ensemble-update) for read-only live reconciliation and reviewed outbound handoffs; an Update request alone grants no publication authority. No routine personal file updates when live retrieval works. Private preferences stay private; E1/#205 and Integration-only architecture/main merge are unchanged.
+
+For the explicitly authorized pre-merge #210 pilot, [START's invitation](docs/project/START.md#authorized-pre-merge-pilot--210) resolves the draft at its verified head separately from accepted main; it never substitutes pending governance. Shared-safe Bootstrap seeds contain only approved transferable facts; private personalization occurs in the established personal environment. Keep complete reconciliation/receipts, with routine Domain Lead presentation focused on one creative next action and material blockers; technical concepts are introduced when needed. No repository literacy or Bootstrap prerequisite to private creative work.
 
 ## Start of every session: reconcile before acting
 

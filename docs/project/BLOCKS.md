@@ -1,6 +1,6 @@
 # What can we build with the existing games?
 
-Start with the Design Lead’s game. During a draft, try the smallest useful experiment and keep a list of differences. Before integration, show what connects, what remains provisional and what needs help. An unsupported player need is worth reporting even without a design for the missing block. Look up one example. Say what it does, what must change for this game and what has yet to be demonstrated. With only the phone copy available, treat code claims as reference examples until the relevant revision is checked.
+For any domain, start with its lead's own idea; these are Game Design reference examples, not mandatory lessons for every domain. For Game Design, start with the Design Lead’s game. During a draft, try the smallest useful experiment and keep a list of differences. Before integration, show what connects, what remains provisional and what needs help. An unsupported player need is worth reporting even without a design for the missing block. Look up one example. Say what it does, what must change for this game and what has yet to be demonstrated. With only the phone copy available, treat code claims as reference examples until the relevant revision is checked.
 
 ## Pick a starting point
 
