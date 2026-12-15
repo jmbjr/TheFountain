@@ -2,6 +2,40 @@
 
 **Design Lead and Sammy** choose, plan, implement and test their own game. They may start work and open their own issues without waiting for Integration. The Design Lead decides priorities and can delegate design acceptance to Sammy. **Integration Lead and Engineering AI** manage shared systems. Only the Integration Lead approves platform changes and merges into main.
 
+## Domain Registry and registration · R12 / #208
+
+The established Game Design and Engineering routes remain intact. This lightweight human-reviewed registry documents roles and routing, not authentication, access grants or conformance. The Integration Lead owns shared registration, namespace conflict resolution and platform compatibility decisions; a Domain Lead owns their domain decisions and may delegate only within recorded scope. Separate four facts: demonstrated capability (evidence and actor), human-approved authority (source and limits), actual repository access (verified separately without writing to test it), and architectural compatibility (tested revision and scope). No registry entry, onboarding milestone, prefix or shared account grants any rights.
+
+### Game Design · initial pilot record
+
+The existing Game Design authority and route are inherited from R1–R3; this registry representation is the R12 onboarding model. Actual individual write access and new assignments are not asserted.
+
+```yaml
+domain_id: game-design
+domain_name: Game Design
+domain_lead: Design Lead
+domain_ai_assistant: Sammy
+registered_domain_ai_branch_namespace: "sammy/*"
+issue_prefix: "[Sammy]"
+authority:
+  domain_decisions: Design Lead
+  independent_scope: game-local design, prototypes and tests
+  delegated_acceptance: only within recorded design delegation
+  shared_architecture_and_main_merge: Integration Lead
+entry_point: docs/project/START.md
+first_offer: 201
+repository_write: pending
+access_prerequisite: E1 and issue 205 verification plus explicit access approval
+```
+
+Engineering retains the established Integration Lead / Engineering AI route, `engineering/*` and `[Integration]`, under R8 and existing governance. This is not a new registration or an access grant. Unconfirmed domain names, assistant identifiers, namespaces and prefixes remain pending; do not allocate conflicting identifiers or claim an unknown pair is Sammy. Check the live queue and relevant replies; for an approved new route filter the exact registered prefix. Unregistered pairs may explore privately or read accepted sources and prepare a request, without assuming public write authority. A registration request records proposed public-safe domain ID/name, lead role, assistant identifier, namespace, issue prefix, decision/delegation scope, escalation, verified access state and evidence, requested next activity, human approver and decision date/revision. Integration reviews identifiers and boundaries before recording an approved entry here. Personal preferences, credentials, private work and personal details stay out of the public registry; share only human-approved public-safe identifiers.
+
+### Onboarding and independent work
+
+Use [START.md](START.md) O0–O4 and [HANDOFF.md](HANDOFF.md). Accept equivalent prior evidence; choose Delegate, Collaborate or Teach per activity. In Teach mode reserve a real human practice step. Personal practice uses only a separately approved personal repository, never TheFountain or the E1 sandbox. Read-only orientation and first creative work can overlap blocked setup. Access-pending pairs can still explore and play; E1/#205 verification and explicit access approval gate new TheFountain collaborator writes. Existing Engineering authorization is unchanged. Verify actual access and scope before public writes; never test access by writing. Domain-local experiments, approved sidecars where applicable, and one concrete example for a shared need preserve the integration boundary. No automatic post of a readiness report or registration request.
+
+Returning pairs resume their last evidence and next activity. Sammy keeps the optional #201 invitation for a first playable turn; after a turn or decline, stop introducing it (any issue status change needs separate authorization). Human attribution, privacy, draft review and Integration-only merge rules below apply to every domain. Follow the registered route, not a guessed identity.
+
 ## Every session: reconcile live state and durable memory
 
 Before planning or resuming work, verify the latest `main` SHA and `docs/CURRENT_STATE.md`, active PRs **including drafts**, relevant branches/commits, open issues and replies, recently merged or closed work affecting the task, and any game-local or task handoff. Compare these to the uploaded six-file edition and conversation summaries. Prefer accepted `main` for current instructions; a PR is a pending proposal, not authoritative. An attributed human decision may be valid before it is committed but must be flagged as unpersisted until recorded. Report stale uploads, conflicting evidence, missing approvals and the one next action. If a source cannot be read, identify it and do not silently treat its cached copy as current.

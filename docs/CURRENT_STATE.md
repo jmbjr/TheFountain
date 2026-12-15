@@ -47,3 +47,7 @@
 - **After human merge:** fetch accepted **new main SHA**, export **all six** `docs/project` sources (including unchanged BLOCKS) for edition **4**; replace old uploaded files, remove duplicates, paste the merged `PROJECT_INSTRUCTIONS.txt` into Project Instructions and open a new session to verify edition and queue. See `docs/INTEGRATION.md`. **Do not refresh from a pending PR.**
 
 This file is a public-safe cross-project snapshot, not a transcript or a substitute for live checks. Keep private game decisions and detailed task experiments beside their authorized handoffs.
+
+## #208 coordination checkpoint · 15 December 2026
+
+For the latest #208-specific reconciliation and next activity see [DOMAIN_ONBOARDING_HANDOFF.md](DOMAIN_ONBOARDING_HANDOFF.md). The preceding dated #207-era snapshot is historical; #209 tracks the accepted handoff correction, already proposed by #206. Do not use it to infer current PR status, edition or access. Check live main and the task handoff; this pointer adds onboarding context without replacing the E1/#209 correction. Preserve it when reconciling after #206.

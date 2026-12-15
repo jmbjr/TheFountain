@@ -22,6 +22,28 @@ Engineering delivery authority and scope / branch, draft PR URL and exact head S
 Closeout: decision owner/source, rationale, rejected alternatives, deferred/reopen, evidence and exact revision, artifacts/access, next reproducible step
 ```
 
+### Domain onboarding readiness report · #208
+
+Use after O0–O4 as a human-reviewed report, not a required course or public registry entry. Keep the checklist resumable; record verified actor/evidence per step and skip already demonstrated work. Personal preferences may remain private and are optional to share. Do not publish automatically.
+
+```text
+Voice / human sponsor / kind / scope / date
+Approved public-safe domain role, lead and assistant identifiers (or pending)
+Mode for next activity (Delegate / Collaborate / Teach); preferences shared only by choice
+O0 discovery / O1 personal practice / O2 orientation / O3 registration / O4 first activity: evidence, gaps, next step
+O1 each of 8 checks: actor (human / assistant / joint), link/revision or unverified, result, smallest unblock
+Authority: human decision owner, delegation source and limits; public scope approval
+Registry: entry/proposed identifiers, namespace/prefix, Integration approval status; unresolved conflicts
+Access: independently verified or pending; no write probe; E1/#205 gate; manual workaround not assistant access
+Compatibility: demonstrated vs suspected, exact revision and evidence, shared need/example if any
+Decision, why, rejected/deferred paths, reopen condition; main vs PR vs conversation-only
+One chosen next activity, expected result, owner, reproducible steps and success/failure evidence
+Pilot feedback: confusing steps, avoidable intervention, learning opportunities, transition to real work
+Human review / intended audience / publication authorization (do not post automatically)
+```
+
+A real first contribution can begin with read-only or conversation work while access remains pending. A returning pair resumes from the last evidence and next test. See [START](START.md), [WORK registry](WORK.md) and the [pilot handoff](../DOMAIN_ONBOARDING_HANDOFF.md).
+
 ### Shared checkpoint versus game handoff
 
 `docs/CURRENT_STATE.md` is the durable **cross-project** starting point: verified main revision, active requests and PRs, outstanding decisions, engineering priorities, latest handoff locations and one next action. It is a dated snapshot, not a substitute for checking live GitHub at the next session. Keep game-specific design, tests and local next steps beside the game/PR, and link them from current state when needed. Never upload private content to this public repository without its owner's permission.

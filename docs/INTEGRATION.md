@@ -44,6 +44,12 @@ Use the [work protocol](project/WORK.md). At session start, task changes and sta
 
 Use `state:offered`, `state:active`, `state:held`, `state:blocked`, `state:design-review`, `state:integration-review` and `state:closed` as available. Keep one state label, removing the old one on transition. Check actual labels before applying them. Written state and owner direction remain usable when labels are unavailable. Keep issue prefixes stable so discovery works without custom labels.
 
+## Domain onboarding coordination · #208
+
+Use [START](project/START.md) as the one portable entry, [WORK](project/WORK.md) for public-safe registry and routing, and [HANDOFF](project/HANDOFF.md) for the human-reviewed readiness record. The pilot is described in [DOMAIN_ONBOARDING_HANDOFF](DOMAIN_ONBOARDING_HANDOFF.md). Integration confirms new role/namespace/prefix proposals and separately approves access; existing Design Lead/Sammy and Engineering routes are unchanged. Personal practice, read-only orientation and creative turns need not wait for E1; new collaborator writes require E1/#205 verification and explicit access approval. Do not use TheFountain or E1 sandbox for practice or post readiness records automatically.
+
+Portable edition 7 / R12 is coordinated after #206's reserved edition 6 / R10–R11. Prefer #206 merge first; before #208 integration reconcile the actual accepted main, preserve R8–R11 and #209's disposition, resolve shared-file overlap and select the next unused edition/decision ID if ordering changes. Do not export a draft. After acceptance export all six files from the exact accepted main SHA, replace duplicates, paste the matching PROJECT_INSTRUCTIONS.txt and verify a fresh chat with both existing routes and a new-domain welcome. User-side refresh is unverified until confirmed.
+
 ## Refresh the six phone files
 
 Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload. After a merged update to the six portable sources, increase START.md's edition and refresh the copies and project settings (**edition 4 for #203/#204 only after Integration merge**); until that happens, older uploads must be identified as stale.

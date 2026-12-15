@@ -1,6 +1,6 @@
 # Working in TheFountain
 
-For the Design Lead, begin at [START](docs/project/START.md). Both pairs follow [WORK](docs/project/WORK.md); review [decisions](docs/project/DECISIONS.md), [building blocks](docs/project/BLOCKS.md) and the [handoff guide](docs/project/HANDOFF.md). The persistent, repository-wide resume point is [CURRENT_STATE](docs/CURRENT_STATE.md). The Integration Lead's audit is in [INTEGRATION](docs/INTEGRATION.md).
+For new or returning domain participants, begin at [START](docs/project/START.md); use the universal starter only for new pairs and retain Sammy's direct design route and Engineering's existing route. Confirm public-safe registration, authority, access and compatibility separately under [WORK](docs/project/WORK.md); no identity or permission follows from a prefix. All pairs follow [WORK](docs/project/WORK.md); review [decisions](docs/project/DECISIONS.md), [building blocks](docs/project/BLOCKS.md) and the [handoff guide](docs/project/HANDOFF.md). The persistent, repository-wide resume point is [CURRENT_STATE](docs/CURRENT_STATE.md). The Integration Lead's audit is in [INTEGRATION](docs/INTEGRATION.md).
 
 ## Start of every session: reconcile before acting
 
