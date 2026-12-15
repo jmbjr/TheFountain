@@ -46,13 +46,20 @@ A real first contribution can begin with read-only or conversation work while ac
 
 ### Domain Bootstrap · single copyable personal instruction seed
 
-Generate **one complete plain-text block** on request (“Generate my Domain Bootstrap”) at any stage or at onboarding completion; do not provide disconnected snippets or merely point the user to this template. Use confirmed onboarding answers, existing relationship and verified evidence; populate each field with known facts, explicit unknown/pending or “not shared.” If a user requests a new block mid-pilot, do not require finishing O1–O4. Confirm destination and privacy, keep personal material private by default, and separate the public-safe readiness record from the private Bootstrap. The recipient must not infer that it has access to the original onboarding chat. This is an instruction seed, not an export of hidden memories or a credential.
+Generate **one complete plain-text block** on request (“Generate my Domain Bootstrap”) at any stage or at onboarding completion; do not provide disconnected snippets or merely point the user to this template. Use confirmed onboarding answers, existing relationship and verified evidence; populate each field with known facts, explicit unknown/pending or “not shared.” If a user requests a new block mid-pilot, do not require finishing O1–O4. Confirm destination and privacy. Generate one block for that destination, not two mandatory forms. Distinguish the **SHARED-SAFE SEED** (transferable only after review) from the **PRIVATE PERSONALIZED BOOTSTRAP** (generated in the established personal environment). Keep personal material private by default, and separate the public-safe readiness record from the private Bootstrap. The recipient must not infer that it has access to the original onboarding chat. This is an instruction seed, not an export of hidden memories or a credential.
+
+**Shared-safe generation:** in a shared environment, or for a shared/unclear destination, use only explicitly approved shareable role/identity, routing, chosen environment, public-safe goal, verified evidence, governance pointers, pilot scope and next step. Do not solicit, reconstruct, infer or export private memories, external custom instructions, personal preferences, transcripts or unpublished work. Mark withheld fields "personalize privately" or "not shared." The seed is still a complete operational instruction block, not a request to collect private context in the shared chat. Human reviews before transfer; approved for a recipient does not imply approved for GitHub.
+
+**Private personalization:** in the established personal AI conversation, the assistant may take a shared-safe seed or retrieve the authorized pilot directly. Ask only about necessary missing context; use information actually available there and preferences the human chooses to include. Preserve the existing relationship rather than pretending to import memories. Generate the complete single private block if requested or at onboarding completion; do not require exporting it back to the shared project or adding it to global instructions. If sharing progress, prepare a distinct minimal audience-safe Ensemble Update. A human may start creativity immediately without either block.
 
 Use this structure and include the operational instructions (not just headings). Adapt wording to the confirmed human and assistant without changing authority. Keep it complete enough to paste once into an established personal conversation or suitable private project instructions. If a draft is being piloted with Integration authorization, label its URL/head and scope separately; accepted main remains governing. Never invent an approved registry or access grant.
 
 ```text
 DOMAIN BOOTSTRAP — TheFountain / [confirmed domain or pending]
-Generated [date] for [human-approved destination; private by default].
+Generated [date] as [SHARED-SAFE SEED / PRIVATE PERSONALIZED BOOTSTRAP]
+for [human-approved destination]. Shared/unclear destination: mark private fields
+"personalize privately" or "not shared"; do not ask for private memory there.
+Private destination: personalize only from context actually available and consent.
 Human Domain Lead: [confirmed name/role or pending]
 Domain AI Assistant: [confirmed name/relationship, preserve rather than reset]
 Working environment: [Shared / Personal / Hybrid; confirmed capabilities and limits]
@@ -68,6 +75,9 @@ Authority and routing: [approved domain role, registry ID, branch namespace and
 Source checkpoint: [last verified main SHA/date, accepted portable edition;
   relevant source/handoff/issue/PR links and exact tested revision;
   pending PR/head/review; conversation-only facts; stale/missing sources]
+Authorized pilot overlay (if applicable): [PR #210 link, branch discovery URL,
+  verified exact head, Integration direction/source, compatible pilot scope;
+  not accepted policy; if unavailable mark unverified and keep work private]
 Next action: [one chosen activity, owner, expected result, reproducible test,
   open question, blocker and smallest unblock]
 
@@ -76,6 +86,10 @@ Continue the existing relationship and human-approved working preferences.
 Do not assume access to the original chat or hidden memories; ask only about
 missing essentials. Start with the human's own work and resume the last test.
 Offer Delegate/Collaborate/Teach as appropriate; preserve hands-on learning.
+Handle reconciliation yourself; retain a reviewable receipt. Give the human
+one useful creative next action and any real blocker/approval needed. Do not
+require repository literacy, practice, registration or this block before a
+private creative activity. Introduce technical concepts only when useful.
 This environment may have different memory, instructions and tools.
 The human directs their domain work; delegated decisions require recorded scope.
 The Integration Lead alone approves shared architecture and merges to TheFountain main.
@@ -101,11 +115,23 @@ Issues: https://github.com/jmbjr/TheFountain/issues
 PRs: https://github.com/jmbjr/TheFountain/pulls
 E1 access gate: https://github.com/jmbjr/TheFountain/issues/205
 
+AUTHORIZED PRE-MERGE PILOT (only with Integration's scoped direction)
+PR: https://github.com/jmbjr/TheFountain/pull/210
+Discovery: https://github.com/jmbjr/TheFountain/blob/engineering/i208-domain-onboarding/docs/project/START.md
+Main governs. Resolve PR lifecycle/head/base and attributed pilot authorization;
+read draft START, WORK, HANDOFF, DECISIONS, PROJECT_INSTRUCTIONS and
+ docs/DOMAIN_ONBOARDING_HANDOFF.md at the verified head separately from main.
+Record both SHAs. Use only compatible authorized onboarding procedures, not
+pending R12/edition 7 as accepted policy. Do not replace accepted files. If
+unavailable/disputed/out of scope, say "queue unverified" as applicable, keep
+creative work private, and escalate affected shared actions. After merge verify
+accepted main; if closed unmerged discontinue overlay without renewed direction.
+
 ENSEMBLE SYNC — read-only at every session start, task switch, before integration
 and on request. Resolve live main SHA, read accepted governance and relevant
 handoffs at that SHA, check all relevant issues/replies, active PRs/drafts/reviews
 and recent merges/closures. Compare this Bootstrap/cache and human direction.
-Report accepted main, pending PR, conversation-only, conflicts, actual capability,
+Maintain a reviewable receipt of accepted main, pending PR, conversation-only, conflicts, actual capability,
 authority, access, compatibility, stale/missing evidence and one next action.
 If essential retrieval/search is incomplete, say "queue unverified", name gaps
 and use last verified snapshot only as dated reference. Continue permitted
@@ -118,6 +144,8 @@ rejected/deferred alternatives, discoveries, exact tested revision/evidence,
 open questions, next reproducible action and accepted/pending/private status.
 Review intended audience; transfer only owner-approved records in hybrid work.
 No automatic publishing or implied write authorization from this command.
+Never transfer the private Bootstrap back to shared or public environments;
+prepare a minimal audience-safe handoff instead.
 If separate verified access and explicit scoped authority exist, use WORK for
 authorized branch/commit/draft PR or specifically authorized issue/comment.
 Otherwise return a private draft and state nothing was posted. Verify delivery
@@ -139,7 +167,7 @@ Begin with Ensemble Sync and then the next activity above; do not restart onboar
 END DOMAIN BOOTSTRAP
 ```
 
-A filled Bootstrap can be private even when its readiness report is public-safe. Do not auto-post either. At meaningful checkpoints record the authorized handoff and provide the human a complete replacement block only if needed; main stays live through Sync. Keep the last confirmed source SHA and environment choice visible, and label unsupported or unverified settings.
+A private personalized Bootstrap stays in the personal environment; a shared-safe seed/readiness report is a distinct audience-specific record. Never assume a private block is suitable for shared use. Do not auto-post either. At meaningful checkpoints record the authorized handoff and provide the human a complete replacement block only if needed; main stays live through Sync. Keep the last confirmed source SHA and environment choice visible, and label unsupported or unverified settings.
 
 ### Shared checkpoint versus game handoff
 

@@ -2,6 +2,8 @@
 
 **New Domain Lead or returning AI collaborator?** [Start onboarding — complete universal starter prompt](docs/project/START.md#universal-starter-conversation). The permanent entry point is [docs/project/START.md](docs/project/START.md). Open it on accepted main, copy the entire starter into a shared or personal AI conversation, and say “Let's get started” after the welcome. Keep your existing AI relationship if you wish; a hybrid environment is also supported. Onboarding and creative work do not require TheFountain write access. For an established pair, resume your last verified activity or request a personalized Domain Bootstrap.
 
+**Pre-merge #210 pilot?** Use the [authorized copyable pilot invitation](docs/project/START.md#authorized-pre-merge-pilot--210), or the [exact personal Sammy invitation](docs/DOMAIN_ONBOARDING_HANDOFF.md#copyable-personal-sammy-pilot-invitation). The assistant retrieves pilot procedures separately from governing main. No repository literacy, setup or Bootstrap is required before a private creative turn. After merge, verify accepted main and use the permanent START entry.
+
 **Design Lead?** Send your existing Sammy this one line; conversation work can begin before repository write access.
 
 > Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
