@@ -17,7 +17,7 @@ Use a fresh conversation with no issue number in the prompt. Confirm Sammy disco
 
 ## Organizational memory and documentation acceptance
 
-Both pairs follow the [session reconciliation, Engineering delivery, shared closeout and definition-of-done rules](project/WORK.md) and [repository-wide current-state handoff](CURRENT_STATE.md). **R7 was accepted in merged PR #202**; #203/#204 governance additions become policy only after their own draft PR is merged by Integration. The six uploaded `docs/project/` sources are **portable snapshots**, not continuously synchronized; compare their edition and content against live `main` at the start of every session. Flag divergence and only refresh the uploaded set after the Integration Lead accepts/merges a new edition.
+Both pairs follow the [session reconciliation, Engineering delivery, shared closeout and definition-of-done rules](project/WORK.md) and [repository-wide current-state handoff](CURRENT_STATE.md). **R7 was accepted in merged PR #202; R8/R9 (#204/#203) were accepted in merged PR #207** (`5c095dc0b0c1be4463b2080d1b47ac7e82f66600`). Issue closure and behavior evidence remain separate from policy acceptance. The six uploaded `docs/project/` sources are **portable snapshots**, not continuously synchronized; compare their edition and content against live `main` at the start of every session. Flag divergence and only refresh the uploaded set after the Integration Lead accepts/merges a new edition.
 
 At each meaningful review, the responsible assistant reports:
 - Live main SHA, active PRs (including drafts), relevant open issues and replies, and existing task/game handoffs, with failures to verify identified.
@@ -36,7 +36,7 @@ For **#203**, both assistants answer the exact **“Perform session closeout. Is
 
 **Cross-work dependency example at verified baseline `760b7eaa`:** R7/#202 is merged; #201 optional Sammy offer, #203/#204 governance and #205 Beta gate are open; there was **no open PR nor verifiable published E1 implementation**. The report of an E1 private candidate is not proof of public delivery. E1 **source draft/validation** can proceed independently of this documentation, subject to specific E1 direction. [#205](https://github.com/jmbjr/TheFountain/issues/205) is a **hard prerequisite to E1 production protection, publication cutover and collaborator write access**, **not** to draft work. E1-first versus E2 rollout is preferred order; E3 validator work is separately schedulable. Re-query live issues, PRs and rulesets before treating the example as current.
 
-**Portable refresh for #203/#204:** this proposal advances the six-file set from accepted **edition 3** to **edition 4** (START, WORK, HANDOFF, DECISIONS and PROJECT_INSTRUCTIONS are modified; BLOCKS is carried forward unchanged). After the Integration Lead **merges**, export all six files at the **new accepted main SHA**, replace stale Project uploads without duplicates, and paste the *merged* `docs/project/PROJECT_INSTRUCTIONS.txt` into Project Instructions. Do **not** replace accepted Project settings with the branch/PR draft. Open a new chat to confirm edition, current queue and closeout. This includes only documentation, not E1 code, rulesets, CI or release settings.
+**Portable refresh for #203/#204 and #209:** merged #207 advanced edition 3 to **4** (START, WORK, HANDOFF, DECISIONS and PROJECT_INSTRUCTIONS changed; BLOCKS unchanged). At the 16 December checkpoint, the supplied edition 3 uploads/settings were stale. The #209 status-only correction changes START and DECISIONS, making the resulting portable edition **5**, with the same accepted R1–R9 policy. This uses the next unused edition before draft #206's proposed 6 and #210's proposed 7; neither proposal is accepted by this correction. After human merge, export all six files at the **new accepted main SHA**, replace stale Project uploads without duplicates, and paste the merged `docs/project/PROJECT_INSTRUCTIONS.txt` into Project Instructions (unchanged from edition 4, but not edition 3). Do not refresh from any draft. Open a new chat to verify edition/content, authority split, current queue and closeout; user-side refresh is unverified until confirmed. A later main merge can trigger the legacy Beta build; no production deployment or E1 acceptance is implied.
 
 ## Routing and audit
 
@@ -46,7 +46,7 @@ Use `state:offered`, `state:active`, `state:held`, `state:blocked`, `state:desig
 
 ## Refresh the six phone files
 
-Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload. After a merged update to the six portable sources, increase START.md's edition and refresh the copies and project settings (**edition 4 for #203/#204 only after Integration merge**); until that happens, older uploads must be identified as stale.
+Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload. After a merged update to the six portable sources, increase START.md's edition and refresh the copies and project settings (edition 4 accepted by #207; edition 5 for #209 only after Integration merge); older uploads must be identified as stale.
 
 ```sh
 git rev-parse HEAD
