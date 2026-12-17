@@ -9,6 +9,9 @@ import json
 from pathlib import Path
 from game_registry import scenario_config
 
+PROFILE_ID = "wretched-demesne"
+PROFILE_VERSION = "0.1.0"
+
 ROOT=Path(__file__).parents[1]
 SCENARIO=scenario_config("wretched-demesne","scenario-01")["source"]
 ALLOWED_TRIGGERS={"play","enter","search","interact","resolve","turn-start"}

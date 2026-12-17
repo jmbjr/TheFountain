@@ -35,7 +35,7 @@ A designer should be able to open a draft PR, see a playable result and iterate 
 
 ### E3 · Executable validator identity — approved, independent of onboarding
 
-Implement R5 in TheFountain’s generic conformance path. Compare the loaded validator’s profile ID and version with the declaration and versioned source before invoking stage hooks. Bring both existing validators into the contract. Keep the existing source-version rejection before import.
+R5 implementation is in `tools/validate_registered_dodge.py`: compare the loaded validator’s profile ID and version with the declaration and versioned source before invoking stage hooks. Both existing validators advertise identity. The #174 source-version rejection remains before import. See [E3 handoff](docs/E3_VALIDATOR_IDENTITY_HANDOFF.md) for exact-revision acceptance evidence; implementation and Integration acceptance are separate.
 
 **Done when** matching profiles pass and missing identity, wrong ID and wrong version fail before hooks run, with negative fixtures and updated [onboarding evidence](docs/ADDING_A_GAME.md). No language-specific rule is added to DODGE. Hashing remains deferred.
 

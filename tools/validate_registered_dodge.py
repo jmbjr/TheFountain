@@ -114,7 +114,22 @@ def profile_modules(dodge: dict):
                 "versions must match"
             )
         path=repo_uri_path(source["uri"],profile["profile_id"])
-        modules.append((profile,load_module(path,profile["profile_id"])))
+        module=load_module(path,profile["profile_id"])
+        # R5: verify the executable identity, not only the two declarations.
+        # Import necessarily executes module initialization; this is not a sandbox.
+        for attribute,expected in (
+            ("PROFILE_ID",profile["profile_id"]),
+            ("PROFILE_VERSION",required_version),
+        ):
+            label=f"{profile['profile_id']}@{required_version}: semantic validator {source_ref}"
+            if attribute not in vars(module):
+                raise ConformanceError(f"{label} missing {attribute}; expected {expected!r}")
+            actual=vars(module)[attribute]
+            if not isinstance(actual,str) or actual!=expected:
+                raise ConformanceError(
+                    f"{label} {attribute} mismatch: expected {expected!r}, got {actual!r}"
+                )
+        modules.append((profile,module))
     return modules
 
 
