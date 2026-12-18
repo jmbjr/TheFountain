@@ -385,7 +385,14 @@ def resolve_context(context, export_contract_path=None):
     ...
 ```
 
-**Approved contract for new implementations (R5).** A Python semantic validator should expose `PROFILE_ID` and `PROFILE_VERSION` matching the required profile ID and version. Record both and test a mismatch. This is a TheFountain implementation decision. [E3](../ROADMAP.md) tracks automated module identity enforcement, including tests for absent or mismatched identities before stage hooks. The generic runner currently compares declaration and source versions only. Do not claim module identity verification from that check. An isolated experiment need not register a validator.
+**Executable identity contract (R5 / E3).** Every registered Python semantic validator must expose string constants `PROFILE_ID` and `PROFILE_VERSION` matching its required profile ID and version exactly. The generic runner first rejects a source/profile version mismatch before import (#174), then checks the imported module's identity before invoking any stage hook or resolver. Missing, wrong or non-string identities are hard failures. For example, a new validator declaring profile `example@0.1.0` exposes:
+
+```python
+PROFILE_ID = "example"
+PROFILE_VERSION = "0.1.0"
+```
+
+Record the profile declaration, source version, module identity and exact tested revision. The generic regression suite (`tests/test_registered_conformance.py`) tests matching identities and missing/wrong IDs and versions using real imported synthetic modules; both stage hooks and the resolver must remain uncalled on rejection. Run `python -m unittest discover -s tests -p 'test_registered_conformance.py' -v` and the registered conformance command with the pinned DODGE checkout. This is a TheFountain convention, not a language-specific DODGE requirement. Import initialization still executes; identity checks are not code authentication, sandboxing or content hashing. Isolated experiments need not register a validator.
 
 Game/application semantic validators are **not** listed again in `game.json`. Declare them in the DODGE document using `validation.required_profiles` and a `semantic_validator` source. The required profile version must exactly match the referenced semantic-validator source `version`; the generic conformance runner hard-fails a mismatch before importing or invoking the validator. The referenced validator module must expose the TheFountain hooks:
 
@@ -404,6 +411,7 @@ The generic runner now performs, for every discovered active DODGE scenario:
 ```text
 exact-version DODGE schema
 → export-contract schema(s)
+→ load and verify all required executable profile identities
 → declared semantic source profile(s)
 → declared neutral resolver
 → declared semantic resolved-game profile(s)

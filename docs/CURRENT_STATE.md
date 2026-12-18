@@ -5,6 +5,14 @@
 **Owners** · Integration Lead / Engineering AI for shared architecture and documentation; Design Lead / Sammy for game decisions and game-local handoffs.  
 **Historical checkpoint** · [13 December #207-era snapshot](https://github.com/jmbjr/TheFountain/blob/40afb5efaddcd568cb5a3674359761c7d5ed9e30/docs/CURRENT_STATE.md) preserves original queue, reasoning, acceptance walkthroughs and private-candidate uncertainty; those dated facts are not present status.
 
+## E3 checkpoint · 17 December 2026
+
+Live main at start: `95ce0f4f83015e5a2d48bf48a4ebea58ed7eb736` (Beta commit following merged #211). #204 and #209 are closed; #204 human acceptance records edition 5 downloaded. All six supplied portable files match edition 5 by Git blob SHA. Open issues #201/#205/#208 (no replies); #206 and #210 remain drafts at the heads recorded below with no submitted reviews or inline comments. E1 remains parked; no collaborator or workflow change.
+
+Direct Integration Lead instruction on 17 December selects E3 independently of E1. The historical #174 pre-import check is already accepted; #173 executable module enforcement is now implemented in this candidate under R5. See [E3 handoff](E3_VALIDATOR_IDENTITY_HANDOFF.md) and candidate PR checks for exact-head evidence. The older snapshot below is retained as historical evidence, not the current queue. Only Integration accepts/merges the candidate. E3 portable edition 8 avoids reusing pending editions 6/7; refresh only after acceptance. Other draft branches remain untouched.
+
+**One next action | owner | evidence | dependency | unblock:** Integration Lead verifies the E3 draft's exact-head conformance run and negative tests, then reviews for acceptance. Independent of E1/#205; hard prerequisite to acceptance is successful exact-head evidence. If CI is incomplete, inspect the candidate run and resolve only E3 failures before acceptance.
+
 ## Every fresh session — reconcile and recommend
 
 1. Read live main SHA and accepted `AGENTS.md`, `docs/project/START.md`, `WORK.md`, `DECISIONS.md`, `ROADMAP.md`, `docs/INTEGRATION.md` and relevant task/game handoffs. Search all relevant issues and replies, active PRs **including drafts and review state**, and recent merges/closures. A snapshot below may have aged.

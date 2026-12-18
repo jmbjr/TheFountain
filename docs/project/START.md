@@ -1,8 +1,8 @@
 # Make your game with Sammy
 
-**TheFountain · Shared project edition 5 · 16 December 2026**
+**TheFountain · Shared project edition 8 · 17 December 2026**
 
-Edition 5 corrects accepted R7–R9 status only (#209); no new governance rule. Edition 4 was accepted by #207. Refresh only from accepted main, never from a draft.
+Edition 8 updates the R5/E3 implementation guidance only; no new governance rule. Edition 5 was accepted by #211; editions 6 and 7 are proposed in independent drafts #206 and #210, not accepted. Refresh only from accepted main, never from a draft; reconcile edition numbering on any later merge.
 
 > Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
 

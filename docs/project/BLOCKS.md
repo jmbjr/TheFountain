@@ -64,6 +64,6 @@ This is a planning example outside the registry. It neither extends the schema n
 
 **Suspected** means a possible gap. **Exercised** requires execution through a validated game path with evidence. **Candidate** requires evidence of reuse beyond this game and a proposal for review. Only the upstream DODGE process can change the specification.
 
-When a game registers a Python semantic validator, plan for `PROFILE_ID` and `PROFILE_VERSION` to match its declared profile. R5 is approved for TheFountain. Automated module identity checking is still pending. Do not claim a pass from comparing two declarations alone.
+When a game registers a Python semantic validator, it must expose exact string `PROFILE_ID` and `PROFILE_VERSION` matching its declared profile. R5/E3 checks these on the loaded module before stage hooks, after the existing pre-import declaration/source version check. See [onboarding](../ADDING_A_GAME.md) and [E3 evidence](../E3_VALIDATOR_IDENTITY_HANDOFF.md). This does not authenticate contents or sandbox import.
 
 For onboarding, follow `docs/ADDING_A_GAME.md`. A paper idea or standalone script has no maturity automatically. G0 is a scaffold with source and audit. G1 verifies schema, G2 generic core checks, G3 game semantics, G4 the resolved model, G5 bounded execution, G6 a consuming target and G7 the whole stated reference scope. Carry evidence for this game at each claim.
