@@ -27,6 +27,6 @@ Game sources own the facts. DODGE describes neutral rules and references. Each g
 - **[Wretched Demesne](game/wretched-demesne/)** demonstrates one solo scenario across multiple targets. G7 for the stated scope. Tabletop Simulator bag acceptance is still outstanding.
 - **[DIRPS](game/dirps/README.md)** demonstrates a bounded RPG tutorial, Python runtime, local extensions and replay. G7 for The Missing Courier. The human player review passed.
 
-**DODGE composition studies:** [teaching guide](docs/dodge/composition-and-training.md) · [historical Standard 52 audit](docs/dodge/standard-52-audit.md) · [Phase 2C / 3A handoff](docs/dodge/phase-3a-handoff.md) (War is a scaffold, not a playable target).
+**DODGE composition studies:** [teaching guide](docs/dodge/composition-and-training.md) · [historical Standard 52 audit](docs/dodge/standard-52-audit.md) · [Phase 2C / 3A handoff](docs/dodge/phase-3a-handoff.md) · [Phase 3B browser handoff](docs/dodge/phase-3b-handoff.md) (War remains G0; one teaching reveal in the 3B candidate, not full War).
 
 These games remain playable examples. Their old roadmaps are parked. Keep historical source-addressed releases intact. See [History](HISTORY.md) for the original implementation sequence.
