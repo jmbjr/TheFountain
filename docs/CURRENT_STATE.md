@@ -5,7 +5,11 @@
 **Owners** · Integration Lead / Engineering AI for shared architecture and documentation; Design Lead / Sammy for game decisions and game-local handoffs.  
 **Historical checkpoint** · [13 December #207-era snapshot](https://github.com/jmbjr/TheFountain/blob/40afb5efaddcd568cb5a3674359761c7d5ed9e30/docs/CURRENT_STATE.md) preserves original queue, reasoning, acceptance walkthroughs and private-candidate uncertainty; those dated facts are not present status.
 
-## DODGE composition checkpoint · 21 December 2026 (candidate #221)
+## DODGE composition checkpoint · 22 December 2026 (candidate #222)
+
+Accepted main at `ea1e34c7311f56d2a85d5118aaef6139c7e0ac7b`; #224 merged as `3f3a55a08d187837d0cdd71e52d069dafe9b7e6a`, #221 closed. #213/#222/#223 open; direct Integration Lead 22 Dec scope authorizes only 3B branch/draft and focused read-only PR browser CI. See [3B handoff](dodge/phase-3b-handoff.md) for normal landing → war/ route, source, tests and gaps. Browser evidence pending at draft creation; local navigation administrator-blocked. No acceptance or deployment. #206/#210 open drafts without submitted reviews/threads at check; #205 production/access gate independent. Five supplied portable sources match main blobs; WORK absent, live read. Broader game-local queue unverified. **Next:** Integration Lead reviews exact-head browser and regression evidence; accepted #222 route is hard prerequisite to finishing #223 learner guide. Earlier 21 Dec candidate checkpoint below is historical.
+
+## DODGE composition checkpoint · 21 December 2026 (historical candidate #221)
 
 Verified main at start: `30bc477e24fceb869ea321c8b5bdbe48c8a5868e`; DODGE master `07924bf61c7f1f642ba2996d27c5f80b7ff8c03a`. #212 (f1eac155) accepted E3 and pins conformance to 978700d; #216 (10ea331) and #217 (c2dfb55) merged teaching guide and audit. DODGE #48/#49/#50 merged (a5b7ff7/94da673/1246726); release 07924bf. #220 closed with TheFountain docs transferred to #221. See [Phase 2C / 3A handoff](dodge/phase-3a-handoff.md) for exact sources, evidence, limits, and candidate next test. Historical snapshots below are retained, not current queue.
 

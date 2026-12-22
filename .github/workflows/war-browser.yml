@@ -1,0 +1,60 @@
+name: War Phase 3B browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'war/**'
+      - 'game/war/**'
+      - 'index.html'
+      - 'style.css'
+      - 'tools/test_war_web_browser.py'
+      - '.github/workflows/war-browser.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    name: Chromium / War phone and desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.62.0 reportlab
+          python -m playwright install --with-deps chromium
+      - name: Verify exact source and exercise War
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          node --test tests/war-runtime.test.mjs
+          python tools/test_war_web_browser.py --report "$RUNNER_TEMP/war-review.pdf" | tee "$RUNNER_TEMP/war-browser.log"
+      - name: Upload phone-readable screenshot evidence
+        if: always()
+        id: report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/war-review.pdf
+          archive: false
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Summarize observed results
+        if: always()
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          {
+            echo '### War browser evidence (emulated viewports, not physical phone)'
+            printf 'Tested commit `%s`\n\n' "$(git rev-parse HEAD)"
+            if [ -n "$REPORT_URL" ]; then echo "[Open screenshot PDF]($REPORT_URL) · sign-in required · retained 14 days"; fi
+            if [ -f "$RUNNER_TEMP/war-browser.log" ]; then grep -E '^(Chromium |PASS Chromium )' "$RUNNER_TEMP/war-browser.log" || true; fi
+          } >> "$GITHUB_STEP_SUMMARY"
