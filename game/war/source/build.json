@@ -1,0 +1,86 @@
+{
+  "format": "dodge-example-build.v1",
+  "game_id": "eight-card-study",
+  "classification": "component-example",
+  "source_sha": "12467268fc5df137ab0299947694835ca776d370",
+  "short_sha": "12467268fc5d",
+  "dodge_version": "0.2.1",
+  "dodge_source_sha": "12467268fc5df137ab0299947694835ca776d370",
+  "identity": {
+    "kind": "study-selection",
+    "id": "eight-card-study",
+    "sha256": "1e5e609dd408228b909feec9114472b158224fbff5e7e26fb76bb88197296778"
+  },
+  "provenance": {
+    "document": {
+      "id": "standard-52-card-deck.reference-example",
+      "sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
+      "collection": "standard-deck",
+      "revision": "eb10c28d692ea90303be530e59ba63c959c6538a"
+    },
+    "catalog": {
+      "id": "standard-52-card-deck",
+      "version": "1.0.0",
+      "sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b"
+    },
+    "lineage": {
+      "study_id": "eight-card-study",
+      "base_revision": "eb10c28d692ea90303be530e59ba63c959c6538a",
+      "base_document": "standard-52-card-deck.reference-example",
+      "base_collection": "standard-deck",
+      "base_document_sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
+      "catalog": {
+        "id": "standard-52-card-deck",
+        "version": "1.0.0",
+        "sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b"
+      },
+      "selection": [
+        "cards:ace-of-clubs",
+        "cards:2-of-clubs",
+        "cards:queen-of-clubs",
+        "cards:king-of-clubs",
+        "cards:ace-of-hearts",
+        "cards:2-of-hearts",
+        "cards:queen-of-hearts",
+        "cards:king-of-hearts"
+      ]
+    }
+  },
+  "resolved_model_sha256": "446bcbc5c0b52f5cf8f6b0dd4996e4e09c76e299bcbc958aaa34d8b76a4880a4",
+  "web_payload_sha256": "8c0a97fb947520b586a030a5b5bc9a4602b38125baea9768425734964c441231",
+  "web_format": "dodge-example-web-deck.v1",
+  "targets": {
+    "web": {
+      "status": "implemented",
+      "url": "./builds/12467268fc5d/index.html"
+    }
+  },
+  "declared_operations": [
+    "shuffle",
+    "draw-without-replacement"
+  ],
+  "demo_controls": [
+    "discard",
+    "reset-declared-order"
+  ],
+  "executable_semantics": [
+    "shuffle",
+    "draw-without-replacement",
+    "discard",
+    "reset-declared-order"
+  ],
+  "destination_binding": {
+    "destination": "player-hand",
+    "owner": "demo-session",
+    "slot": "drawn"
+  },
+  "unsupported_semantics": [
+    "draw with replacement",
+    "other draw destinations",
+    "player-owned hands",
+    "game setup",
+    "turn structure",
+    "scoring",
+    "win conditions"
+  ]
+}

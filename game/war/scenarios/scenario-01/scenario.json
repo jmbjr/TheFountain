@@ -1,0 +1,8 @@
+{
+  "id": "war-one-reveal",
+  "ranking_policy": "ace-high",
+  "reveals": [
+    {"owner": "A", "source_ref": "cards:ace-of-clubs"},
+    {"owner": "B", "source_ref": "cards:king-of-clubs"}
+  ]
+}

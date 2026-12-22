@@ -1,0 +1,27 @@
+# DODGE composition — Phase 2C reconciliation and Phase 3A handoff
+
+**Voice:** Engineering AI. **Human sponsor/decision owner:** Integration Lead. **Authority:** direct scoped implementation direction dated 21 December 2026 (America/Los_Angeles), matching #213's 3A prompt. Candidate only; no architecture approval. References #213, #220 and #221, without automatic closure.
+
+## Accepted inputs and boundaries
+
+- TheFountain main at reconciliation: `30bc477e24fceb869ea321c8b5bdbe48c8a5868e`. #212 merged at f1eac155; conformance stays pinned to DODGE 0.2.1 at 978700d8c2887f65a60930f9e0f2ac8f8963d2f9. #216 (10ea331) composition guide and #217 (c2dfb55) dated audit merged; preserve audit as history.
+- DODGE default branch is master, at `07924bf61c7f1f642ba2996d27c5f80b7ff8c03a`. #48 (a5b7ff7) ordered derivative and independent piles, #49 (94da673) behavior guards, #50 (1246726) shared Web adapter and guide drafts merged. [Final review](https://github.com/jmbjr/DODGE/pull/50#issuecomment-7933562975), [Chromium CI](https://github.com/jmbjr/DODGE/actions/runs/50948095202), [post-merge run](https://github.com/jmbjr/DODGE/actions/runs/50950964741). Reported 390x844 and 1280x800 browser viewports, 52→51 and 8→7, not physical phone or learner acceptance. Live Pages not independently retested here.
+- [Pinned released input and manifest](https://github.com/jmbjr/DODGE/tree/07924bf61c7f1f642ba2996d27c5f80b7ff8c03a/examples/eight-card-study/builds/12467268fc5d). Imported immutable upstream Web payload and build manifest under game/war/source are reference inputs, not new generated TheFountain outputs. SHA-256 of raw web.json: 8c0a97fb947520b586a030a5b5bc9a4602b38125baea9768425734964c441231. Source 12467268fc5df137ab0299947694835ca776d370, study parent eb10c28d692ea90303be530e59ba63c959c6538a. Preserve order, identity, parent and catalog digest verbatim. Never substitute a current URL or reserialize for digest validation.
+- Upstream adapter validates envelope and supported shuffle/draw; its player-hand is demo-session/drawn, not real player ownership. Reuse its transport data and potentially card presentation in 3B, not its slot or mutable draw loop for this fixed teaching reveal. No upstream edit.
+
+## Candidate scope and proof
+
+[War source](../../game/war/) is a game-local unregistered conformance experiment with scaffold registry entry; highest claim **G0/scaffold only** (no DODGE document/schema/core/profile gate claimed). The bounded executable comparison is tested separately. See compatibility audit for the local ranking declaration and removal condition. Fixed A position 0 and B position 3, no shuffle, deal, capture or state mutation. Single resolution per variant then one comparison. Policy is the only changed scenario input. Rank 1 remains catalog fact.
+
+| Variant | A ref / catalog rank / comparison rank | B ref / catalog rank / comparison rank | Result |
+| --- | --- | --- | --- |
+| ace-high | cards:ace-of-clubs / 1 / 14 | cards:king-of-clubs / 13 / 13 | A |
+| ace-low | cards:ace-of-clubs / 1 / 1 | cards:king-of-clubs / 13 / 13 | B |
+
+Reproduce from repository root with Node 22: `node --test tests/war-runtime.test.mjs`. Prints complete paired traces including release, digest, identity, lineage, resolved policy and owned cards; no hand-written result fixture. Local Node v22.16.0: six groups passed, zero failed, including ace vs 2, non-ace Q vs K, swapped sides, missing/unknown policy, equal ranks, missing/unknown/repeated cards, invalid ownership, altered/reordered/truncated/format/lineage/whitespace payloads and no mutation. Locally tested Git blob IDs: web.json a15fdd3bec933bfcee8dcde94b4b1957cb9cfafc; round.mjs 621095a2d8f48211f2f5197ab81219384d20c56a; test ff832eb2a266806e4f9f7f41dc4ea51b061679e0; scenario 534eb01c6a8c2bf0a5ced990fef65c2c0ef7e5a4. Verify candidate blob IDs and existing PR conformance at exact head before acceptance. Full repo suite not run locally (no direct git network). No browser evidence for War, shared conformance, physical device or deployment claimed.
+
+## 3B handoff
+
+Hard gate: Integration Lead reviews and accepts/merges #221 candidate and explicitly selects #222 scope. Proposed smallest browser input: exact raw pinned web.json bytes (fetch arrayBuffer then Uint8Array), same canonical scenario, change ranking_policy alone; call playRound once per trial, render returned resolved owned card facts, comparison ranks, policy and result; reset with same immutable source. Failures render diagnostic without winner. Browser secure-context Web Crypto availability and route integration to verify. No new shared interface declared. Decide whether to extract shared card presentation only after reviewing actual 3B route; upstream dependency for real hands/dealing is deferred, not needed for fixed two-card comparison. Reopen local extension only with accepted equivalent DODGE rank policy and validation/perturbation parity. Full War, ties, scoring, second game, CI changes, learner guide and acceptance deferred.
+
+**One next action / owner / evidence / dependency / unblock:** Integration Lead reviews exact-head draft diff and test evidence, then merges only if satisfied; 3B hard-gated on accepted main and separate direction. #205 production/access gate, #206 and #210 drafts independent; no change to them. Shared index and CURRENT_STATE updated in candidate; audit remains historical. No issue closures or changes to upstream/spec/workflows/UI/production. 

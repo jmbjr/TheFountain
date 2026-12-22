@@ -1,0 +1,13 @@
+{
+  "registry_version": "1",
+  "id": "war",
+  "title": "War teaching round",
+  "status": "incubating",
+  "scenarios": {
+    "scenario-01": {
+      "title": "One reveal",
+      "status": "scaffold",
+      "source": "scenarios/scenario-01/scenario.json"
+    }
+  }
+}
