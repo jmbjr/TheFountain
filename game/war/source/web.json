@@ -1,0 +1,178 @@
+{
+  "format": "dodge-example-web-deck.v1",
+  "dodge_version": "0.2.1",
+  "dodge_source_sha": "12467268fc5df137ab0299947694835ca776d370",
+  "identity": {
+    "kind": "study-selection",
+    "id": "eight-card-study",
+    "sha256": "1e5e609dd408228b909feec9114472b158224fbff5e7e26fb76bb88197296778"
+  },
+  "provenance": {
+    "document": {
+      "id": "standard-52-card-deck.reference-example",
+      "sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
+      "collection": "standard-deck",
+      "revision": "eb10c28d692ea90303be530e59ba63c959c6538a"
+    },
+    "catalog": {
+      "id": "standard-52-card-deck",
+      "version": "1.0.0",
+      "sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b"
+    },
+    "lineage": {
+      "study_id": "eight-card-study",
+      "base_revision": "eb10c28d692ea90303be530e59ba63c959c6538a",
+      "base_document": "standard-52-card-deck.reference-example",
+      "base_collection": "standard-deck",
+      "base_document_sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
+      "catalog": {
+        "id": "standard-52-card-deck",
+        "version": "1.0.0",
+        "sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b"
+      },
+      "selection": [
+        "cards:ace-of-clubs",
+        "cards:2-of-clubs",
+        "cards:queen-of-clubs",
+        "cards:king-of-clubs",
+        "cards:ace-of-hearts",
+        "cards:2-of-hearts",
+        "cards:queen-of-hearts",
+        "cards:king-of-hearts"
+      ]
+    }
+  },
+  "component": {
+    "form": "card",
+    "size_class": "poker",
+    "shape": "rectangle",
+    "two_sided": true,
+    "dimensions": {
+      "unit": "in",
+      "width": 2.5,
+      "height": 3.5
+    },
+    "shared_back_ref": "cards:standard-back"
+  },
+  "card_back": {
+    "id": "standard-back",
+    "name": "Standard shared card back",
+    "description": "Semantic identity only; target exporters supply the artwork."
+  },
+  "cards": [
+    {
+      "position": 0,
+      "id": "ace-of-clubs",
+      "name": "Ace of Clubs",
+      "rank": "ace",
+      "rank_label": "A",
+      "rank_order": 1,
+      "suit": "clubs",
+      "suit_symbol": "♣",
+      "color": "black",
+      "source_ref": "cards:ace-of-clubs",
+      "source_position": 0
+    },
+    {
+      "position": 1,
+      "id": "2-of-clubs",
+      "name": "2 of Clubs",
+      "rank": "2",
+      "rank_label": "2",
+      "rank_order": 2,
+      "suit": "clubs",
+      "suit_symbol": "♣",
+      "color": "black",
+      "source_ref": "cards:2-of-clubs",
+      "source_position": 1
+    },
+    {
+      "position": 2,
+      "id": "queen-of-clubs",
+      "name": "Queen of Clubs",
+      "rank": "queen",
+      "rank_label": "Q",
+      "rank_order": 12,
+      "suit": "clubs",
+      "suit_symbol": "♣",
+      "color": "black",
+      "source_ref": "cards:queen-of-clubs",
+      "source_position": 11
+    },
+    {
+      "position": 3,
+      "id": "king-of-clubs",
+      "name": "King of Clubs",
+      "rank": "king",
+      "rank_label": "K",
+      "rank_order": 13,
+      "suit": "clubs",
+      "suit_symbol": "♣",
+      "color": "black",
+      "source_ref": "cards:king-of-clubs",
+      "source_position": 12
+    },
+    {
+      "position": 4,
+      "id": "ace-of-hearts",
+      "name": "Ace of Hearts",
+      "rank": "ace",
+      "rank_label": "A",
+      "rank_order": 1,
+      "suit": "hearts",
+      "suit_symbol": "♥",
+      "color": "red",
+      "source_ref": "cards:ace-of-hearts",
+      "source_position": 26
+    },
+    {
+      "position": 5,
+      "id": "2-of-hearts",
+      "name": "2 of Hearts",
+      "rank": "2",
+      "rank_label": "2",
+      "rank_order": 2,
+      "suit": "hearts",
+      "suit_symbol": "♥",
+      "color": "red",
+      "source_ref": "cards:2-of-hearts",
+      "source_position": 27
+    },
+    {
+      "position": 6,
+      "id": "queen-of-hearts",
+      "name": "Queen of Hearts",
+      "rank": "queen",
+      "rank_label": "Q",
+      "rank_order": 12,
+      "suit": "hearts",
+      "suit_symbol": "♥",
+      "color": "red",
+      "source_ref": "cards:queen-of-hearts",
+      "source_position": 37
+    },
+    {
+      "position": 7,
+      "id": "king-of-hearts",
+      "name": "King of Hearts",
+      "rank": "king",
+      "rank_label": "K",
+      "rank_order": 13,
+      "suit": "hearts",
+      "suit_symbol": "♥",
+      "color": "red",
+      "source_ref": "cards:king-of-hearts",
+      "source_position": 38
+    }
+  ],
+  "behaviors": [
+    {
+      "type": "shuffle"
+    },
+    {
+      "type": "draw",
+      "replacement": false,
+      "destination": "player-hand"
+    }
+  ]
+}

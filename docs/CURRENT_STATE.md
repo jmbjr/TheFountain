@@ -5,6 +5,14 @@
 **Owners** · Integration Lead / Engineering AI for shared architecture and documentation; Design Lead / Sammy for game decisions and game-local handoffs.  
 **Historical checkpoint** · [13 December #207-era snapshot](https://github.com/jmbjr/TheFountain/blob/40afb5efaddcd568cb5a3674359761c7d5ed9e30/docs/CURRENT_STATE.md) preserves original queue, reasoning, acceptance walkthroughs and private-candidate uncertainty; those dated facts are not present status.
 
+## DODGE composition checkpoint · 21 December 2026 (candidate #221)
+
+Verified main at start: `30bc477e24fceb869ea321c8b5bdbe48c8a5868e`; DODGE master `07924bf61c7f1f642ba2996d27c5f80b7ff8c03a`. #212 (f1eac155) accepted E3 and pins conformance to 978700d; #216 (10ea331) and #217 (c2dfb55) merged teaching guide and audit. DODGE #48/#49/#50 merged (a5b7ff7/94da673/1246726); release 07924bf. #220 closed with TheFountain docs transferred to #221. See [Phase 2C / 3A handoff](dodge/phase-3a-handoff.md) for exact sources, evidence, limits, and candidate next test. Historical snapshots below are retained, not current queue.
+
+Open #213/#221/#222/#223; #221 explicitly directed by Integration Lead, #222 and #223 not started. #201/#205/#208 also open; drafts #206 and #210 remain open (heads b19ba40 and ae9db1d, no submitted reviews or inline comments at check); no acceptance of their proposed policies. No DODGE open PRs found. Five supplied portable files available (START, DECISIONS, BLOCKS, HANDOFF, PROJECT_INSTRUCTIONS); WORK upload missing, use live main. Queue unverified for broader game-local replies. No production/access change.
+
+**Pending only:** game-local War resolver, pinned imported export, six local test groups and #220 docs handoff in engineering/i221-war-rule candidate. No registered DODGE conformance beyond scaffold, no UI. **One next action:** Integration Lead verifies candidate exact-head evidence and reviews for acceptance/merge; #222 hard-gated on accepted main and separate direction. #205/#206/#210 independent of this draft. Keep #213 open. No upstream/spec/workflow/deployment changes.
+
 ## E3 checkpoint · 17 December 2026
 
 Live main at start: `95ce0f4f83015e5a2d48bf48a4ebea58ed7eb736` (Beta commit following merged #211). #204 and #209 are closed; #204 human acceptance records edition 5 downloaded. All six supplied portable files match edition 5 by Git blob SHA. Open issues #201/#205/#208 (no replies); #206 and #210 remain drafts at the heads recorded below with no submitted reviews or inline comments. E1 remains parked; no collaborator or workflow change.
