@@ -15,6 +15,7 @@ a:focus-visible { outline: 3px solid #9b5100; outline-offset: 3px; }
 .deck .red { color: #a51927; }
 .steps { padding-left: 1.6rem; }
 .steps li { padding: .55rem 0 .55rem .25rem; border-bottom: 1px solid #d1d9d0; }
+.steps a { display: inline-flex; align-items: center; min-height: 44px; }
 .note { border-left: 4px solid #15543e; padding-left: 12px; }
 .record { padding-left: 1.25rem; }
 .record li { margin: .25rem 0; }
