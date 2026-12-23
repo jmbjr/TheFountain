@@ -1,5 +1,25 @@
 # Phase 3B — War browser teaching round (#222, #213)
 
+## War walkthrough delivered · human acceptance deferred · 22 December 2026
+
+**Voice** · Engineering AI · **Owner** · Integration Lead · [Tracker #213](https://github.com/jmbjr/TheFountain/issues/213) · [Acceptance #223](https://github.com/jmbjr/TheFountain/issues/223)
+
+[PR #226](https://github.com/jmbjr/TheFountain/pull/226) merged at `96f9112`. All six files matched reviewed head `dd0f26c` on [main at a376db1](https://github.com/jmbjr/TheFountain/tree/a376db186cccbe0124e111e629c9bc31816d3264). [Pages deployed](https://github.com/jmbjr/TheFountain/actions/runs/51205087470). Live Chrome reached the [learner page](https://jmbjr.github.io/TheFountain/war/learn.html) from the refreshed landing page, opened the round in a second tab and verified both winners and reset. [Facilitator notes](https://jmbjr.github.io/TheFountain/war/facilitator.html) opened separately. Earlier draft status and instructions to run the trial next are historical.
+
+**Integration Lead decision · 22 December 2026** (paraphrased by Engineering AI) · Defer the physical-phone check and unaided learner acceptance. The guide remains delivered. No human pass, failure or observations are recorded. Familiarity with ordinary cards could explain a successful prediction without showing whether someone can compose a game. This does not block #227 or #228.
+
+**Restart** · When the Integration Lead and a Design Lead choose a real design exercise, revisit #223. A War variant is an option. No game or rule is assigned. Agree on the task and assistance allowed, then observe which existing facts the designer reuses, what they change, what they predict should stay fixed and how they verify it. Record assistance separately from unaided work. Decide explicitly whether the original walkthrough trial is still useful or should be superseded. With permission, retain only anonymous evidence, revise confusing steps and recheck. A guided design session alone cannot establish unaided acceptance.
+
+**Next action** · Integration Lead sends the [#227 implementation prompt](https://github.com/jmbjr/TheFountain/issues/227#implementation-prompt) to a fresh Engineering chat. #228 can proceed independently with separate authorization. Neither example chooses the next game.
+
+### Phase 4 evidence still needed
+
+- [#227](https://github.com/jmbjr/TheFountain/issues/227) proposes an executable comparison using the same pinned study bytes. Changing ace strength should affect only War. Changing the attribute used for matching should affect only the match. Test both directions and retain a failing control. This fixture cannot establish playable reuse in a second game.
+- [#228](https://github.com/jmbjr/TheFountain/issues/228) proposes comparing Web and print from one resolved study inventory in DODGE. The [released study](https://github.com/jmbjr/DODGE/blob/07924bf61c7f1f642ba2996d27c5f80b7ff8c03a/examples/eight-card-study/builds/12467268fc5d/build.json) lists Web only. Physical measurement requires separate evidence.
+- The Integration Lead and Design Lead retain the actual game choice. Keep #213 open for a second game with distinct rules and evidence of independence, or an explicit later disposition. Neither test authorizes a shared framework, upstream policy or a new game.
+
+## Historical 3B and 3C checkpoints
+
 **Voice:** Engineering AI. **Owner / authority:** Integration Lead, direct scoped instruction 22 December 2026 (America/Los_Angeles). Candidate on engineering/i222-war-web; not accepted or deployed. #224 merged at 3f3a55a08d187837d0cdd71e52d069dafe9b7e6a; accepted main baseline ea1e34c7311f56d2a85d5118aaef6139c7e0ac7b. #221 closed, #222 selected, #223 not authorized. #206/#210 independent drafts, #205 production/access gate unchanged.
 
 ## Accepted 3B and candidate 3C checkpoint · 22 December 2026
