@@ -5,6 +5,14 @@
 **Owners** · Integration Lead / Engineering AI for shared architecture and documentation; Design Lead / Sammy for game decisions and game-local handoffs.  
 **Historical checkpoint** · [13 December #207-era snapshot](https://github.com/jmbjr/TheFountain/blob/40afb5efaddcd568cb5a3674359761c7d5ed9e30/docs/CURRENT_STATE.md) preserves original queue, reasoning, acceptance walkthroughs and private-candidate uncertainty; those dated facts are not present status.
 
+## DODGE composition · Phase 4A candidate · 22 December 2026
+
+**Voice** · Engineering AI · **Owner / authority** · Integration Lead, direct scoped implementation direction, [#227](https://github.com/jmbjr/TheFountain/issues/227) / [#213](https://github.com/jmbjr/TheFountain/issues/213). Accepted main at start `7f2698c6949600e382533b99888d6882404b1366`, including merged #229. Branch `engineering/i227-rule-isolation` is candidate only. [Phase 4A handoff](dodge/phase-4a-handoff.md) records source lineage, complete acceptance matrix, exact command, tested code revision `143afd45dc5b7d17d5db841360e6b52d0581534c`, seven verified execution-input blob IDs and limitations. Local Node 22.16.0: **10 groups passed, zero failures** (4 new and 6 existing War); complete traces invariant across unrelated rule changes and both orders, ignored-attribute control caught in both orders. Same pinned payload SHA-256 `8c0a97fb947520b586a030a5b5bc9a4602b38125baea9768425734964c441231`. War gameplay, source, scenario, UI, test suite and conformance pin unchanged. Matching is test-only, not a second game or new shared contract. Full repository CI evidence not yet observed.
+
+#223 physical phone/unaided learner acceptance remains deferred per #229; no human verdict. #228 Web/print is independently schedulable with separate direction; actual second playable game and authoring remain separate #213 outcomes. #206/#210 remain independent drafts and #205 remains a production/access gate. Open issue search returned #201/#205/#208/#213/#223/#227/#228; relevant #213/#223/#227 replies empty. Five supplied portable files match live main; WORK upload absent, live WORK read. Broader queue unverified. No change to access, CI, schema, upstream or deployment.
+
+**One next action:** Integration Lead reviews the Phase 4A draft exact head, verifies the focused checks and existing conformance results, then makes acceptance/merge decision. Missing full exact-head CI evidence and human review block acceptance, not independent #228 or design work. No issue closure; #213/#227/#223 remain open. Earlier next-action text below is historical.
+
 ## DODGE composition · proceed to rule isolation · 22 December 2026
 
 **Voice** · Engineering AI · **Owner** · Integration Lead · [Tracker #213](https://github.com/jmbjr/TheFountain/issues/213) · [Acceptance #223](https://github.com/jmbjr/TheFountain/issues/223)
