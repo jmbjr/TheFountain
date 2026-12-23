@@ -5,6 +5,18 @@
 **Owners** · Integration Lead / Engineering AI for shared architecture and documentation; Design Lead / Sammy for game decisions and game-local handoffs.  
 **Historical checkpoint** · [13 December #207-era snapshot](https://github.com/jmbjr/TheFountain/blob/40afb5efaddcd568cb5a3674359761c7d5ed9e30/docs/CURRENT_STATE.md) preserves original queue, reasoning, acceptance walkthroughs and private-candidate uncertainty; those dated facts are not present status.
 
+## DODGE composition · proceed to rule isolation · 22 December 2026
+
+**Voice** · Engineering AI · **Owner** · Integration Lead · [Tracker #213](https://github.com/jmbjr/TheFountain/issues/213) · [Acceptance #223](https://github.com/jmbjr/TheFountain/issues/223)
+
+[PR #226](https://github.com/jmbjr/TheFountain/pull/226) merged at `96f9112`. All six files matched reviewed head `dd0f26c` on [main at a376db1](https://github.com/jmbjr/TheFountain/tree/a376db186cccbe0124e111e629c9bc31816d3264). [Pages deployed](https://github.com/jmbjr/TheFountain/actions/runs/51205087470). Live Chrome reached the [learner page](https://jmbjr.github.io/TheFountain/war/learn.html) from the refreshed landing page, opened the round in a second tab and verified both winners and reset. [Facilitator notes](https://jmbjr.github.io/TheFountain/war/facilitator.html) opened separately. Earlier draft status and instructions to run the trial next are historical.
+
+The Integration Lead deferred the physical-phone check and learner trial until a Design Lead joins a future design exercise. Human acceptance remains unverified. See the [War handoff](dodge/phase-3b-handoff.md) for rationale, evidence and restart conditions. A War variant is optional.
+
+**Next action** · Integration Lead sends the [#227 implementation prompt](https://github.com/jmbjr/TheFountain/issues/227#implementation-prompt) to a fresh Engineering chat. #228 can proceed independently with separate authorization. Neither example chooses the next game.
+
+[Rule isolation](https://github.com/jmbjr/TheFountain/issues/227) and [Web/print comparison](https://github.com/jmbjr/TheFountain/issues/228) are proposals. The second playable game remains open. TheFountain's conformance pin stays unchanged. #205, #206 and #210 remain independent.
+
 ## DODGE composition checkpoint · 22 December 2026 (candidate #223)
 
 Main verified at `01596b9e15f0e2e089b23402e36378ddd0b002d7` following accepted #225 merge `5d72c4080b148d3108e3c7181a02d0e4e6bd4415`. #222 closed; #213/#223 open, no replies at check. [#222](https://github.com/jmbjr/TheFountain/issues/222) records successful browser/merge/Beta/Pages checks and deployed War replay; [updated 3B/3C handoff](dodge/phase-3b-handoff.md) separates earlier evidence from the current static guide preview. DODGE master verified at `07924bf61c7f1f642ba2996d27c5f80b7ff8c03a`; conformance pin unchanged.
