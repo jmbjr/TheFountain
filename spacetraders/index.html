@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>First Delivery · SpaceTraders</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="../">← Forbidden Places</a><span>SpaceTraders</span></nav>
+    <header>
+      <svg aria-hidden="true" viewBox="0 0 620 180" preserveAspectRatio="xMaxYMid slice">
+        <defs>
+          <radialGradient id="planet" cx=".25" cy=".15" r=".79">
+            <stop stop-color="#ffd79b"/><stop offset=".36" stop-color="#db7956"/>
+            <stop offset=".74" stop-color="#753e50"/><stop offset="1" stop-color="#221f37"/>
+          </radialGradient>
+          <linearGradient id="fade"><stop stop-color="#101e33"/><stop offset="1" stop-color="#101e33" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g fill="#b9f3ec">
+          <circle cx="376" cy="34" r="2"/><circle cx="350" cy="140" r="1"/>
+          <circle cx="582" cy="18" r="1.4"/><circle cx="290" cy="82" r="2"/>
+          <circle cx="425" cy="60" r="1"/><circle cx="482" cy="17" r="1.5"/>
+          <path d="M550 24l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+        </g>
+        <g transform="rotate(-19 530 144)">
+          <ellipse cx="530" cy="144" rx="188" ry="30" fill="none" stroke="#d89575" stroke-width="6"/>
+          <circle cx="530" cy="144" r="94" fill="url(#planet)"/>
+          <path d="M342 144a188 30 0 0 0 376 0" fill="none" stroke="#ffd6a1" stroke-width="6"/>
+          <path d="M366 144a164 22 0 0 0 328 0" fill="none" stroke="#fff1cd" stroke-width="2"/>
+        </g>
+        <path fill="url(#fade)" d="M0 0h480v180H0z"/>
+      </svg>
+      <p class="label">Practice mission · 01</p>
+      <h1>First Delivery</h1>
+    </header>
+    <div id="screen"><p role="status">Preparing the depot…</p></div>
+    <footer>Offline demo · Simulated rules and ships. Refresh to start over.</footer>
+  </main>
+</body>
+</html>

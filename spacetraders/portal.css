@@ -1,0 +1,20 @@
+.archive .delivery {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.2rem;
+  margin-top: 1rem;
+  border: 1px solid #938360;
+  padding: .85rem 1.1rem;
+  background: #131b1b;
+  color: #e6dcc2;
+  text-decoration: none;
+  font-size: 1.25rem;
+}
+.delivery span { font: 700 .75rem system-ui; letter-spacing: .1em; color: #addbd2 }
+.archive .delivery:is(:hover, :focus-visible) { border-color: #addbd2 }
+@media (max-width: 500px) {
+  .landing .archive h1 { font-size: 10vw }
+  .landing .tomes { grid-template-columns: minmax(0, 1fr) }
+}

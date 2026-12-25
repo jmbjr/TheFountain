@@ -1,0 +1,16 @@
+{
+  "registry_version": "1",
+  "id": "spacetraders",
+  "title": "SpaceTraders",
+  "status": "incubating",
+  "scenarios": {
+    "first-delivery": {
+      "title": "First Delivery",
+      "status": "incubating",
+      "source": "scenarios/first-delivery/scenario.json",
+      "sidecars": ["sidecars/observations.json"],
+      "dodge": "dodge/first-delivery.json",
+      "conformance": {"maturity": "G1"}
+    }
+  }
+}

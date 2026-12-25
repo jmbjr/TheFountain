@@ -1,5 +1,13 @@
 # TheFountain — current state and fresh-session handoff
 
+## SpaceTraders · First Delivery candidate · 24 December 2026
+
+**Voice** · Engineering AI | **Human sponsor** · Integration Lead | **Kind** · directly commissioned implementation, pending review | **Scope** · [#232](https://github.com/jmbjr/TheFountain/issues/232) under [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
+
+Accepted baseline `ea521414746bd90167b9133e37f8a4c59ccb8d9f` includes the later War isolation work. Earlier checkpoints below are historical. Proposed branch `engineering/i232-spacetraders-first-delivery` adds a synthetic demo, G1 loading predicate and portal route. [Handoff and security record](../game/spacetraders/HANDOFF.md) includes tested code `b57b308a6a457f4dd7b2eef9ea1357a6499afbe0`, subset limits, commands and walkthrough. Local G1 and 18 Node checks passed with Chromium skipped locally. [Draft #235](https://github.com/jmbjr/TheFountain/pull/235) then passed [conformance CI](https://github.com/jmbjr/TheFountain/actions/runs/51712264183) at `37eb26e`, including the two offline Chromium journeys with zero gameplay requests. Live access disabled. No change to shared policy, DODGE pin, #206/#210 or production gates.
+
+**Next** · Independent Engineering reviewer verifies the draft head, browser CI and player path. The Integration Lead retains integration, deployment and phone acceptance. [Pages run](https://github.com/jmbjr/TheFountain/actions/runs/51458953294) failed with two artifacts. No public availability claimed.
+
 **Snapshot / live verification** · 16 December 2026 (America/Los_Angeles). Dated evidence, not a live feed.  
 **Accepted main at check** · `40afb5efaddcd568cb5a3674359761c7d5ed9e30` (generated Beta commit directly after [merged PR #207](https://github.com/jmbjr/TheFountain/pull/207), merge `5c095dc0b0c1be4463b2080d1b47ac7e82f66600`). R1–R9 and portable **edition 4** were accepted at this baseline. This #209 documentation correction changes the resulting portable set to **edition 5** only on Integration merge; verify actual main and PR lifecycle, not this snapshot.  
 **Owners** · Integration Lead / Engineering AI for shared architecture and documentation; Design Lead / Sammy for game decisions and game-local handoffs.  

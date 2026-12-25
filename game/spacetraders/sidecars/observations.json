@@ -1,0 +1,46 @@
+{
+  "discovery": {
+    "recorded": "2026-12-24",
+    "source": "TheFountain#232",
+    "reset": null,
+    "faction": {"symbol": "COSMIC", "headquarters": "X1-QS28"},
+    "system": {"symbol": "X1-QS28", "waypoints": null}
+  },
+  "demo": {
+    "agent": {"symbol": "PILOT", "credits": 25},
+    "faction": {"symbol": "FORGE", "headquarters": "DEMO-1-A"},
+    "system": {
+      "symbol": "DEMO-1",
+      "waypoints": [
+        {"symbol": "DEMO-1-A", "name": "Ember Depot"},
+        {"symbol": "DEMO-1-B", "name": "Halo Refinery"}
+      ]
+    },
+    "contract": {
+      "id": "first-delivery",
+      "factionSymbol": "FORGE",
+      "terms": {
+        "deliver": [{
+          "tradeSymbol": "IRON_ORE",
+          "destinationSymbol": "DEMO-1-B",
+          "unitsRequiredRef": "single-trip",
+          "unitsFulfilled": 0
+        }]
+      }
+    },
+    "ships": [
+      {
+        "symbol": "PILOT-1", "name": "Swift",
+        "nav": {"waypointSymbol": "DEMO-1-A", "systemSymbol": "DEMO-1", "status": "DOCKED"},
+        "cargo": {"capacity": 20, "units": 0, "inventory": []},
+        "fuel": {"current": 10, "capacity": 12}
+      },
+      {
+        "symbol": "PILOT-2", "name": "Atlas",
+        "nav": {"waypointSymbol": "DEMO-1-A", "systemSymbol": "DEMO-1", "status": "DOCKED"},
+        "cargo": {"capacity": 40, "units": 0, "inventory": []},
+        "fuel": {"current": 3, "capacity": 12}
+      }
+    ]
+  }
+}

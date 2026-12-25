@@ -1,0 +1,58 @@
+:root {
+  color-scheme: dark;
+  font: 100%/1.45 system-ui, sans-serif;
+  color: #f1f6ff;
+  background: #081221;
+  --line: #39536a;
+  --muted: #b7cadd;
+  --mint: #78ebd9;
+  --amber: #ffc38b;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: radial-gradient(ellipse at top, #19334a, transparent 70%); min-height: 100vh }
+main { width: min(100% - 32px, 620px); margin: auto; padding-bottom: 2rem }
+nav, .row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap }
+nav { min-height: 60px; font-size: .88rem; font-weight: 650 }
+a { color: var(--mint); display: inline-flex; align-items: center; min-height: 44px }
+header, .panel, button { background: #101e33; border: 1px solid var(--line); border-radius: 14px }
+header { position: relative; isolation: isolate; overflow: hidden; padding: 2.5rem 1.5rem; margin-bottom: 1rem }
+svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+.label, .status { color: var(--mint); text-transform: uppercase; font-size: .75rem; font-weight: 750; letter-spacing: .11em }
+h1, h2, p { margin: 0 }
+h1 { font-size: clamp(1.7rem, 7vw, 3.1rem); letter-spacing: -.04em; text-shadow: 0 2px 6px #081221 }
+h2 { font-size: 1.3rem; line-height: 1.24 }
+p + p, h2 + p, .row + p { margin-top: .45rem }
+footer, details, small, .muted { color: var(--muted); font-size: .89rem }
+footer, details { margin-top: 1rem }
+summary { cursor: pointer; padding: .7rem 0 }
+ol { padding-left: 1.5rem; margin-top: .2rem }
+li { margin-bottom: .35rem }
+button {
+  display: block; width: 100%; padding: .8rem 1rem; min-height: 46px; text-align: left;
+  font: inherit; font-weight: 650; color: inherit; cursor: pointer; touch-action: manipulation;
+}
+button:hover, button[aria-pressed="true"] { border-color: var(--mint); background: #153541 }
+button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--mint) }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px }
+.primary, .primary:hover { margin-top: .9rem; background: var(--mint); color: #052531; text-align: center }
+.primary:hover { background: #aefff1 }
+.quiet { width: auto; padding: .4rem .75rem; font-size: .87rem; background: transparent }
+.panel { padding: 1rem; margin-top: .85rem }
+.root span, .root strong, .ship span, .ship small { display: block }
+.root strong { margin: .25rem 0; font-size: 1.1rem }
+.branches { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding-top: 1.5rem }
+.branches::before, .branches::after { content: ""; position: absolute; border: solid #7191ab; border-width: 0 0 0 2px; height: .75rem; left: 50% }
+.branches::after { top: .75rem; left: 25%; right: 25%; border-width: 2px 2px 0; border-radius: 8px 8px 0 0 }
+.ship { padding: .75rem }
+.ship small { font-weight: 450 }
+.ship span { font-size: .8rem; color: var(--mint); margin-top: .25rem }
+.warn, .ship .warn { color: var(--amber) }
+#decision { border-left: 3px solid var(--mint) }
+#decision:focus { outline-offset: 1px }
+.result { margin-top: .75rem; color: var(--mint) }
+@media (max-width: 500px) {
+  header { padding: 1.35rem .9rem }
+  header svg { right: -30px; left: auto; width: 120% }
+  .ship { padding: .65rem }
+  .panel { padding: .85rem }
+}

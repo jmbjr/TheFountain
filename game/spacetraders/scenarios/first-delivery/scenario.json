@@ -1,0 +1,9 @@
+{
+  "id": "first-delivery",
+  "version": "1",
+  "depot": "DEMO-1-A",
+  "loadAction": "load-ore",
+  "fuelPerFlight": 8,
+  "refillCost": 5,
+  "reward": 60
+}

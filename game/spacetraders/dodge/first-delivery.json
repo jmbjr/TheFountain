@@ -1,0 +1,43 @@
+{
+  "dodge_version": "0.2.1",
+  "document_id": "spacetraders.first-delivery",
+  "game_id": "spacetraders",
+  "title": "First Delivery · one shipment",
+  "sources": {
+    "mission": {
+      "kind": "scenario",
+      "uri": "../scenarios/first-delivery/scenario.json",
+      "version": "1",
+      "authority": "authoritative"
+    }
+  },
+  "archetypes": {},
+  "objects": {},
+  "scenes": {},
+  "rules": {
+    "resources": {
+      "free-slots": {
+        "name": "Free cargo slots",
+        "kind": "capacity",
+        "owner_scope": "actor",
+        "persistence_scope": "scenario",
+        "value_type": "integer",
+        "minimum": 0
+      }
+    },
+    "requirements": {
+      "single-trip": {
+        "name": "Fit the entire shipment",
+        "category": "capacity",
+        "condition": {
+          "op": "gte",
+          "left": {"ref": "free-slots", "subject": {"relative": "current-actor"}},
+          "right": 40
+        }
+      }
+    },
+    "actions": {
+      "load-ore": {"name": "Load ore", "requirement_refs": ["single-trip"]}
+    }
+  }
+}
