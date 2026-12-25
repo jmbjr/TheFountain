@@ -3,3 +3,45 @@
 **Voice** · Engineering AI | **Human sponsor** · Integration Lead (jmbjr) | **Kind** · implementation candidate | **Scope** · [#232](https://github.com/jmbjr/TheFountain/issues/232) under [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
 
 The Integration Lead directly authorized this one public-safe branch and draft on 24 December 2026. No approval of the candidate implied. [Authority, comparisons and exclusions](docs/compatibility-audit.md). ST0 at base ea52141 plus the local candidate passed registered G1. At 20 free slots, changing the declared threshold alone from 40 to 20 changed Blocked to Ready. No UI involved. Live access disabled.
+
+## Reproduce the player decision
+
+From the directory containing a checkout named TheFountain, run `python -m http.server 8000 --bind 127.0.0.1`. Open [Forbidden Places](http://127.0.0.1:8000/TheFountain/), then SpaceTraders → Play demo → Objective. Try Swift. Its 20 slots leave a 20-slot deficit. Switch to Atlas. It can load all 40 but needs 8 fuel and has 3. Load, refuel for 5 credits, fly, arrive, dock, deliver. Expect 0 remaining, 80 credits and six log entries. Collapse and reopen the objective to keep your selection. Use Try again or Reset for a new mission. Buttons work with Tab and Enter or Space.
+
+Reloading [the app](http://127.0.0.1:8000/TheFountain/spacetraders/) loads fresh static data and returns to Play demo. In-session reset needs no network. There is no promise of offline navigation or offline reload. The return link goes up one directory to the portal.
+
+## Ownership and evidence
+
+- Accepted at startup · TheFountain main `ea521414746bd90167b9133e37f8a4c59ccb8d9f`, six live edition 8 sources, no uploaded copies available. DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07` includes #51. CI still uses [978700d](https://github.com/jmbjr/DODGE/tree/978700d8c2887f65a60930f9e0f2ac8f8963d2f9). #231/#232 had no replies. No earlier matching branch or PR. #206/#210 remain independent drafts, #213/#223 and E1 independent.
+- Proposed · `engineering/i232-spacetraders-first-delivery`, [tested code b57b308](https://github.com/jmbjr/TheFountain/commit/b57b308a6a457f4dd7b2eef9ea1357a6499afbe0). Resolve the latest head and check status in the [branch PR](https://github.com/jmbjr/TheFountain/pulls?q=is%3Apr+head%3Aengineering%2Fi232-spacetraders-first-delivery). Only the Integration Lead may accept or merge.
+- Direct scope came from the Integration Lead in conversation and is summarized here. No human gameplay verdict, new shared decision or private material carried into the repo.
+- Proposed teaching choices · empty holds, one slot per ore, one shipment, unlimited depot supply for that shipment, flat refill to 12, no timer, explicit arrival and a 60-credit reward. A single carrier prevents double loading on switch. Avoiding split loads keeps the capacity decision visible. No procedural economy, browser storage, persistent replay or fleet loop. Revisit only under separate scope. Verify unaided understanding and time to first choice with a person.
+- [Observations](observations.mjs) validate references and isolate unknowns. [Mission](mission.mjs) separates resolved initial facts, per-ship forecasts, ship/action intents and copied local transitions. [Web](../../spacetraders/app.mjs) renders the objective and two branches as native buttons with the reason and offered action in text. Never infer remote success.
+
+## Reproduction from the repository root
+
+Use Python 3.12 with jsonschema 4.x, Node 22+ and the CI-pinned sibling checkout named dodge.
+
+```sh
+python tools/validate_registered_dodge.py --dodge-root ../dodge
+node --test tests/spacetraders-runtime.test.mjs
+npm test
+# For required browser execution, use the same Playwright version as conformance CI
+npm install --no-save --no-package-lock playwright@1.64.1
+npx playwright install chromium
+ST_BROWSER=1 node --test tests/spacetraders-browser-runtime.test.mjs
+```
+
+Local b57b308 evidence · Node 24.24, Python 3.12. Direct Git failed TLS verification. Reconstructed a subset by immutable connector reads and verified Git blob identities. Registered runner with `--dodge-root ../DODGE` discovered this one G1 candidate and passed. No local full-checkout claim. `TMPDIR=$PWD npm test` ran 18 passing tests (10 existing study/War, 7 mission, 1 static portal), one Chromium skip because its executable was absent. A temporary Node DOM substitute dispatched the screen handlers through reset, observed three initial static reads and no further fetch. This cannot verify layout or browser networking.
+
+[Runtime checks](../../tests/spacetraders-runtime.test.mjs) cover declaration and observed-capacity perturbations, a fuel-only change from 3 to 8, unknown readings, inconsistent inventory, dangling references, bad actions, switching and exact state/credit progression. [Browser check](../../tests/spacetraders-browser-runtime.test.mjs) requires Chromium in CI or with ST_BROWSER set. It serves allowlisted local files, verifies existing link destinations, exercises 390 × 844 touch and 1280 × 900 keyboard, goes offline after loading, rejects requests during play, checks completion, retry, reset, reload and return. Look for both viewport PASS lines at the exact PR head. Existing game HTML smoke excludes running their engines.
+
+## Security review
+
+[#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · revision b57b308 · live access disabled.
+
+- Portal, local data, actions, history, diagnostics and release inputs reviewed. Static scan and local checks above passed. Synthetic fields only, no credential intake, remote URLs in the client, authentication, storage, third-party scripts, telemetry, log export or recording. Initial JSON reads omit credentials and reject redirects. No gameplay requests. Errors display a fixed message. Invalid transitions retain state.
+- Pages workflow uploads the checkout. Checked proposed files and applicable workflow inputs for credential material. No workflow, dependency, secret, generated bundle or deployment change. No claim about unrelated historical artifacts. Private dispatch, marker leakage, expiry, disconnect and replay tests are inapplicable because no transport, authenticated session or replay exists. Require the full baseline before reconsidering these paths.
+- Independent reviewer to verify browser job evidence and the release boundary on the final SHA. No physical phone test or public availability established. [Pages job](https://github.com/jmbjr/TheFountain/actions/runs/51458953294/job/159068852277) reported two github-pages artifacts at deploy time. No rerun. Integration Lead owns separate release verification, deployed smoke and phone validation. #233/#234 need separate direction.
+
+**One next action** · Independent Engineering reviewer checks the exact draft head against #232 using the commands and walkthrough above, then reports findings to the Integration Lead. No hard prerequisite beyond access to that revision. Deployment is independent of review and remains necessary for portal acceptance.
