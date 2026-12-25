@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>First Delivery · SpaceTraders</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.spacetraders.io/v2/; base-uri 'none'; form-action 'none'">
+  <title>SpaceTraders · Forbidden Places</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./explore.mjs"></script>
 </head>
 <body>
   <main>
@@ -34,11 +35,25 @@
         </g>
         <path fill="url(#fade)" d="M0 0h480v180H0z"/>
       </svg>
-      <p class="label">Practice mission · 01</p>
-      <h1>First Delivery</h1>
+      <p class="label">Forbidden Places</p>
+      <h1>SpaceTraders</h1>
     </header>
-    <div id="screen"><p role="status">Preparing the depot…</p></div>
-    <footer>Offline demo · Simulated rules and ships. Refresh to start over.</footer>
+    <section id="launch">
+      <p class="label">Public universe · No account</p>
+      <h2>Where does the cargo come from?</h2>
+      <p>Follow a faction to the stars and trace the goods nearby markets need.</p>
+      <button class="primary" id="explore">Explore live universe</button>
+    </section>
+    <section id="live" hidden>
+      <div class="row"><strong class="label">Live · Public universe</strong><button class="quiet" id="practice">Play demo · offline</button></div>
+      <p id="stamp" class="muted"></p>
+      <nav id="trail" aria-label="Investigation trail"></nav>
+      <div id="chart"></div>
+    </section>
+    <div id="practice-mode">
+      <div id="screen"><p role="status">Preparing the depot…</p></div>
+      <footer>Offline demo · Simulated rules and ships. Refresh to start over.</footer>
+    </div>
   </main>
 </body>
 </html>

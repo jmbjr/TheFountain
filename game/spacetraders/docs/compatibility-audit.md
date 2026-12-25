@@ -1,8 +1,8 @@
-# First Delivery · bounded compatibility audit
+# SpaceTraders · bounded compatibility audit
 
-**Voice** · Engineering AI | **Human sponsor** · Integration Lead | **Kind** · proposal | **Scope** · #232 under [#231](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline), 24 December 2026.
+**Voice** · Engineering AI | **Human sponsor** · Integration Lead | **Kind** · accepted First Delivery scope | **Scope** · #232 under [#231](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline), 24 December 2026.
 
-The Integration Lead commissioned a credential-free, one-trip teaching decision. Engineering proposes the local numbers and names beyond that brief. These are synthetic teaching rules. SpaceTraders alone could confirm any future live state.
+The Integration Lead commissioned a credential-free, one-trip teaching decision. Engineering supplied the local numbers and names beyond that brief. These are synthetic teaching rules. SpaceTraders alone could confirm any future live state.
 
 | Fact and authority | Fit and local boundary | Evidence to reproduce |
 | --- | --- | --- |
@@ -19,10 +19,42 @@ Scenario loadAction → rules.actions[load-ore].requirement_refs → single-trip
 
 [Pin and specification](https://github.com/jmbjr/DODGE/tree/978700d8c2887f65a60930f9e0f2ac8f8963d2f9/draft/v0.2.1) · G1 schema only via the registered runner. No claim of core validation, semantic profile, registered neutral resolver, target conformance or upstream gap promotion. Keep observations and the single route local until independent reuse and negative evidence justify a shared design.
 
-## Public comparison · 24 December 2026
+## Historical ST0 comparison · 24 December 2026
 
 The [official OpenAPI JSON](https://api.spacetraders.io/v2/documentation/json) reported OpenAPI 3.0.1 and API v2.3.0. [GET /v2/](https://api.spacetraders.io/v2/) reported v2.3.0, resetDate 2026-12-22 and a weekly schedule. This is a dated web retrieval, not a frozen contract or a Pages-origin CORS test. Public GET /v2/factions/COSMIC and /v2/systems/X1-QS28 were unavailable through that reader. #232 supplies the original mismatch. A system's waypoints and GET /v2/systems/{systemSymbol}/waypoints/{waypointSymbol} are distinct from evidence of a headquarters.
 
-Relevant comparison shapes are the agent, ships (nav, fuel, cargo) and contracts (terms.deliver) under /v2/my/. Refuel, navigate, dock and contract delivery are local analogies only. Depot loading and explicit arrival are teaching shortcuts. No private operations tested. Public browser GET feasibility remains open until a separate origin check with credentials omitted. Recheck the contract and reset before any future work, scope observations by reset and agent and invalidate stale references. No reset ID selects a route here.
+Relevant comparison shapes are the agent, ships (nav, fuel, cargo) and contracts (terms.deliver) under /v2/my/. Refuel, navigate, dock and contract delivery are local analogies only. Depot loading and explicit arrival are teaching shortcuts. No private operations tested. At ST0 public browser GET feasibility remained open. Recheck the contract and reset before any future work, scope observations by reset and agent and invalidate stale references. No reset ID selects a route here.
 
 Reviewed operation IDs in that version include `get-status`, `get-faction`, `get-system`, `get-system-waypoints`, `get-waypoint`, `get-my-agent`, `get-my-ships`, `get-contracts`, `refuel-ship`, `navigate-ship`, `dock-ship` and `deliver-contract`. The Faction schema describes headquarters as a waypoint. The discovery sidecar preserves only the two documented public identifiers and the system relationship. Its waypoint list and reset are unknown. FORGE and DEMO-1 supply a separate, wholly invented positive relationship so no live destination is inferred.
+
+## Public exploration · #233 · 25 December 2026
+
+**Voice** · Engineering AI | **Human sponsor** · Integration Lead | **Kind** · implementation candidate | **Scope** · ST2A public reads under [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). [Revision, checks, limitations and next test](../HANDOFF.md).
+
+The [pinned specification](https://github.com/jmbjr/DODGE/blob/978700d8c2887f65a60930f9e0f2ac8f8963d2f9/draft/v0.2.1/DODGE_SPEC.md) §§5, 8, 12, 14–15 separates identity, partial topology, authority, targets and validation. The same pin's implementation guide §§7, 11, 14 and schema support keeping unknown edges unresolved. A public observation is neither a declared action nor a generated DODGE map. No DODGE runtime support for reset-scoped HTTP evidence is claimed. Keep this local until another game demonstrates a matching need.
+
+| Layer | Authority and exercised boundary |
+| --- | --- |
+| Authored rules | Only First Delivery consumes the existing G1 declaration. No changes to loading semantics or the historical sidecar. |
+| Observations | [Public client](../../../spacetraders/public.mjs) constructs the fixed URL. [Adapter](../universe.mjs) projects bounded fields with operation, symbols, page, receipt time and confirmed reset. Invalid version, identity, duplicate rows, conflicting positions or wrong page fail closed. No fallback to sample data. |
+| Relationships | Reuse [headquarters](../observations.mjs). A symbol suggests a system to check. Only an observed exact waypoint match can resolve the HQ. Missing or ambiguous links offer independent leads from other faction references on the page. A listed faction at a waypoint alone never establishes HQ. |
+| Intent and evidence | As in DIRPS action descriptions, the neutral model offers labeled edges and reasons. The [target](../../../spacetraders/explore.mjs) follows a selection, with a return trail and an optional product to compare. A matching export at another visited market in the same system and reset is a hypothesis. No private quote, stock, profit, fleet or command outcome is inferred. |
+| Lifetime | Keep the trail and visited markets in memory. Recheck status on resume. Drop on reset, scheduled boundary, failed resume, refresh or practice. The five-minute limit from the first faction page bounds stale evidence without background HTTP polling. Unexpected early resets between status reads may go undetected until recheck. The display uses the device clock. |
+
+### Reviewed contract and live comparison
+
+[Official OpenAPI JSON](https://api.spacetraders.io/v2/documentation/json) · OpenAPI 3.0.1, API v2.3.0, retrieved SHA-256 `3f4eb1b65848675f48b6de861cb77bea0b0ee01e88e45a0bef5981eebc0ff59d`. All five GET operations explicitly allow anonymous access. The target checks the status version and the consumed response subset. Re-review before allowing a different version. The browser never downloads the specification.
+
+Credential-free command-line observations on 25 December 2026, 11:09:11–23 UTC. Each returned HTTP 200 with Access-Control-Allow-Origin `*`. These facts are dated evidence only. Symbols are never startup defaults.
+
+| Operation under https://api.spacetraders.io/v2/ | Public observation |
+| --- | --- |
+| get-status · / | v2.3.0, resetDate 2026-12-22. Next scheduled reset 2026-12-29 13:00 UTC. |
+| get-factions · factions?page=1&limit=10 | COSMIC headquarters reference X1-QS28 despite schema wording describing a waypoint. |
+| get-system · systems/X1-QS28 | Exact system with 91 waypoints including X1-QS28-A1. Headquarters waypoint still unknown. |
+| get-system-waypoints · systems/X1-QS28/waypoints?page=1&limit=20 | X1-QS28-A1, planet at (5, −23), faction COSMIC, MARKETPLACE trait. |
+| get-market · systems/X1-QS28/waypoints/X1-QS28-A1/market | Imports food, clothing, equipment and medicine. No exports listed. Fuel for exchange. No tradeGoods or transactions. |
+
+[Market visibility](https://docs.spacetraders.io/game-concepts/markets) requires ship presence for prices and recent transactions. This public projection intentionally excludes quote and transaction data even if returned. Missing listing categories remain Unknown. Empty arrays mean none listed. Compare only personally opened markets. Return to a supplier via its cached waypoint and page trail. Rechecking the origin renews a product trace only if the same listing category still contains that product. An automatic supplier search would scan beyond the investigation.
+
+[Rate limits](https://docs.spacetraders.io/api-guide/rate-limits) and observed IP headers reported two requests per second and a 30-request burst. Use one client per page, at least 1.1 seconds between starts, one active read with duplicate sharing, a 12-second timeout, and at most ten pages per list on demand. Honor Retry-After and X-RateLimit-Reset on 429, defaulting to 60 seconds when inaccessible or unusable. After a visible HTTP 502, enforce at least five minutes across the same client, including resume and refresh. Longer server waits take precedence. Retry is manual. Other tabs and players on a shared IP may consume the same allowance. No redirects, proxy, third-party scripts, service worker or credentials. A deployed-origin browser check remains essential.

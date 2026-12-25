@@ -1,4 +1,5 @@
 // Runs in the existing conformance job, which provisions Playwright before npm test.
+import {routes as singlePage, splitMarkets, buyer, epoch, status} from './spacetraders-public-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -11,6 +12,7 @@ const prefix = '/TheFountain/';
 const existing = ['the-fountain/', 'wretched-demesne/', 'dirps/', 'wretched-demesne/beta/',
   'war/', 'war/learn.html'];
 const assets = [
+  'spacetraders/public.mjs', 'spacetraders/explore.mjs', 'game/spacetraders/universe.mjs',
   'index.html', 'style.css', 'spacetraders/portal.css', 'spacetraders/index.html',
   'spacetraders/style.css', 'spacetraders/app.mjs', 'game/spacetraders/mission.mjs',
   'game/spacetraders/observations.mjs', 'game/spacetraders/rules.mjs',
@@ -29,7 +31,13 @@ test('portal routes resolve and practice assets have no remote destinations or c
   }
   assert.match(await read('spacetraders/index.html'), /href="\.\.\/"/);
   for (const path of assets.filter(p => p.includes('spacetraders/'))) {
-    const source = await read(path);
+    let source = await read(path);
+    if (path === 'spacetraders/index.html' || path === 'spacetraders/public.mjs') {
+      const api = 'https://api.spacetraders.io/v2/';
+      assert.equal(source.split(api).length, 2);
+      if (path.endsWith('.html')) assert.ok(source.includes("connect-src 'self' " + api + ";"));
+      source = source.replace(api, '');
+    }
     assert.doesNotMatch(source, /https?:|<input|<form|authorization|bearer|password|api[_-]?key|localStorage|sessionStorage|indexedDB|serviceWorker|document\.cookie|sendBeacon|WebSocket|XMLHttpRequest|console\./i, path);
   }
 });
@@ -158,5 +166,180 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     assert.equal(errors, 0);
     console.log(`SpaceTraders ${width}×${height} PASS · zero gameplay requests · reset, reload and return`);
     await context.close();
+    await investigate(browser, home, width, height);
   }
 });
+
+// Every external request is intercepted. Only the exact fixture routes may succeed.
+async function investigate(browser, home, width, height) {
+  const touch = width === 390;
+  const context = await browser.newContext({viewport: {width, height}, hasTouch: touch,
+    isMobile: touch, serviceWorkers: 'block'});
+  const page = await context.newPage();
+  page.setDefaultTimeout(7000);
+  await page.clock.setFixedTime(new Date(epoch));
+  let unexpected = 0, errors = 0, offline = false, changed = false, unavailable = 0;
+  const routes = touch ? splitMarkets() : new Map(singlePage);
+  const calls = [];
+  const api = 'https://api.spacetraders.io/v2/';
+  page.on('pageerror', () => errors++);
+  page.on('websocket', () => unexpected++);
+  await context.route('**/*', async route => {
+    const req = route.request();
+    const headers = await req.allHeaders();
+    const url = req.url();
+    if (!offline && req.method() === 'GET' && !headers.authorization && !headers.cookie) {
+      if (url.startsWith(home)) return route.continue();
+      const path = url.slice(api.length);
+      if (url.startsWith(api) && routes.has(path) && !headers.referer) {
+        calls.push(path);
+        const body = changed && !path ? {...status, resetDate: '2029-12-31'} : routes.get(path);
+        return route.fulfill({status: unavailable || 200, json: unavailable ? {} : body,
+          headers: {'Access-Control-Allow-Origin': '*'}});
+      }
+    }
+    unexpected++;
+    return route.abort();
+  });
+  const use = locator => touch ? locator.tap() : locator.press('Enter');
+  const choose = name => use(page.getByRole('button', {name, exact: typeof name === 'string'}));
+  const see = async text => {
+    await page.getByText(text).first().waitFor({state: 'visible'});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  };
+  await page.goto(home);
+  await use(page.getByRole('link', {name: /SpaceTraders/}));
+  await page.getByRole('button', {name: 'Play demo', exact: true}).waitFor();
+  assert.deepEqual(calls, []);
+  await choose('Explore live universe');
+  await see('Light Keepers');
+  await choose(/Mist Walkers/);
+  await see('No clear system link');
+  await choose(/Other systems/);
+  await see('Independent leads');
+  await choose('Factions 1');
+  await choose(/Light Keepers/);
+  await choose(/Investigate Q1-LAMP/);
+  await see('Headquarters waypoint · Unknown');
+  await choose(/Explore waypoints/);
+  await choose(/Q1-LAMP-C/);
+  await see('No marketplace confirmed');
+  await choose('Waypoints 1');
+  await see('Cached · waypoints');
+  if (touch) await choose(/Next page/);
+  await choose(/Q1-LAMP-B/);
+  await choose(/Inspect marketplace/);
+  await see('Exports');
+  const supplierPage = touch ? 'Waypoints 2' : 'Waypoints 1';
+  await choose(supplierPage);
+  if (touch) await choose('Previous page');
+  await choose(/Q1-LAMP-A/);
+  await choose(/Inspect marketplace/);
+  await see('Exports · Unknown');
+  await see('A ship must be present');
+  await choose(/Imports.*Food/);
+  await see(/Hypothesis from an observed export/);
+  await see('Stock, price and profit · Unknown');
+  const expected = [...singlePage.keys()].slice(0, 4);
+  if (touch) expected.push('systems/Q1-LAMP/waypoints?page=2&limit=20');
+  const buyerPath = 'systems/Q1-LAMP/waypoints/Q1-LAMP-A/market';
+  expected.push('systems/Q1-LAMP/waypoints/Q1-LAMP-B/market', buyerPath);
+  assert.deepEqual(calls, expected);
+  await choose(/Possible supplier/);
+  await see('Cached · market');
+  await see('Tracing Food from Q1-LAMP-A');
+  await see('This market lists Food for export');
+  // ST2A-R3: restore the supplier's own page and waypoint without another GET.
+  assert.equal(await page.getByRole('button', {name: supplierPage, exact: true}).count(), 1);
+  await choose('Q1-LAMP-B');
+  await see('Traits · Marketplace');
+  await choose(supplierPage);
+  await see('Cached · waypoints');
+  if (touch) await choose('Previous page');
+  await see('Tracing Food from Q1-LAMP-A');
+  assert.deepEqual(calls, expected);
+
+  // ST2A-R2: re-inspect the origin after it stops importing food.
+  routes.set(buyerPath, {data: {...buyer.data, imports: []}});
+  await choose(/Q1-LAMP-A/);
+  await choose(/Inspect marketplace/);
+  await see('Imports · None listed');
+  await see('Trace ended');
+  await see('Fuel');
+  await choose('Waypoints 1');
+  assert.equal(await page.getByText(/Tracing Food/).count(), 0);
+  assert.deepEqual(calls, [...expected, buyerPath]);
+  await choose('Q1-LAMP');
+  await see('Cached · system');
+
+  // A mobile resume must check the reset before restoring a single cached link.
+  changed = true;
+  await page.clock.setFixedTime(new Date(epoch + 2000));
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    window.dispatchEvent(new Event('pageshow'));
+  });
+  await see('Old connections cleared');
+  assert.equal(calls.at(-1), '');
+  assert.equal(await page.getByText(/Q1-LAMP/).count(), 0);
+  unavailable = 503;
+  await choose('Retry');
+  await see('Public data unavailable');
+  unavailable = 0;
+  await choose('Retry');
+  await see('Light Keepers');
+  await page.clock.setFixedTime(new Date(epoch + 310000));
+  await see('Stale observations cleared');
+  await choose('Retry');
+  if (touch) {
+    // ST2A-R1: all entry points use one client. No five-minute wall-clock sleep.
+    await choose(/Light Keepers/);
+    unavailable = 502;
+    await choose(/Investigate Q1-LAMP/);
+    await see('Gateway unavailable');
+    await see('5 min');
+    const blocked = calls.length;
+    unavailable = 0;
+    await choose('Retry');
+    await see('Gateway unavailable');
+    await choose('Factions 1');
+    await choose(/Dark Sky/);
+    await choose(/Investigate Q1-LAMP/);
+    await see('Gateway unavailable');
+    await choose('Refresh universe');
+    await see('Gateway unavailable');
+    await page.clock.setFixedTime(new Date(epoch + 609000));
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('pagehide'));
+      window.dispatchEvent(new Event('pageshow'));
+    });
+    await see('Gateway unavailable');
+    await see('1 second');
+    assert.equal(calls.length, blocked);
+    await page.clock.setFixedTime(new Date(epoch + 610000));
+    await see('The pause is over');
+    assert.equal(calls.length, blocked);
+    unavailable = 502;
+    await choose('Retry');
+    await see('5 min');
+    assert.deepEqual(calls.slice(blocked), ['']);
+    console.log('ST2A-R1 PASS · retry, navigation, refresh and resume held until the deadline');
+  }
+  await choose('Play demo · offline');
+  offline = true;
+  await context.setOffline(true);
+  for (const name of [/Choose a ship/, /Atlas/, /Load 40/, /Refuel ·/, /Fly to/, 'Arrive', 'Dock', 'Deliver 40 ore'])
+    await choose(name);
+  await see('Delivery complete!');
+  await see('0 ore left · 80 credits');
+  await page.waitForTimeout(1200); // Let a cancelled budget wait finish.
+  assert.equal(await page.locator('#live').isVisible(), false);
+  assert.equal(await page.locator('#chart').innerText(), '');
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+  assert.equal((await context.cookies()).length, 0);
+  assert.equal(unexpected, 0);
+  assert.equal(errors, 0);
+  console.log('ST2A-R2/R3 PASS · trace ended and cached supplier restored on ' + supplierPage);
+  console.log('SpaceTraders ' + width + ' fixture exploration PASS · reset, retry and offline fallback');
+  await context.close();
+}

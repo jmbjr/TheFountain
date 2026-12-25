@@ -56,3 +56,31 @@ button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--mint) }
   .ship { padding: .65rem }
   .panel { padding: .85rem }
 }
+
+#launch { padding: .75rem .5rem }
+#launch h2, #screen .label + h2 { margin-top: .35rem }
+#live { overflow-wrap: anywhere }
+#trail { justify-content: start; gap: .35rem; padding: .65rem 0 }
+#trail button { padding: .4rem .55rem; color: var(--mint); border-radius: 9px }
+#trail button:last-child { margin-left: auto; color: var(--muted) }
+#chart { margin-top: .4rem }
+.focus-node {
+  background: linear-gradient(120deg, #16374a, #101e33);
+  padding: 1rem; border-radius: 16px; border: 1px solid #497687;
+}
+.focus-node::before {
+  content: ''; display: block; float: right; margin: .2rem .15rem .5rem .6rem;
+  width: 1.45rem; height: 1.45rem; border-radius: 50%; box-shadow: 0 0 18px #fea46260;
+  background: radial-gradient(at 23% 18%, #ffecbd, #e89462 36%, #693858 70%, #132035);
+}
+.connections { margin: 0 0 1rem 1.3rem; padding-left: 1.45rem; border-left: 2px solid #538491;
+  display: grid; gap: .65rem; padding-top: .85rem }
+.edge { position: relative; padding: .62rem .9rem; background: #102239 }
+.edge::before, .edge::after { content: ''; position: absolute; top: 50%; left: calc(-1.45rem - 2px) }
+.edge::before { width: 1.45rem; border-top: 2px solid #538491 }
+.edge::after { width: .55rem; height: .55rem; background: var(--mint); transform: translate(-50%, -40%); border-radius: 50% }
+.edge small { display: block; color: var(--mint); font-weight: 500 }
+.edge:hover { background: #193949 }
+main:has(#live:not([hidden])) header { display: none }
+#chart > .focus-node p:first-of-type { font-size: .83rem }
+#live .edge strong { font-weight: 650 }
