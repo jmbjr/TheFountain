@@ -17,6 +17,7 @@ function play(initial) {
   let state = initial, expanded = false, selected = null;
   const log = element('details');
   const reset = () => {
+    document.querySelector('#launch').hidden = true;
     state = initial;
     expanded = false;
     selected = null;
@@ -96,10 +97,12 @@ function play(initial) {
   }
 
   const intro = element('section', null, 'panel');
-  intro.append(element('h2', describe(initial).objective),
+  intro.append(element('p', 'First Delivery · Offline practice', 'label'),
+    element('h2', describe(initial).objective),
     element('p', 'Two ships. One trip. Choose a hold that fits the ore, then check your fuel.'),
     button('Play demo', reset, 'primary'));
   screen.replaceChildren(intro);
+  document.querySelector('#practice').addEventListener('click', reset);
 }
 
 async function load(path) {

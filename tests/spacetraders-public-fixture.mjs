@@ -1,0 +1,29 @@
+// Synthetic. No live requests or recorded player data.
+export const epoch = Date.parse('2030-01-01T12:00:00Z');
+export const status = {version: 'v2.3.0', resetDate: '2030-01-01',
+  serverResets: {next: '2030-01-08T12:00:00Z'}};
+export const factions = {
+  data: [
+    {symbol: 'LIGHT', name: 'Light Keepers', headquarters: 'Q1-LAMP'},
+    {symbol: 'DARK', name: 'Dark Sky', headquarters: 'Q1-LAMP-B'},
+    {symbol: 'MIST', name: 'Mist Walkers'}
+  ], meta: {page: 1, total: 3, limit: 10}
+};
+const site = (id, market) => ({
+  symbol: 'Q1-LAMP-' + id, type: 'PLANET', systemSymbol: 'Q1-LAMP', x: -4, y: 7,
+  traits: [{symbol: market ? 'MARKETPLACE' : 'UNCHARTED'}]
+});
+export const waypoints = {
+  data: [site('A', true), site('B', true), site('C', false)],
+  meta: {page: 1, total: 3, limit: 20}
+};
+export const system = {data: {symbol: 'Q1-LAMP', type: 'RED_STAR',
+  waypoints: waypoints.data.map(({symbol, type, x, y}) => ({symbol, type, x, y}))}};
+export const buyer = {data: {symbol: 'Q1-LAMP-A', imports: [{symbol: 'FOOD'}], exchange: [{symbol: 'FUEL'}]}};
+export const seller = {data: {symbol: 'Q1-LAMP-B', exports: [{symbol: 'FOOD'}], imports: [], exchange: []}};
+export const routes = new Map([
+  ['', status], ['factions?page=1&limit=10', factions], ['systems/Q1-LAMP', system],
+  ['systems/Q1-LAMP/waypoints?page=1&limit=20', waypoints],
+  ['systems/Q1-LAMP/waypoints/Q1-LAMP-A/market', buyer],
+  ['systems/Q1-LAMP/waypoints/Q1-LAMP-B/market', seller]
+]);
