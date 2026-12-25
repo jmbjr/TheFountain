@@ -1,0 +1,29 @@
+main { overflow-wrap: anywhere }
+#session { margin-bottom: .6rem }
+#status { color: var(--amber); font-size: .9rem; font-weight: 600; flex: 1 }
+#map nav { justify-content: start; min-height: 0; margin-bottom: .6rem }
+#map nav button { color: var(--mint) }
+h1 { font-size: clamp(1.24rem, 5.3vw, 1.85rem); line-height: 1.2; margin-bottom: .5rem }
+h1:focus { outline: none }
+.edge strong { display: block; font-size: 1.04rem }
+.edge small { margin-top: .25rem; color: #ccd8e6; line-height: 1.4 }
+.edge span { color: var(--mint) }
+.edge .warn { color: var(--amber) }
+.edge[data-state=Blocked]::after { background: var(--amber) }
+.edge[data-state=Unknown]::after { background: #ccd8e6 }
+.focus-node small { display: block; margin-top: .7rem }
+#map .row { justify-content: start }
+#map .row button { flex: auto; text-align: center }
+#map .connections { margin-left: .85rem; padding-left: 1.15rem }
+#map .edge::before, #map .edge::after { left: calc(-1.15rem - 2px) }
+#map .edge::before { width: 1.15rem }
+#map .edge { padding: .7rem .8rem }
+#map .edge:hover { border-color: var(--mint) }
+#map .quiet { font-weight: 550 }
+#map .label { margin-bottom: .45rem }
+@media (min-width: 950px) {
+  main { width: min(94%, 960px) }
+  #map article { display: grid; grid-template-columns: 1fr 1.15fr; align-items: start }
+  #map article .connections { margin: 1.6rem 0 1rem 0; padding: 0 0 0 1.15rem }
+  #map article .focus-node { position: sticky; top: .5rem }
+}

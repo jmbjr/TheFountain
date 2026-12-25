@@ -1,4 +1,5 @@
 // Runs in the existing conformance job, which provisions Playwright before npm test.
+import {fleetAssets, investigateFleet} from './fleet-browser.mjs';
 import {routes as singlePage, splitMarkets, buyer, epoch, status} from './spacetraders-public-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -63,7 +64,7 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     const path = index(new URL(req.url, 'http://localhost').pathname);
     const file = path.slice(prefix.length);
     if (req.method !== 'GET' || !path.startsWith(prefix) ||
-        ![...assets, ...existing.map(index)].includes(file)) {
+        ![...assets, ...fleetAssets, ...existing.map(index)].includes(file)) {
       res.writeHead(404).end();
       return;
     }
@@ -167,6 +168,7 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     console.log(`SpaceTraders ${width}×${height} PASS · zero gameplay requests · reset, reload and return`);
     await context.close();
     await investigate(browser, home, width, height);
+    await investigateFleet(browser, home, width, height);
   }
 });
 
