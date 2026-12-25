@@ -54,14 +54,18 @@ export async function investigateFleet(browser, home, width, height) {
   try {
     await page.clock.install();
     await page.goto(home + 'spacetraders/');
-    await see('Play demo');
+    await page.getByRole('button', {name: 'Play demo', exact: true}).waitFor();
+    stage = 'open sample';
     await activate(page.getByRole('link', {name: /Explore a sample fleet/}));
+    await page.waitForURL(home + 'spacetraders/fleet.html');
+    stage = 'sample ready';
     await see('Who can deliver');
     offline = true;
     await context.setOffline(true);
     stage = 'agent';
     await choose(/DAWN/);
     await see('42,500 credits');
+    stage = 'agent evidence';
     await checkpoint();
     stage = 'contract';
     await choose(/FORGE/);
@@ -93,7 +97,7 @@ export async function investigateFleet(browser, home, width, height) {
     await see('18 aboard');
     stage = 'individual refresh';
     await choose('Refresh ship');
-    await see('ship ·');
+    await see(/Observed .*ship ·/);
     await see('18 aboard');
     await checkpoint();
     stage = 'age';
@@ -117,8 +121,10 @@ export async function investigateFleet(browser, home, width, height) {
     await choose(/DAWN/);
     await choose('Disconnect');
     await see('Observations cleared');
+    stage = 'marker rotation';
     await checkpoint();
     require(markers.length === 3 && new Set(markers).size === 3);
+    stage = 'evidence';
   } catch {
     failed = true;
   } finally {
@@ -127,6 +133,8 @@ export async function investigateFleet(browser, home, width, height) {
       await checkpoint();
       await context.close();
       inspect(markers, [evidence, output]);
+      if (!failed && attempts) stage = 'unexpected request';
+      if (!failed && output.length) stage = 'unexpected diagnostic';
       require(!failed && attempts === 0 && output.length === 0);
     } catch {
       throw new Error('Synthetic fleet check failed · ' + width + ' · ' + stage);
