@@ -52,6 +52,7 @@ export function normalize(mission, load, sample) {
       !symbol(faction?.symbol) || faction.symbol !== contract?.factionSymbol ||
       contract.id !== mission.id || !Array.isArray(terms) || terms.length !== 1 ||
       term?.unitsRequiredRef !== load.requirement || term.unitsFulfilled !== 0 ||
+      (Object.hasOwn(term, 'unitsRequired') && term.unitsRequired !== load.units) ||
       term.tradeSymbol !== 'IRON_ORE' || !Array.isArray(route) || route.length !== 2 ||
       !route.every(w => named(w) && w.symbol.startsWith(system.symbol + '-')) ||
       headquarters(demo).waypoint !== mission.depot ||

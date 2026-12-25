@@ -102,6 +102,45 @@ test('unsupported declaration shapes and dangling references are rejected', () =
   assert.throws(() => start({...mission, loadAction: 'missing'}, rules, sample), /Unsupported/);
 });
 
+test('ST-R1: reject extra loading semantics even when a reference resolves', () => {
+  for (const [field, value] of Object.entries({
+    condition_refs: ['missing-condition'],
+    procedure_ref: 'missing-procedure',
+    actor_tags: ['hauler'],
+    costs: [{resource_ref: 'free-slots', amount: 1}],
+    target: {relative: 'target'},
+    effect_refs: ['missing-effect'],
+    effects: [{op: 'subtract', target_ref: 'free-slots', value: 1}],
+    extensions: {local: {extraRule: true}}
+  })) {
+    const doc = structuredClone(rules);
+    doc.rules.actions[mission.loadAction][field] = value;
+    assert.throws(() => start(mission, doc, sample), /Unsupported loading/, field);
+  }
+
+  const doc = structuredClone(rules);
+  doc.rules.conditions = {never: {op: 'eq', left: 1, right: 0}};
+  doc.rules.actions[mission.loadAction].condition_refs = ['never'];
+  assert.throws(() => start(mission, doc, sample), /Unsupported loading/);
+});
+
+test('ST-R2: observed units can corroborate but never override the teaching quantity', () => {
+  const observed = unitsRequired => {
+    const data = structuredClone(sample);
+    data.demo.contract.terms.deliver[0].unitsRequired = unitsRequired;
+    return data;
+  };
+  for (const value of [20, 41, '40', null, -1, 40.5]) {
+    assert.throws(() => start(mission, rules, observed(value)), /Invalid delivery facts/);
+  }
+  assert.deepEqual(start(mission, rules, observed(40)), initial());
+
+  const smaller = structuredClone(rules);
+  smaller.rules.requirements['single-trip'].condition.right = 20;
+  assert.throws(() => start(mission, smaller, observed(40)), /Invalid delivery facts/);
+  assert.deepEqual(start(mission, smaller, observed(20)), start(mission, smaller, sample));
+});
+
 test('only one valid transition per step, no overfill, duplicate spend or reward', () => {
   const sequence = ['load', 'refuel', 'fly', 'arrive', 'dock', 'deliver'];
   let state = initial();

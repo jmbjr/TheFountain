@@ -1,7 +1,15 @@
-// Only the predicate used by this scenario. Unsupported shapes are diagnostics.
+// Only requirement_refs drives execution here. Never silently skip another rule.
+const loadFields = new Set([
+  'requirement_refs', 'name', 'description', 'tags', 'source_ref', 'authority', 'assumptions'
+]);
+
 export function resolveLoad(mission, document) {
   const rules = document?.rules;
-  const refs = rules?.actions?.[mission?.loadAction]?.requirement_refs;
+  const action = rules?.actions?.[mission?.loadAction];
+  if (!action || Object.keys(action).some(field => !loadFields.has(field))) {
+    throw new Error('Unsupported loading action');
+  }
+  const refs = action.requirement_refs;
   const requirement = rules?.requirements?.[refs?.[0]];
   const condition = requirement?.condition;
   const resource = rules?.resources?.[condition?.left?.ref];
