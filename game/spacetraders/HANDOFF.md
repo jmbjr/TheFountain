@@ -4,6 +4,17 @@
 
 The Integration Lead directly authorized this one public-safe branch and draft on 24 December 2026. No approval of the candidate implied. [Authority, comparisons and exclusions](docs/compatibility-audit.md). ST0 at base ea52141 plus the local candidate passed registered G1. At 20 free slots, changing the declared threshold alone from 40 to 20 changed Blocked to Ready. No UI involved. Live access disabled.
 
+## Independent review follow-up · ST-R1 and ST-R2
+
+The Integration Lead relayed both findings on 24 December 2026 against draft #235 at `beb7085d97c3c525a0ad635c27d04d598388a58f`. Engineering reproduced both failures before applying [the proposed fixes and regressions](https://github.com/jmbjr/TheFountain/commit/a55d6497f605ae2cfd85df05e939f93370388d8f). Independent re-review is pending.
+
+- **ST-R1** · G1 accepts the shape of dangling condition and procedure references. The local resolver now rejects any loading action field beyond the one requirement list and descriptive metadata. Even a defined condition is unsupported. Silently ignoring it could offer an illegal load. Reopen only when a separately scoped change implements and tests its semantics.
+- **ST-R2** · The referenced single-trip predicate still owns the quantity. An optional observed `unitsRequired` must exactly match that number or normalization fails. No coercion, fallback or second quantity in the fixture. The tests also change the predicate to 20 and reject a stale observation of 40.
+
+Run `node --test --test-name-pattern=ST-R tests/spacetraders-runtime.test.mjs`. Both tests failed on the previous implementation and passed on `a55d649`. All nine mission tests and the registered G1 check passed locally. The reconstructed subset passed 20 Node tests with Chromium skipped locally. The historical counts below predate this change. Use [#235 checks](https://github.com/jmbjr/TheFountain/pull/235/checks) and the PR evidence for final-head browser results.
+
+[#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · `a55d649` · validation and synthetic tests only. Static portal check passed. Both rejections use fixed diagnostics without raw inputs. No transport, credentials, new release inputs or change to G1. Live access stays disabled. The Integration Lead retains the deployment and physical-device gates.
+
 ## Reproduce the player decision
 
 From the directory containing a checkout named TheFountain, run `python -m http.server 8000 --bind 127.0.0.1`. Open [Forbidden Places](http://127.0.0.1:8000/TheFountain/), then SpaceTraders → Play demo → Objective. Try Swift. Its 20 slots leave a 20-slot deficit. Switch to Atlas. It can load all 40 but needs 8 fuel and has 3. Load, refuel for 5 credits, fly, arrive, dock, deliver. Expect 0 remaining, 80 credits and six log entries. Collapse and reopen the objective to keep your selection. Use Try again or Reset for a new mission. Buttons work with Tab and Enter or Space.
@@ -48,4 +59,4 @@ At `37eb26e7449865151d917e41e56c6e9fc4eb2467` (same executable inputs as b57b308
 - Pages workflow uploads the checkout. Checked proposed files and applicable workflow inputs for credential material. No workflow, dependency, secret, generated bundle or deployment change. No claim about unrelated historical artifacts. Private dispatch, marker leakage, expiry, disconnect and replay tests are inapplicable because no transport, authenticated session or replay exists. Require the full baseline before reconsidering these paths.
 - Independent reviewer to verify browser job evidence and the release boundary on the final SHA. No physical phone test or public availability established. [Pages job](https://github.com/jmbjr/TheFountain/actions/runs/51458953294/job/159068852277) reported two github-pages artifacts at deploy time. No rerun. Integration Lead owns separate release verification, deployed smoke and phone validation. #233/#234 need separate direction.
 
-**One next action** · Independent Engineering reviewer checks the exact draft head against #232 using the commands and walkthrough above, then reports findings to the Integration Lead. No hard prerequisite beyond access to that revision. Deployment is independent of review and remains necessary for portal acceptance.
+**One next action** · Independent Engineering reviewer rechecks ST-R1 and ST-R2 on the exact draft head against #232 using the commands and walkthrough above, then reports findings to the Integration Lead. No hard prerequisite beyond access to that revision. Deployment is independent of review and remains necessary for portal acceptance.
