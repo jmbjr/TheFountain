@@ -19,6 +19,7 @@ function button(text, run, style = 'quiet') {
 
 let status, trace, path = [], generation = 0, tick, stale = false;
 const markets = new Map();
+const observations = () => Array.from(markets.values(), entry => entry.market);
 const first = {kind: 'factions', page: 1};
 const sourceOf = n => n.source ?? n;
 const time = at => new Date(at).toISOString().slice(11, 19) + ' UTC';
@@ -57,7 +58,7 @@ function navigation() {
   trail.append(button('Refresh universe', () => connect(true)));
 }
 
-function show(cached, view = describePlace(path, [...markets.values()], trace)) {
+function show(cached, view = describePlace(path, observations(), trace)) {
   navigation();
   const node = path.at(-1);
   const source = sourceOf(node);
@@ -96,10 +97,27 @@ function expire() {
   interrupt();
   clearPath();
   navigation();
+  if (client.blockedBy() === 502) return failed(() => connect(true));
   message('Stale observations cleared', 'Check the universe again before following these links.', () => connect(true));
 }
 function failed(retry) {
   if (expired()) return expire();
+  if (client.blockedBy() === 502) {
+    message('Gateway unavailable (502)', '', retry);
+    const guidance = chart.querySelector('p');
+    const update = () => {
+      if (expired()) return expire();
+      const seconds = client.wait();
+      const remaining = seconds >= 60 ? Math.ceil(seconds / 60) + ' min' :
+        seconds + (seconds === 1 ? ' second' : ' seconds');
+      guidance.textContent = (seconds ? 'Live reads paused. Wait ' + remaining + ' before retrying.'
+        : 'The pause is over. Choose Retry to check again.') + ' Play demo works offline now.';
+      if (!seconds && !status) clearInterval(tick);
+    };
+    tick = setInterval(update, 1000);
+    update();
+    return;
+  }
   if (status) tick = setInterval(() => { if (expired()) expire(); }, 1000);
   const wait = client.wait();
   message(wait ? 'Traffic limit reached' : 'Public data unavailable',
@@ -114,9 +132,10 @@ async function go(target) {
   const current = generation;
   if (target.trace) trace = target.trace;
   if (target.supplier) {
-    // Follow a cached export without growing a cycle of market and product nodes.
-    path = path.slice(0, path.findLastIndex(n => n.kind === 'waypoints') + 1);
-    path.push(target.supplier);
+    // Keep this investigation's system, then restore the supplier's pages and waypoint.
+    const {route, market} = markets.get(target.supplier.symbol);
+    path = path.slice(0, path.findLastIndex(n => n.kind === 'system') + 1);
+    path.push(...route, market);
     return show(true);
   }
   if (target.back != null) {
@@ -133,9 +152,14 @@ async function go(target) {
       if (current !== generation) return;
       if (expired() || status.reset !== node.reset) return expire();
     }
-    const view = describePlace([...path, node], [...markets.values()], trace);
-    if (node.kind === 'market') markets.set(node.symbol, {...node, label: view.label});
-    path.push({...node, label: view.label});
+    const view = describePlace([...path, node], observations(), trace);
+    const place = {...node, label: view.label};
+    if (node.kind === 'market') {
+      trace = view.trace;
+      const route = path.slice(path.findLastIndex(n => n.kind === 'system') + 1);
+      markets.set(node.symbol, {route, market: place});
+    }
+    path.push(place);
     show(Boolean(target.source), view);
   } catch {
     if (current === generation) failed(() => go(target));

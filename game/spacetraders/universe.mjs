@@ -91,6 +91,17 @@ export function describePlace(trail, markets, trace) {
   const selected = find(trail, 'faction')?.item;
   const facts = [], edges = [];
   let title, label;
+  // A trace depends on a specific listing, not just the product symbol.
+  if (trace && kind === 'market' && node.reset === trace.source.reset &&
+      node.system === trace.source.system && node.symbol === trace.source.symbol) {
+    const {good, key} = trace.item;
+    if (node[key]?.includes(good)) trace = {...trace, source: node};
+    else {
+      facts.push('Trace ended · ' + node.symbol + ' no longer confirms ' + pretty(good) +
+        ' under ' + pretty(key) + '.');
+      trace = null;
+    }
+  }
   if (trace && trace.source.reset === system?.reset && trace.source.system === system.symbol &&
       ['waypoints', 'waypoint', 'market'].includes(kind)) {
     const {good} = trace.item;
@@ -179,5 +190,5 @@ export function describePlace(trail, markets, trace) {
       kind === 'factions' ? {kind, page: page + 1} : sites(system.symbol, page + 1)));
     if (page === maxPage && pages > maxPage) facts.push('Exploration limit reached for this list.');
   }
-  return {label, title, facts, edges};
+  return {label, title, facts, edges, trace};
 }

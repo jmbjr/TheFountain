@@ -27,3 +27,19 @@ export const routes = new Map([
   ['systems/Q1-LAMP/waypoints/Q1-LAMP-A/market', buyer],
   ['systems/Q1-LAMP/waypoints/Q1-LAMP-B/market', seller]
 ]);
+
+// One full page separates the buyer on page one from the supplier on page two.
+export function splitMarkets() {
+  const pages = new Map(routes);
+  const first = [site('A', true), site('C', false),
+    ...Array.from({length: 18}, (_, i) => site('N' + i, false))];
+  const second = [site('B', true)];
+  const summary = [...first, ...second].map(({symbol, type, x, y}) => ({symbol, type, x, y}));
+  pages.set('systems/Q1-LAMP', {data: {...system.data, waypoints: summary}});
+  for (const [i, data] of [first, second].entries()) {
+    const page = i + 1;
+    pages.set('systems/Q1-LAMP/waypoints?page=' + page + '&limit=20',
+      {data, meta: {page, total: summary.length, limit: 20}});
+  }
+  return pages;
+}

@@ -134,3 +134,60 @@ test('a stalled read aborts after the deadline without an automatic retry', asyn
   await result;
   assert.equal(count, 1);
 });
+
+test('ST2A-R1: 502 holds every read for five minutes or longer without queuing retries', async () => {
+  for (const [headers, seconds] of [[{}, 300], [{'Retry-After': '2'}, 300],
+    [{'Retry-After': 'invalid'}, 300], [{'Retry-After': '420'}, 420]]) {
+    let now = epoch, calls = 0;
+    const client = publicClient(async () => ++calls === 1 ? new Response('', {status: 502, headers})
+      : Response.json(status), () => now, () => assert.fail('A blocked read must not queue'));
+    await assert.rejects(client.read(market, reset));
+    client.cancel();
+    assert.equal(client.wait(), seconds);
+    for (const query of [market, sites, star, list, root]) {
+      await assert.rejects(client.read(query, reset));
+      assert.equal(calls, 1);
+    }
+    now += seconds * 1000 - 1;
+    assert.equal(client.wait(), 1);
+    await assert.rejects(client.read(root));
+    now++;
+    assert.equal(client.wait(), 0);
+    assert.equal(calls, 1);
+    assert.equal((await client.read(root)).reset, reset);
+    assert.equal(calls, 2);
+  }
+});
+
+test('ST2A-R2: a newer origin listing supersedes only the affected product trace', () => {
+  const origin = sample(market, buyer);
+  const supplier = sample({...market, waypoint: seller.data.symbol}, seller);
+  const [food, fuel] = describePlace([origin], []).edges.map(e => e.target);
+  const updated = {...origin, at: epoch + 1000, imports: [], exports: ['FOOD']};
+  const systemNode = sample(star, system);
+  const inspect = (node, trace) => describePlace([systemNode, node], [supplier], trace);
+  const lost = inspect(updated, food);
+  assert.ok(!lost.facts.some(f => f.startsWith('Tracing Food')));
+  assert.equal(lost.trace, null);
+  assert.ok(lost.facts.some(f => f.includes('Trace ended')));
+  assert.equal(inspect({...updated, imports: null}, food).trace, null);
+  assert.equal(inspect(updated, fuel).trace.source, updated);
+  assert.equal(inspect(supplier, food).trace, food);
+  assert.ok(inspect(supplier, food).facts.some(f => f.startsWith('Possible supplier')));
+  assert.ok(!inspect(supplier, lost.trace).facts.some(f => f.startsWith('Possible supplier')));
+});
+
+test('ST2A-R1: a late 429 cannot shorten the gateway hold', async () => {
+  let now = epoch, calls = 0;
+  const late = Promise.withResolvers();
+  const client = publicClient(() => ++calls === 1 ? late.promise : new Response('', {status: 502}),
+    () => now, ms => { now += ms; });
+  const previous = client.read(list, reset);
+  await assert.rejects(client.read(root));
+  late.resolve(new Response('', {status: 429, headers: {'Retry-After': '3'}}));
+  await assert.rejects(previous);
+  assert.equal(client.wait(), 300);
+  assert.equal(client.blockedBy(), 502);
+  await assert.rejects(client.read(star, reset));
+  assert.equal(calls, 2);
+});

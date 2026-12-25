@@ -30,13 +30,16 @@ function retryAt(headers, now) {
 // One foreground investigation. Replace obsolete work instead of building a queue.
 export function publicClient(send = globalThis.fetch, clock = Date.now,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms))) {
-  let active, next = 0, blocked = 0;
+  let active, next = 0, blocked = 0, reason;
+  const wait = () => Math.max(0, Math.ceil((blocked - clock()) / 1000));
   const cancel = () => {
     active?.controller.abort();
     active = null;
   };
   async function request(path, query, reset, controller) {
     const {signal} = controller;
+    // Reject attempts made during a hold. Never schedule them for later.
+    if (blocked > clock()) throw new Error('Rate limited');
     if (next > clock()) await sleep(next - clock());
     signal.throwIfAborted();
     if (blocked > clock()) throw new Error('Rate limited');
@@ -47,7 +50,16 @@ export function publicClient(send = globalThis.fetch, clock = Date.now,
         method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store',
         referrerPolicy: 'no-referrer', mode: 'cors', signal
       });
-      if (response.status === 429) blocked = retryAt(response.headers, clock());
+      if (response.status === 429 || response.status === 502) {
+        // Even late transport guidance may extend the hold, never shorten it.
+        const now = clock();
+        const minimum = response.status === 502 ? now + 5 * 60_000 : now;
+        const until = Math.max(minimum, retryAt(response.headers, now));
+        if (until > blocked) {
+          blocked = until;
+          reason = response.status;
+        }
+      }
       if (response.status !== 200 || response.redirected) throw new Error('Read unavailable');
       const body = await response.json();
       signal.throwIfAborted();
@@ -68,5 +80,5 @@ export function publicClient(send = globalThis.fetch, clock = Date.now,
     active = {controller, path, reset, promise};
     return promise;
   }
-  return {read, cancel, wait: () => Math.max(0, Math.ceil((blocked - clock()) / 1000))};
+  return {read, cancel, wait, blockedBy: () => wait() ? reason : null};
 }
