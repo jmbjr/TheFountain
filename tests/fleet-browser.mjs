@@ -124,6 +124,31 @@ export async function investigateFleet(browser, home, width, height) {
     stage = 'marker rotation';
     await checkpoint();
     require(markers.length === 3 && new Set(markers).size === 3);
+    stage = 'failure diagnostics';
+    // Run failure probes in the same offline browser, under the same diagnostic
+    // and storage observers. Reuse the already-loaded session module.
+    const failures = await page.evaluate(async () => {
+      const {fleetSession, fixtureReply} = await import(new URL('./fleet-session.mjs', location.href).href);
+      const results = [];
+      for (const mode of ['throw', 'denied', 'invalid']) {
+        let time = Date.now();
+        const probe = fleetSession((fixture, query, request) => {
+          if (query.kind === 'status') return fixtureReply(fixture, query);
+          const header = request.headers.Authorization;
+          const echo = [header, encodeURIComponent(header), btoa(header)];
+          if (mode === 'throw') throw new Error(echo.join(' '));
+          if (mode === 'denied') return {status: 403, body: echo};
+          return {status: 200, body: {data: {symbol: header, debug: echo}}};
+        }, () => time += 1100);
+        await probe.connect('DAWN');
+        results.push(probe.state());
+      }
+      return results;
+    });
+    evidence.push(failures);
+    require(failures.every(v => !v.connected && !v.model && !v.records.length));
+    require(failures[1].phase === 'Access denied');
+    require(markers.length === 6 && new Set(markers).size === 6);
     stage = 'evidence';
   } catch {
     failed = true;

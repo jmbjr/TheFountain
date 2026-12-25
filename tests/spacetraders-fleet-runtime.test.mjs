@@ -240,3 +240,26 @@ test('sample release inputs have no transport, recording, token entry, storage, 
     if (path.endsWith('.html')) assert.match(source, /connect-src 'none'/);
   }
 });
+
+test('scheduled reset cuts off an active ship refresh and cannot restore the old snapshot', async () => {
+  const slow = Promise.withResolvers(), reached = Promise.withResolvers();
+  const {session, advance, markers, calls} = rig((reply, q, marker, signal) => {
+    if (q.kind === 'status') reply.body.serverResets.next = new Date(epoch + 120_000).toISOString();
+    if (q.kind === 'ship') {
+      reached.resolve(signal);
+      return slow.promise;
+    }
+  });
+  assert.ok(await session.connect('DAWN'));
+  const pending = session.refresh({kind: 'ship', ship: 'DAWN-2'});
+  const signal = await reached.promise;
+  advance(120_000);
+  assert.equal(session.state().phase, 'Reset');
+  assert.ok(signal.aborted);
+  slow.resolve({status: 200, body: {data: sample(epoch).ships[1]}});
+  assert.equal(await pending, false);
+  assert.equal(await session.refresh(), false);
+  assert.equal(calls.length, 8);
+  assert.equal(session.state().model, null);
+  inspect(markers, session.state());
+});

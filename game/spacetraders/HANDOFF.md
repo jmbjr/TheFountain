@@ -1,12 +1,35 @@
-# SpaceTraders · Explore live universe
+# SpaceTraders · Investigate a sample fleet
 
-**Voice** · Engineering AI | **Human sponsor and decision owner** · Integration Lead (jmbjr) | **Kind** · directly commissioned implementation candidate | **Scope** · [#233](https://github.com/jmbjr/TheFountain/issues/233) under [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · 25 December 2026.
+**Engineering AI · 25 December 2026** · Integration Lead (jmbjr) commissioned [#234](https://github.com/jmbjr/TheFountain/issues/234) Checkpoint A design and B mock only, under [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). [Draft #237](https://github.com/jmbjr/TheFountain/pull/237) · `engineering/i234-spacetraders-fleet` from `94a5c0b7a821d19dfcaeb3a98985a6fac53659d2`. No private connection or commands. Only the Integration Lead can accept architecture, commission further work or merge.
 
 ## Resume here
 
+- **Accepted** · [#236](https://github.com/jmbjr/TheFountain/pull/236) passed independent re-review and [CI](https://github.com/jmbjr/TheFountain/actions/runs/51861598020) at `b793620fe1312054f1173fd4ac176c559b6d84fd`. Merged as `5d66e9fdb5b00a8801163dd58ca071dc1630f1a9`. [Pages](https://github.com/jmbjr/TheFountain/actions/runs/51864068173/job/160345523274) deployed the baseline above. The Integration Lead reported that public exploration worked well and felt very responsive on a phone. [#233](https://github.com/jmbjr/TheFountain/issues/233) retains the independent Pages-origin browser, freshness, CORS, relationship, unknown and fallback checks. [#232](https://github.com/jmbjr/TheFountain/issues/232) retains separate demo acceptance.
+- **Pending** · [Decision proposal and #231 checklist](docs/fleet-security.md) and [compatibility audit](docs/compatibility-audit.md). Prefer a dedicated static HTTPS application after separate ownership, code, preflight and logging review. Shared Pages exposes the entire repository. The mock is safe to inspect there only as synthetic code. Never add a token field or real dispatch to that page. No infrastructure, upstream or workflow changes. No live access, real-device acceptance or architecture approval.
+- **Sync** · Accepted project edition 8, no uploaded project sources to compare. Issues #231–234 had no replies at startup. #206 and #210 are independent drafts. DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07` includes #51. The validation pin stays `978700d8c2887f65a60930f9e0f2ac8f8963d2f9`. Only First Delivery has registered G1 evidence.
+
+## Five-minute review
+
+Serve a checkout of the exact PR head from its root with `python -m http.server 8000 --bind 127.0.0.1`. Open [the local chooser](http://127.0.0.1:8000/spacetraders/) at 390 × 844 or use the [direct sample](http://127.0.0.1:8000/spacetraders/fleet.html). The draft has no deployed preview. After loading, all sample interactions work with networking disabled.
+
+1. **Explore a sample fleet → DAWN**. The simulated reads take about six seconds. Check faction, HQ and 42,500 credits. Choose **FORGE → 18 iron ore**. Twelve of thirty have arrived. Compare the destination, deadline and remaining load.
+2. **DAWN-2** has six ore, ten food and four free slots. It needs twelve more ore and eight more slots. The tank is empty, the destination is elsewhere and the mining laser suggests a possible source with unknown yield. **RELIEF** reveals why this same ship already fits the food requirement here.
+3. **Back** twice restores the ship comparison. **DAWN-1** has the ore at the right dock. **DAWN-3** is in transit. **DAWN-4** has unknown inventory. Try **Refresh ship**. A new observation cannot invent missing cargo or prove a delivery.
+4. **Fleet → DAWN-2 → RELIEF** starts from the opposite direction. Try **RESERVE** from Fleet to see a covered line. Disconnect, inspect empty **DUSK**, then disconnect again during a read. A new session requires a fresh choice.
+
+## Evidence · private access disabled
+
+[#231 baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · [tested application revision](https://github.com/jmbjr/TheFountain/commit/dfeb951ea97bbe68155f99592d05028f656293e7) `dfeb951ea97bbe68155f99592d05028f656293e7` · [CI job](https://github.com/jmbjr/TheFountain/actions/runs/51867120464/job/160355332929). Retrieve the exact latest head and final results from [#237 checks](https://github.com/jmbjr/TheFountain/pull/237/checks). Later test coverage adds in-browser error echo probes and scheduled reset during a pending ship read.
+
+- **Local** · Git TLS certificate verification failed. Reconstructed the affected source subset through GitHub at the main SHA above and checked Git blob IDs. Node 24.24 ran 30 checks locally including ten fleet tests. One Chromium group skipped because the local Playwright executable was absent and the system launcher had no binary. The initial echo test revealed an unhandled abort rejection after a synchronous mock throw. The cancellation race now resolves on abort and checks the signal before projection.
+- **Existing CI** · Initial run at `3d8402f` timed out in the chooser. Replaced a first text match that included a hidden control with the visible button's exact accessible name. At `dfeb951`, G1, 272 Python and 41 Node checks passed without Node skips. Chromium at 390 × 844 touch and 1280 × 900 keyboard passed both investigation directions, refresh, stale recovery, expiry, empty and interrupted sessions, leak checks and zero gameplay requests. Public ST2A-R1 through R3 and offline delivery passed. No private API or deployed-origin evidence. The War-specific workflow does not match these paths.
+- **Reproduce** · From the checkout root run `node --test tests/spacetraders-fleet-runtime.test.mjs`. With the conformance workflow dependencies installed, run `ST_BROWSER=1 npm test`. The registered validation and Python commands below still apply. No real data, exported recordings or uploaded fleet evidence. The negative test withholds synthetic evidence from a simulated upload callback. Actual production upload enforcement, proposed origin, preflight, external logs and the restricted human test remain unverified.
+
+**One next action** · Independent Engineering reviewer checks the exact #237 head against A and B, follows both paths, verifies the negative controls and reports to the Integration Lead. No isolated host needed for this review. Do not enable C. The smallest future hosting step is an Integration Lead decision on a dedicated origin and permission for a separate secret-free review.
+
+## Accepted First Delivery and public exploration history
+
 - **Accepted** · [#235](https://github.com/jmbjr/TheFountain/pull/235) passed independent re-review and [CI](https://github.com/jmbjr/TheFountain/actions/runs/51722759395) at `c5d4e35a2cd9c82072b539ecf3586575a95199ef`, merged at `029baa22fc31208054c0870fcb66e4319ee68ab8` and [deployed](https://github.com/jmbjr/TheFountain/actions/runs/51724023829) at `31d2cc032272801706458dea4294602966c7fedb`. The earlier two-artifact failure did not recur on that run. [#232](https://github.com/jmbjr/TheFountain/issues/232) still needs deployed smoke, physical phone and unaided timing. Preserve the offline intervention tests below.
-- **Proposed** · `engineering/i233-spacetraders-explore` from that main. [Tested executable revision](https://github.com/jmbjr/TheFountain/commit/985d594fddb38c4a26ff0bc0f071fc8dbe0ff7dc) · `985d594fddb38c4a26ff0bc0f071fc8dbe0ff7dc`. Resolve the latest draft head and check its Actions results before review. The Integration Lead directly commissioned public exploration, contextual navigation and separate offline practice. Engineering chose the bounds, cache lifetime and comparison behavior in the [compatibility audit](docs/compatibility-audit.md). No shared policy change, human play verdict or private scope.
-- **Sync** · Read live edition 8. No project source uploads available for comparison. #231–234 had no replies at check. #206/#210 are independent drafts. DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07` includes #51. The conformance pin remains `978700d8c2887f65a60930f9e0f2ac8f8963d2f9`. First Delivery stays G1. No new registered scenario.
 
 ## Independent review follow-up · PR #236
 
@@ -16,7 +39,7 @@ The Integration Lead relayed three independent Engineering findings on reviewed 
 - **ST2A-R2.** On re-inspecting the origin, renew the trace only if the same product remains in the same listing category. If the listing is absent or unknown, explain that the trace ended. Keep other observations. The regression removes the Food import, retains Fuel and checks the return trail. A separate case moves Food to exports.
 - **ST2A-R3.** A visited market keeps its waypoint and page trail within the current investigation. The phone fixture finds a supplier on page two, returns to page one to investigate Food and follows the supplier back to its own cached page and waypoint. The desktop fixture covers the same-page case. The request list stays unchanged across the cached navigation.
 
-[Security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · revision above · same five public GET shapes. No new credentials, network destinations, recording, persistent state, private paths, DODGE changes or workflow changes. No real outage induced. Existing live observations below predate the corrections. Independent re-review remains pending.
+[Security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · revision above · same five public GET shapes. No new credentials, network destinations, recording, persistent state, private paths, DODGE changes or workflow changes. No real outage induced. Existing live observations below predate the corrections. Independent re-review passed at `b793620` before merge.
 
 ## Try it from the portal
 
@@ -27,7 +50,7 @@ Serve the directory **above** a checkout called TheFountain with `python -m http
 3. Compare another market. Follow the same product to another marketplace. Only a matching observed export supports a possible supplier. Tap the system in the trail to return. Refresh universe discards the investigation.
 4. On failure use Retry after the indicated wait, or Play demo · offline. Practice starts from the original synthetic inputs, even when the service is unavailable. No public state is copied. Reload returns to the chooser.
 
-## Verification and security record
+## Historical ST2A verification and security record
 
 [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · `985d594fddb38c4a26ff0bc0f071fc8dbe0ff7dc` · public exploration enabled only by selection in the candidate. Private access disabled.
 
@@ -35,7 +58,7 @@ Serve the directory **above** a checkout called TheFountain with `python -m http
 - **Synthetic** · [Public tests](../../tests/spacetraders-public-runtime.test.mjs) and [browser journeys](../../tests/spacetraders-browser-runtime.test.mjs) use [fixtures](../../tests/spacetraders-public-fixture.mjs). Both 390 × 844 touch and 1280 × 900 keyboard followed the portal, inspected and compared goods, returned to a cached system, cleared on a simulated reset, recovered from 503, expired old observations and switched to practice during a pending read. Both completed delivery offline. The original independent demo journeys observed zero gameplay requests. No real service in CI.
 - **Public evidence** · See the [dated comparison](docs/compatibility-audit.md). Command-line GETs succeeded. At the original review head, local Chromium from 127.0.0.1 failed on status with `net::ERR_EMPTY_RESPONSE` before any usable HTTP response. Recovery controls appeared. A separate local replay of public responses reached Food at phone width. Interception cannot establish live CORS. No proxy attempted.
 - **Inspected inputs** · Portal, CSP, modules, fixture data, diagnostics and existing Pages inputs. Only the five reviewed GET shapes, no cookies, authorization, arbitrary URLs, redirects or writes. Static scan plus transport options, allowlist failures, cancellation, 429, timeout, storage and request assertions. No raw response logging, credential controls, telemetry, persistent state or exported traces. Private dispatch, token leakage, expiry, disconnect and authenticated replay tests are inapplicable without credential intake or sessions. Reopen separately under #234 before any private work.
-- **Open gates** · Independent review and Integration Lead decision. After approved publication, verify the actual source revision and Pages run, open the portal from Pages, record UTC observation time, reset, GET status, CORS result and one real relationship and unknown. If blocked, keep practice available and return the precise failure to the Integration Lead for any infrastructure decision. Physical-phone acceptance is separate. No deployment or merge here.
+- **Remaining independent public check** · Verify the actual source revision and Pages run, open the portal from Pages, record UTC observation time, reset, GET status, CORS result and one real relationship and unknown. If blocked, keep practice available and return the precise failure to the Integration Lead for any infrastructure decision. Physical-phone acceptance is separate. No deployment or merge here.
 
 From the repository root with the CI-pinned sibling DODGE checkout and workflow dependencies installed, run
 
@@ -44,8 +67,6 @@ python tools/validate_registered_dodge.py --dodge-root ../dodge
 python -m unittest discover -s tests -p 'test_*.py'
 ST_BROWSER=1 npm test
 ```
-
-**One next action** · Independent Engineering reviewer rechecks ST2A-R1, R2 and R3 at the exact [draft #236](https://github.com/jmbjr/TheFountain/pull/236) head using the commands above and reports findings to the Integration Lead. Review can proceed before publication or phone testing.
 
 ## First Delivery · accepted practice mission
 
