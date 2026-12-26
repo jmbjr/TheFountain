@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sample fleet · SpaceTraders</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./fleet.css">
+  <script type="module" src="./fleet.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="./">← SpaceTraders</a><strong class="label">Synthetic · Read only</strong></nav>
+    <div class="row" id="session">
+      <p id="status" role="status"></p>
+      <button id="leave" class="quiet" hidden>Disconnect</button>
+    </div>
+    <div id="map"></div>
+    <footer>Sample observations only. No account, live connection or orders. Reload or disconnect to forget this session.</footer>
+  </main>
+</body>
+</html>
