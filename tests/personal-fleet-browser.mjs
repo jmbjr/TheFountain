@@ -27,7 +27,9 @@ export async function inspectPersonalFleet(browser) {
     }));
     const fixture = sample(Date.now());
     fixture.agent.credits = -42;
-    let empty = false;
+    const deadline = Date.now() + 120_000;
+    fixture.contracts[0].terms.deadline = new Date(deadline).toISOString();
+    let empty = false, apiReads = 0;
     await context.route('**/*', async route => {
       const req = route.request(), url = req.url(), headers = await req.allHeaders();
       const deny = () => { denied++; return route.abort(); };
@@ -42,6 +44,7 @@ export async function inspectPersonalFleet(browser) {
       if (!url.startsWith(api) || ![api, api + 'my/agent', api + 'my/ships/DAWN-1',
         ...['ships', 'contracts'].flatMap(k => [1, 2].map(p => api + 'my/' + k + '?page=' + p + '&limit=2'))].includes(url)) return deny();
       if (url === api ? headers.authorization : headers.authorization !== 'Bearer ' + key) return deny();
+      apiReads++;
       if (url !== api) privateReads++;
       const page = Number(new URL(url).searchParams.get('page'));
       const kind = url === api ? 'status' : path.endsWith('/agent') ? 'agent' : page ? path.split('/').at(-1) : 'ship';
@@ -82,6 +85,17 @@ export async function inspectPersonalFleet(browser) {
     await click('Refresh fleet');
     await see('12 of 30 delivered');
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    stage = 'contract deadline without input';
+    await click(/^18 iron ore/);
+    const ready = page.getByRole('button', {name: /^DAWN-1 · Ready/});
+    await ready.focus();
+    const before = apiReads;
+    await page.clock.setFixedTime(deadline);
+    const blocked = page.getByRole('button', {name: /^DAWN-1 · Blocked · Deadline passed/});
+    await blocked.waitFor({timeout: 3000});
+    check(before === apiReads && await blocked.evaluate(node => node === document.activeElement));
+    await click('Back');
+    await see('12 of 30 delivered');
     stage = 'leakage and reset';
     const evidence = await page.evaluate(async () => ({
       document: document.body.textContent, url: location.href, history: history.state,

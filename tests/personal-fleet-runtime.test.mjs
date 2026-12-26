@@ -141,3 +141,20 @@ test('resume clears stale collections, rejects reset and agent changes, expiry w
   for (const value of [key, 'wrong input', 'x.y.z']) assert.equal(await session.connect(value), false);
   assert.deepEqual(calls, []);
 });
+
+test('full refresh rejects a five-ship agent paired with an empty fleet', async () => {
+  const {session, fixture, key} = rig();
+  fixture.agent.shipCount = 5;
+  fixture.ships = [];
+  assert.equal(await session.connect(key), false);
+  assert.equal(session.state().model, null);
+});
+
+test('ship refresh rejects a new count inconsistent with retained list membership', async () => {
+  const {session, fixture, key} = rig();
+  fixture.agent.shipCount = fixture.ships.length;
+  assert.ok(await session.connect(key));
+  fixture.agent.shipCount++;
+  assert.equal(await session.refresh('DAWN-1'), false);
+  assert.equal(session.state().model, null);
+});
