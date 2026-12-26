@@ -57,6 +57,8 @@ document.querySelector('form').onsubmit = e => {
   symbol = next;
   open();
 };
+// The parser can expose the form while its module graph is still loading.
+document.querySelector('button[type="submit"]').disabled = false;
 document.addEventListener('visibilitychange', () => document.hidden ? pause() : open());
 window.addEventListener('pagehide', pause);
 window.addEventListener('pageshow', e => { if (e.persisted) open(); });

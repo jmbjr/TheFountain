@@ -27,12 +27,17 @@ function svg(tag, attrs) {
 export function systemMap(host, {client, status, symbol, context = {}, valid, refresh, view = {}}) {
   const system = systemReference(symbol);
   const good = context.good ?? 'IRON_ORE';
-  const details = new Map(), markets = new Map();
-  let chart, page = 0, pages, busy = false, closed = false, message = '', drag;
-  let factionHQ = context.factionHQ;
+  if (view.system !== system || view.reset !== status.reset) view = {};
+  const details = new Map(view.details), markets = new Map(view.markets);
+  const refreshedDetails = new Map();
+  let wantedPages = view.pages ?? 1;
+  let chart = view.chart, page = 0, pages, busy = false, closed = false, message = '', drag;
+  let factionEvidence = view.factionEvidence?.faction === context.faction ? view.factionEvidence : null;
+  let factionHQ = context.factionHQ ?? factionEvidence?.headquarters;
   let selected = view.selected ?? (symbol !== system ? symbol : null);
   let zoom = view.zoom ?? 1, cx = view.cx, cy = view.cy, local = view.local ?? false;
-  const history = [];
+  let history = [...(view.history ?? [])];
+  let plotted = [];
   let nextCheck = Math.min(status.at, context.fleetAt ?? status.at) + fresh;
   const root = el('section', null, 'system-map');
   const title = el('h2', system);
@@ -47,8 +52,9 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
   root.append(title, location, privateFacts, plot, legend, tools, detail, leads, notice, controls, stamp);
   host.replaceChildren(root);
   const alive = () => !closed && !document.hidden && valid();
-  const snapshot = () => ({selected, zoom, cx, cy, local, pages:page,
-    markets:[...new Set([selected,...[...markets.keys()].reverse()])].filter(w => markets.has(w)).slice(0,3)});
+  // In-memory only. Hosts clear this checkpoint on reset, disconnect or a new investigation.
+  const snapshot = () => ({system, reset:status.reset, selected, zoom, cx, cy, local, chart,
+    history:[...history], factionEvidence, pages:wantedPages, details:new Map(details), markets:new Map(markets)});
   const source = w => details.get(w.symbol) ?? w;
   const symbols = w => markers(w.symbol, {...context, factionHQ});
   const metric = w => distance(context.ship, chart.waypoints, w);
@@ -88,25 +94,39 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     if (move && chart) { e.preventDefault(); pan(...move); }
   };
   plot.onpointerdown = e => {
-    if (!chart) return;
-    drag = {x:e.clientX, y:e.clientY, target:e.target.closest('[data-symbol]')?.getAttribute('data-symbol'), moved:false};
+    if (!chart || !e.isPrimary || e.button !== 0) return;
+    drag = {x:e.clientX, y:e.clientY, id:e.pointerId, moved:false};
     plot.setPointerCapture(e.pointerId);
   };
   plot.onpointermove = e => {
-    if (!drag) return;
+    if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx,dy) < 5) return;
     const unit = 320 / plot.getBoundingClientRect().width;
     pan(-dx*unit, dy*unit);
     Object.assign(drag, {x:e.clientX,y:e.clientY,moved:true});
   };
-  plot.onpointerup = () => {
-    const w = !drag?.moved && chart?.waypoints.find(w => w.symbol === drag?.target);
+  plot.onpointerup = e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const tapped = !drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 5;
     drag = null;
-    if (w) pick(w);
+    if (!tapped) return;
+    // Compare actual screen centers, including SVG scaling, borders and scrolling.
+    const transform = plot.getScreenCTM();
+    if (!transform) return;
+    let closest, radius = 22; // CSS pixels; empty space outside the hit radius stays empty.
+    for (const {x, y, waypoint} of plotted) {
+      const screen = new DOMPoint(x, y).matrixTransform(transform);
+      const gap = Math.hypot(e.clientX-screen.x, e.clientY-screen.y);
+      if (gap < radius) { closest = waypoint; radius = gap; }
+    }
+    if (closest) pick(closest);
   };
-  plot.onpointercancel = () => { drag = null; };
+  plot.onlostpointercapture = plot.onpointercancel = e => {
+    if (drag?.id === e.pointerId) drag = null;
+  };
   function paint() {
+    plotted = [];
     plot.replaceChildren();
     if (!chart) return;
     const b = bounds();
@@ -119,6 +139,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
       const x = px(g.x), y = py(g.y);
       if (x < 0 || y < 0 || x > 320 || y > 250) continue;
       const w = g.members.find(w => w.symbol === selected) ?? g.members[0];
+      plotted.push({x, y, waypoint:w});
       const chosen = w.symbol === selected;
       const tags = g.members.flatMap(symbols);
       const mark = [tags.some(t => t.startsWith('Selected ship')) ? '▲' : tags.some(t => t.startsWith('Ship ')) ? '△' : '',
@@ -127,8 +148,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
         g.members.some(p => roles(source(p),markets.get(p.symbol),good).some(r=>r.startsWith('Possible source'))) ? '+' : ''].join('');
       const name = g.members.map(p => [p.symbol,...symbols(p)].join(' ')).join(', ');
       const node = svg('g', {role:'button',tabindex:0,'aria-label':name,'data-symbol':w.symbol});
-      node.append(svg('circle',{cx:x,cy:y,r:14,fill:'transparent'}),
-        svg('circle',{cx:x,cy:y,r:chosen ? 7 : 4,fill:chosen ? '#ffd195' : '#83dfdc',stroke:'#0e1d27'}),
+      node.append(svg('circle',{cx:x,cy:y,r:chosen ? 7 : 4,fill:chosen ? '#ffd195' : '#83dfdc',stroke:'#0e1d27'}),
         label(x+8,y-6,mark + (g.members.length > 1 ? ' ×'+g.members.length : '') + (chosen ? ' '+w.symbol.split('-').at(-1) : '')));
       node.onkeydown = e => {
         if (['Enter',' '].includes(e.key)) { e.preventDefault(); pick(w); detail.querySelector('button')?.focus(); }
@@ -140,8 +160,13 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
   }
   function updateStamp() {
     const stamps = [status.at, chart?.at, ...[...details.values(), ...markets.values()].map(p => p.at),
-      context.fleetAt].filter(Number.isFinite);
+      context.fleetAt, factionEvidence?.at].filter(Number.isFinite);
     const oldest = Math.min(...stamps);
+    for (const note of root.querySelectorAll('[data-observed-at]')) {
+      const at = Number(note.dataset.observedAt);
+      const text = ' · ' + (Date.now()-at >= fresh ? 'Stale · observed ' : 'Observed ') + time(at);
+      if (note.textContent !== text) note.textContent = text;
+    }
     const wait = client.wait();
     if (wait) notice.textContent = 'Reads paused · retry in ' + wait + 's.';
     else if (notice.textContent.startsWith('Reads paused')) notice.textContent = 'Pause ended · refresh or retry the read.';
@@ -150,6 +175,11 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
       (Date.now()-oldest >= fresh ? ' · refresh due' : '') +
       (chart ? ' · System observed ' + time(chart.at) : '') +
       (context.fleetAt ? ' · Fleet observed ' + time(context.fleetAt) : '');
+  }
+  function receipt(at) {
+    const note = el('span', '', 'map-meta');
+    note.dataset.observedAt = String(at);
+    return note;
   }
   function draw() {
     if (!alive()) return;
@@ -204,19 +234,27 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
       const parent = site.orbits ?? w.orbits, orbitals = site.orbitals ?? w.orbitals;
       section.append(el('p','Orbits '+(parent ?? 'unknown')+' · Orbitals '+(orbitals?.join(', ') || (orbitals ? 'none reported' : 'unknown')),'map-meta'),
         el('p',site.traits ? (site.traits.map(readable).join(' · ') || 'No listed traits') : 'Traits unknown · waypoint details incomplete'));
+      if (details.has(w.symbol)) section.lastElementChild.append(receipt(site.at));
       const market = markets.get(w.symbol);
-      if (marketplace(site)) section.append(button(market ? 'Recheck market' : 'Inspect market', () => run(() => readMarket(w))));
-      if (market) section.append(el('p',listing(w, market)+' · observed '+time(market.at)));
+      if (marketplace(site) || market) section.append(button(market ? 'Recheck market' : 'Inspect market', () => run(() => readMarket(w))));
+      if (market) {
+        const listingNote = el('p',listing(w, market));
+        listingNote.append(receipt(market.at));
+        section.append(listingNote);
+      }
       detail.append(section);
     } else if (selected && chart) detail.append(el('p',selected+' is absent from this system observation.'));
     leads.replaceChildren();
     if (chart) {
-      const candidates = pts.map(source).filter(p => marketplace(p) || roles(p,null,good).length);
+      const candidates = pts.map(source).filter(p => marketplace(p) || markets.has(p.symbol) || roles(p,null,good).length);
       candidates.sort((a,b) => (metric(a) ?? 0)-(metric(b) ?? 0) || a.symbol.localeCompare(b.symbol));
       leads.append(el('h3','Where to find '+readable(good)+'?'));
       const picks = el('div',null,'map-picks');
       for (const p of candidates) {
-        picks.append(button(p.symbol+' · '+listing(p,markets.get(p.symbol))+(c?' · '+separation(p):''), () => pick(p)));
+        const market = markets.get(p.symbol);
+        const choice = button(p.symbol+' · '+listing(p,market)+(c?' · '+separation(p):''), () => pick(p));
+        if (market) choice.append(receipt(market.at));
+        picks.append(choice);
       }
       leads.append(picks,el('p','Listings and traits are leads. Stock, price, yield, fuel, reachability and travel time are unknown.','map-meta'));
       if (!candidates.length) leads.append(el('p','No leads in the loaded details.'));
@@ -260,8 +298,15 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
   }
   async function readPage() {
     const result = await read({kind:'waypoints',system,page:page+1});
-    joinPage(chart,details,result);
-    pages=result.pages; page=result.page;
+    // Validate duplicates across this pass independently of retained observations.
+    joinPage(chart,refreshedDetails,result);
+    for (const row of result.rows) {
+      details.set(row.symbol, refreshedDetails.get(row.symbol));
+      if (row.traits && !marketplace(row)) markets.delete(row.symbol);
+    }
+    pages = result.pages;
+    page = result.page;
+    wantedPages = Math.max(page, Math.min(wantedPages, pages));
   }
   async function run(fn) {
     if (busy || !alive()) return;
@@ -279,17 +324,31 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     }
   },1000);
   void run(async () => {
-    chart=await read({kind:'system',system});
+    chart = await read({kind:'system',system});
+    const positions = new Map(chart.waypoints.map(w => [w.symbol,w]));
+    for (const [id, prior] of details) {
+      const current = positions.get(id);
+      if (!current || ['x','y','type'].some(key => prior[key] !== current[key])) {
+        details.delete(id);
+        markets.delete(id);
+      }
+    }
+    history = history.filter(entry => !entry.selected || positions.has(entry.selected));
     draw();
     await readPage();
-    while (page < Math.min(view.pages ?? 1, pages, maxPage)) await readPage();
-    for (const id of view.markets ?? []) {
-      const w = details.get(id);
-      if (w && marketplace(w)) await readMarket(w);
-    }
-    if (context.faction && !factionHQ) {
+    while (page < Math.min(wantedPages, pages, maxPage)) await readPage();
+    // Recheck the selected listing and rotate through the oldest other observations.
+    const oldest = [...markets.values()].sort((a,b) => a.at-b.at).map(m => m.symbol);
+    const priorities = new Set([selected, ...oldest]);
+    const recheck = [...priorities].filter(id => markets.has(id)).slice(0,3);
+    for (const id of recheck) await readMarket(positions.get(id));
+    if (context.faction && !context.factionHQ) {
       const factions=await read({kind:'factions',page:1});
-      factionHQ=factions.rows.find(f=>f.symbol===context.faction)?.headquarters;
+      const faction = factions.rows.find(f => f.symbol === context.faction);
+      if (faction) {
+        factionHQ = faction.headquarters;
+        factionEvidence = {faction:context.faction, headquarters:factionHQ, at:factions.at};
+      }
     }
   });
   return {snapshot, compare(ship) {

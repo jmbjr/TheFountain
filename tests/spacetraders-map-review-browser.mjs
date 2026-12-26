@@ -135,6 +135,23 @@ export function marketContinuity(browser,home) {
     await page.getByRole('heading',{name:symbol(8),exact:true}).waitFor();
     await button('Back one place').tap();
     await page.getByRole('heading',{name:symbol(5),exact:true}).waitFor();
+    // A failed read keeps the last successful observation. A changed listing replaces it.
+    const path = 'systems/'+system+'/waypoints/'+symbol(5)+'/market';
+    const previous = routes.get(path).data;
+    routes.set(path,null);
+    await button('Refresh now').tap();
+    await page.getByText(/Read incomplete/).waitFor();
+    assert.match(await picks.filter({hasText:symbol(5)+' · '}).innerText(),/Possible source · export/);
+    routes.set(path,{data:{...previous,exports:[],imports:ore}});
+    await button('Recheck market').tap();
+    const revised = picks.filter({hasText:symbol(5)+' · '});
+    await revised.filter({hasText:/Importer · demand/}).waitFor();
+    assert.doesNotMatch(await revised.innerText(),/Possible source · export/);
+    const pageOne = routes.get('systems/'+system+'/waypoints?page=1&limit=20');
+    pageOne.data.find(w=>w.symbol===symbol(5)).traits=[];
+    await button('Refresh now').tap();
+    await page.getByRole('button',{name:'Refresh now',disabled:false}).waitFor();
+    assert.equal(await revised.count(),0,'new waypoint evidence withdrew the market');
     routes.set('',{...status,resetDate:'2029-12-31'});
     await button('Refresh now').tap();
     await page.getByText('Universe reset · choose a new location.').waitFor();

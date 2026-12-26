@@ -33,7 +33,8 @@ export function roles(site, market, good) {
   if (market?.exchange?.includes(good)) labels.push('Possible source · exchange');
   if (market?.imports?.includes(good)) labels.push('Importer · demand');
   if (good === 'IRON_ORE' && site.traits?.includes('COMMON_METAL_DEPOSITS'))
-    labels.push('Possible mining site · common metals');
+    labels.push(site.traits.includes('STRIPPED')
+      ? 'Depleted site · stripped common metals' : 'Possible mining site · common metals');
   return labels;
 }
 

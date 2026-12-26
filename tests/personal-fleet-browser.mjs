@@ -112,6 +112,8 @@ export async function inspectPersonalFleet(browser) {
     await page.getByLabel('Compare from ship').selectOption('DAWN-1');
     check(publicReads === beforeSwitch);
     await click('Refresh now');
+    await page.getByRole('button',{name:'Refresh now',disabled:false}).waitFor();
+    await page.getByRole('button',{name:'Back one place'}).waitFor();
     await see('Faction HQ X1-AWAY');
     await see('Possible source · exchange');
     check(publicReads > beforeSwitch);

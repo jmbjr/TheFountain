@@ -4,7 +4,9 @@
 .system-map .map-meta,.map-meta {font-size:.88rem;color:#bbccda}
 .map-plot {display:block;position:static;width:100%;height:auto;z-index:auto;border:1px solid #425668;border-radius:10px;background:#091522;touch-action:none}
 .map-plot text {pointer-events:none;fill:#deedf4;font:10px system-ui}
-.map-plot g[role=button] {cursor:pointer}
+/* Pointer selection uses the nearest center on the plot. Each group remains keyboard accessible. */
+.map-plot g[role=button] {pointer-events:none}
+.map-plot {cursor:crosshair}
 .map-plot g:focus-visible circle {stroke:#fff;stroke-width:3}
 .map-tools,.map-members {display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
 .map-tools button,.map-members button,.system-map button {width:auto;min-height:44px;margin:0;padding:.5rem .7rem;font:inherit;line-height:1.2}
