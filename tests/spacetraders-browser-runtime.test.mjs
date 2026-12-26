@@ -76,6 +76,53 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   const origin = 'http://127.0.0.1:' + server.address().port;
   const home = origin + prefix;
 
+  await t.test('native CORS preflight on two loopback origins', async () => {
+    // Only these loopback fixtures participate. Never point this browser fetch at the API.
+    const calls = [];
+    const api = createServer((req, res) => {
+      calls.push([req.method, req.url, req.headers.origin, req.headers['access-control-request-method'],
+        req.headers['access-control-request-headers'], req.headers.authorization, req.headers.cookie]);
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET',
+        'Access-Control-Allow-Headers': req.url === '/allowed' ? 'Authorization' : '*'
+      }).end();
+    });
+    api.listen(0, '127.0.0.1');
+    await once(api, 'listening');
+    const context = await browser.newContext({serviceWorkers: 'block'});
+    try {
+      const page = await context.newPage();
+      // An inert local document has no app CSP or unrelated app requests.
+      await page.route(home, route => route.fulfill({contentType: 'text/html', body: '<title>Fixture</title>'}));
+      await page.goto(home);
+      await page.unroute(home);
+      const result = await page.evaluate(async port => {
+        const statuses = [];
+        for (const path of ['allowed', 'denied']) {
+          try {
+            const response = await fetch('http://127.0.0.1:' + port + '/' + path, {
+              method: 'GET', credentials: 'omit', redirect: 'error', headers: {Authorization: ''}
+            });
+            statuses.push(response.status);
+          } catch {
+            statuses.push('blocked');
+          }
+        }
+        return statuses;
+      }, api.address().port);
+      assert.deepEqual(result, [204, 'blocked']);
+      assert.deepEqual(calls, [
+        ['OPTIONS', '/allowed', origin, 'GET', 'authorization', undefined, undefined],
+        ['GET', '/allowed', origin, undefined, undefined, '', undefined],
+        ['OPTIONS', '/denied', origin, 'GET', 'authorization', undefined, undefined]
+      ]);
+    } finally {
+      await context.close();
+      api.closeAllConnections();
+      await new Promise(resolve => api.close(resolve));
+    }
+  });
+
   for (const [width, height] of [[390, 844], [1280, 900]]) {
     const touch = width === 390;
     const context = await browser.newContext({viewport: {width, height}, hasTouch: touch,
