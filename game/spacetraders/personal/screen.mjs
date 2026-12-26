@@ -58,9 +58,9 @@ async function start() {
       note.textContent = phase;
       panel.replaceChildren();
       leave.hidden = !connected;
+      if (!connected) trail = [];
       if (document.hidden) return;
       if (!connected) {
-        trail = [];
         const paused = Math.ceil((budget.get() - Date.now()) / 1000);
         if (phase === 'Reads paused' && paused > 0) {
           panel.append(element('p', 'Wait ' + paused + ' seconds before reconnecting.'),
@@ -111,15 +111,24 @@ async function start() {
     const closeOnNavigation = () => { stop(); location.reload(); };
     window.addEventListener('hashchange', closeOnNavigation, {once: true});
     window.addEventListener('popstate', closeOnNavigation, {once: true});
-    navigator.serviceWorker.addEventListener('controllerchange', () => { stop(); location.reload(); }, {once: true});
+    navigator.serviceWorker.addEventListener('controllerchange', closeOnNavigation, {once: true});
     document.addEventListener('visibilitychange', visibility);
     const clock = setInterval(() => { if (session.state().phase !== last) render(); }, 250);
     render();
-    await new Promise(resolve => window.addEventListener('pagehide', resolve, {once: true}));
-    clearInterval(clock);
-    document.removeEventListener('visibilitychange', visibility);
-    stop();
-    main.textContent = 'Fleet disconnected. Reload to start a new session.';
+    await new Promise(resolve => window.addEventListener('pagehide', () => {
+      // Clear before a mobile browser freezes the page in its back/forward cache.
+      clearInterval(clock);
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('hashchange', closeOnNavigation);
+      window.removeEventListener('popstate', closeOnNavigation);
+      navigator.serviceWorker.removeEventListener('controllerchange', closeOnNavigation);
+      clearField();
+      session.disconnect();
+      trail = [];
+      panel.replaceChildren();
+      main.textContent = 'Fleet disconnected. Reload to start a new session.';
+      resolve();
+    }, {once: true}));
   });
 }
 start().catch(() => { document.getElementById('fleet')?.replaceChildren('Fleet unavailable.'); });

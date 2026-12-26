@@ -99,6 +99,11 @@ export async function inspectPersonalFleet(browser) {
     await see('No ships reported');
     await see('No contracts reported');
     check(!(await page.locator('body').textContent()).includes('DAWN'));
+    const clearedOnExit = await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}));
+      return !document.body.textContent.includes('DUSK') && !document.querySelector('input');
+    });
+    check(clearedOnExit);
     await page.reload();
     await page.getByLabel('Agent token').waitFor();
     check(await page.getByLabel('Agent token').inputValue() === '' && !denied && privateReads > 5);
