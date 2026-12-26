@@ -1,4 +1,5 @@
 // Runs in the existing conformance job, which provisions Playwright before npm test.
+import {inspectPersonalFleet} from './personal-fleet-browser.mjs';
 import {fleetAssets, investigateFleet} from './fleet-browser.mjs';
 import {routes as singlePage, splitMarkets, buyer, epoch, status} from './spacetraders-public-fixture.mjs';
 import {test} from 'node:test';
@@ -60,6 +61,7 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     return t.skip('Install Playwright Chromium to run the journey');
   }
   t.after(() => browser.close());
+  await t.test('isolated personal fleet · offline synthetic phone', () => inspectPersonalFleet(browser));
   const server = createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/cors-fixture') {
       res.writeHead(200, {'Content-Type': 'text/html'}).end('<title>Loopback fixture</title>');

@@ -1,5 +1,16 @@
 # SpaceTraders · Connect a real agent before first flight
 
+## Resume · 26 December 2026 · personal read-only draft
+
+**Integration Lead decision.** Cloudflare Pages Direct Upload selected. The Lead deployed the three-file hosting check to `https://thefountain-fleet.pages.dev` and commissioned the candidate for [#234](https://github.com/jmbjr/TheFountain/issues/234) under the [#231 baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). #238 merged as `611a8ff854521dc5841217e3b9f1b212788543a7`. TheFountain main at resync `2576cddfb00135937a7a5f03cd56fdcf732e753a`, DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07`. No uploaded project files in this session. #206 and #210 remain independent drafts.
+
+- **Verified and reported.** Curl independently matched deployed index and 404 bytes and headers. The Lead reports the approved production-Origin preflight passed all four OPTIONS with 204 at 08:50:22 UTC. [Security decision and operational inventory](docs/fleet-security.md#checkpoint-a-disposition) distinguishes the remaining gates. #232 and #233 retain their separate acceptance work.
+- **Branch only.** `engineering/i234-personal-fleet` builds an isolated phone client outside the Pages tree. Source and tests only. Existing chooser, explorer, teaching game, sample route and publishing workflows retain their entry points. The request adapter, normalized observations and inspection UI do not implement orders. No upstream DODGE or conformance change.
+- **Reproduce.** Build and verify the four-file release as described in the security record. Run `node --test tests/personal-fleet-runtime.test.mjs tests/spacetraders-fleet-runtime.test.mjs`, Python discovery and `ST_BROWSER=1 npm test` with the repository's CI browser dependencies. The new mobile test disables internet access and fulfills fixed requests with generated synthetic data. Local verified source subset passed 40 Node checks (Chromium skipped, binary download returned 403) and 8 Python checks. All generated release bytes passed offline verification. Use the draft's checks for exact-head full CI, including Chromium. Real-device and real private responses remain untested.
+- **Next owner.** Independent reviewer exercises the exact draft head. Lead supplies the private hosting/logging inventory in parallel. Keep the inert site until the Lead separately authorizes the exact candidate deployment. Verify deployed policy and bytes before requesting restricted human-test approval. Engineering must never receive the player's token or real traces. No merge or deployment by Engineering.
+
+## Historical #238 handoff
+
 **Engineering AI · 25 December 2026 Pacific** · The Integration Lead commissioned credential-free Checkpoint A on [#234](https://github.com/jmbjr/TheFountain/issues/234) under the [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). Baseline TheFountain main `bb90d254bb346019067306682562e73c3c249fcc`. DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07`. The conformance pin remains `978700d8c2887f65a60930f9e0f2ac8f8963d2f9`. No project uploads were available. The revised issues and direct Lead instruction supersede the historical pending status below.
 
 ## Resume here

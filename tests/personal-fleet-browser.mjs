@@ -1,0 +1,108 @@
+import {execFileSync} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {sample} from '../game/spacetraders/sidecars/fleet-sample.mjs';
+import {fixtureReply} from '../spacetraders/fleet-session.mjs';
+import {inspect} from './fleet-evidence.mjs';
+
+export async function inspectPersonalFleet(browser) {
+  const temp = await mkdtemp(join(tmpdir(), 'personal-fleet-'));
+  const folder = join(temp, 'build');
+  const site = 'https://thefountain-fleet.pages.dev', api = 'https://api.spacetraders.io/v2/';
+  const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true,
+    offline: true, serviceWorkers: 'block'});
+  let stage = 'build', denied = 0, privateReads = 0;
+  const diagnostics = [], key = [Buffer.from('{"alg":"HS256"}').toString('base64url'),
+    Buffer.from('{"synthetic":true}').toString('base64url'), randomBytes(48).toString('base64url')].join('.');
+  const check = ok => { if (!ok) throw Error('Check failed'); };
+  try {
+    execFileSync('python3', ['tools/build_personal_fleet.py', 'build', folder], {stdio: 'pipe'});
+    const files = Object.fromEntries(await Promise.all(['index.html','404.html','fleet.js','_headers']
+      .map(async name => [name, await readFile(join(folder, name), 'utf8')])));
+    const policy = Object.fromEntries(files._headers.trim().split('\n').slice(1).map(line => {
+      const [name, value] = line.trim().split(': ');
+      return [name, value];
+    }));
+    const fixture = sample(Date.now());
+    fixture.agent.credits = -42;
+    let empty = false;
+    await context.route('**/*', async route => {
+      const req = route.request(), url = req.url(), headers = await req.allHeaders();
+      const deny = () => { denied++; return route.abort(); };
+      if (req.method() !== 'GET' || headers.cookie) return deny();
+      const path = new URL(url).pathname;
+      if ([site, 'https://preview.example', 'https://jmbjr.github.io'].includes(new URL(url).origin)) {
+        if (headers.authorization || !['/', '/fleet.js'].includes(path)) return deny();
+        const js = path === '/fleet.js';
+        return route.fulfill({contentType: js ? 'text/javascript' : 'text/html', headers: policy,
+          body: files[js ? 'fleet.js' : 'index.html']});
+      }
+      if (!url.startsWith(api) || ![api, api + 'my/agent', api + 'my/ships/DAWN-1',
+        ...['ships', 'contracts'].flatMap(k => [1, 2].map(p => api + 'my/' + k + '?page=' + p + '&limit=2'))].includes(url)) return deny();
+      if (url === api ? headers.authorization : headers.authorization !== 'Bearer ' + key) return deny();
+      if (url !== api) privateReads++;
+      const page = Number(new URL(url).searchParams.get('page'));
+      const kind = url === api ? 'status' : path.endsWith('/agent') ? 'agent' : page ? path.split('/').at(-1) : 'ship';
+      const reply = fixtureReply(empty ? sample(Date.now(), true) : fixture, {kind, page, ship: 'DAWN-1'});
+      return route.fulfill({contentType: 'application/json', headers: {'Access-Control-Allow-Origin': site},
+        body: JSON.stringify(reply.body)});
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(18000);
+    page.on('console', m => diagnostics.push(m.text()));
+    page.on('pageerror', e => diagnostics.push(e.message));
+    page.on('download', () => { denied++; });
+    const see = text => page.getByText(text, {exact: false}).first().waitFor();
+    const click = name => page.getByRole('button', {name, exact: typeof name === 'string'}).first().tap();
+    async function connect() {
+      await page.getByLabel('Agent token').fill(key);
+      await click('Connect my agent');
+    }
+    stage = 'origin and entry';
+    for (const wrong of ['https://jmbjr.github.io/', 'https://preview.example/', site + '/?unexpected']) {
+      await page.goto(wrong);
+      check(await page.locator('input').count() === 0);
+    }
+    await page.goto(site + '/');
+    stage = 'connect';
+    await connect();
+    await see('-42 credits');
+    check(await page.locator('input').count() === 0);
+    stage = 'ship and contract';
+    await click(/^DAWN-1/);
+    await see('Fuel 23/60');
+    await see('Hold 22/40');
+    await click('Refresh ship');
+    await see('Fuel 23/60');
+    await click('Back');
+    await click(/^FORGE/);
+    await see('12 of 30 delivered');
+    await click('Refresh fleet');
+    await see('12 of 30 delivered');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    stage = 'leakage and reset';
+    const evidence = await page.evaluate(async () => ({
+      document: document.body.textContent, url: location.href, history: history.state,
+      persisted: {...localStorage}, tab: {...sessionStorage}, cookies: document.cookie,
+      databases: await indexedDB.databases(), caches: await caches.keys()
+    }));
+    check(Object.keys(evidence.persisted).join() === 'fleet-next-read-ms' &&
+      /^\d+$/.test(evidence.persisted['fleet-next-read-ms']));
+    check(!Object.keys(evidence.tab).length && !evidence.cookies && !evidence.databases.length && !evidence.caches.length);
+    await click('Disconnect');
+    check(await page.getByLabel('Agent token').inputValue() === '');
+    check(!(await page.locator('body').textContent()).includes('DAWN'));
+    empty = true;
+    await connect();
+    await see('No ships reported');
+    await see('No contracts reported');
+    check(!(await page.locator('body').textContent()).includes('DAWN'));
+    await page.reload();
+    await page.getByLabel('Agent token').waitFor();
+    check(await page.getByLabel('Agent token').inputValue() === '' && !denied && privateReads > 5);
+    inspect([key], [diagnostics, evidence, files, await page.locator('body').textContent()]);
+  } catch { throw Error('Synthetic private phone check failed at ' + stage); }
+  finally { await context.close(); await rm(temp, {recursive: true, force: true}); }
+}

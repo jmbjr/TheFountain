@@ -1,5 +1,11 @@
 # TheFountain — current state and fresh-session handoff
 
+## SpaceTraders · personal fleet candidate · 26 December 2026
+
+The Integration Lead selected Cloudflare Pages Direct Upload and deployed the isolated three-file hosting check. #238 merged as `611a8ff854521dc5841217e3b9f1b212788543a7`; main at resync `2576cddfb00135937a7a5f03cd56fdcf732e753a`. Entry/404 bytes and required headers passed independent curl verification. The Lead supplied four production-Origin OPTIONS 204 passes at 08:50:22 UTC. The portal still offers the demo, public explorer and sample. [#234](https://github.com/jmbjr/TheFountain/issues/234) · [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
+
+The Lead authorized the read-only candidate on `engineering/i234-personal-fleet`. [Game handoff](../game/spacetraders/HANDOFF.md) and [Checkpoint A decisions](../game/spacetraders/docs/fleet-security.md#checkpoint-a-disposition) give the evidence, adapter limits and owner-only gaps. Independent exact-head review is next. Hosting/logging confirmation can proceed in parallel. Deployment of a credential-handling revision and an authenticated phone test each require separate approval. Earlier checkpoints below are historical.
+
 ## SpaceTraders · Real fleet connection, Checkpoint A · 25 December 2026 Pacific
 
 **Integration Lead priority** · Human play on a phone. [#231 and security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) and [#234](https://github.com/jmbjr/TheFountain/issues/234) call for real, read-only fleet inspection before first flight. Later the player chooses a destination, checks fuel, confirms departure, returns to verify arrival and confirms docking. AI automation and unattended play are deferred.
