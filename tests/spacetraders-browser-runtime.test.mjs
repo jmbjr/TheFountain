@@ -1,5 +1,5 @@
 // Runs in the existing conformance job, which provisions Playwright before npm test.
-import {denseTouches, marketContinuity} from './spacetraders-map-review-browser.mjs';
+import {denseTouches, marketContinuity, zeroDetailTap} from './spacetraders-map-review-browser.mjs';
 import {inspectPersonalFleet} from './personal-fleet-browser.mjs';
 import {fleetAssets, investigateFleet} from './fleet-browser.mjs';
 import {routes as singlePage, splitMarkets, buyer, epoch, status} from './spacetraders-public-fixture.mjs';
@@ -86,6 +86,7 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   const home = origin + prefix;
 
   await t.test('ST2C-R1 · touch all 80 dense plotted centers', () => denseTouches(browser,home));
+  await t.test('ST2C-R1 · zero-detail pointer activation, drag cancellation and single selection', () => zeroDetailTap(browser,home));
   await t.test('ST2C-R2 · retain 26 markets and trail on refresh, foreground tick and resume', () => marketContinuity(browser,home));
   await t.test('public symbol lookup, partial chart, keyboard selection and reset on resume', async () => {
     const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});

@@ -61,6 +61,66 @@ async function withChart(browser, home, exercise) {
   } finally { await context.close(); }
 }
 
+async function markerCenter(plot, id) {
+  await plot.scrollIntoViewIfNeeded();
+  return plot.locator('[data-symbol="'+id+'"] circle').first().evaluate(circle => {
+    const point = new DOMPoint(circle.cx.baseVal.value,circle.cy.baseVal.value)
+      .matrixTransform(circle.getScreenCTM());
+    return {x:point.x,y:point.y};
+  });
+}
+
+export function zeroDetailTap(browser,home) {
+  return withChart(browser,home,async page => {
+    const plot = page.locator('.map-plot');
+    await plot.evaluate(chart => {
+      // Keep the real touch down/up and native click target. Vary only the click count.
+      chart.addEventListener('click', event => Object.defineProperty(event,'detail',{value:0}),
+        {capture:true,once:true});
+      window.openedPlaces = [];
+      new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (node.matches?.('section.map-detail')) window.openedPlaces.push(node.querySelector('h3').textContent);
+        }
+      }).observe(chart.closest('.system-map'),{childList:true,subtree:true});
+    });
+    const tap = await markerCenter(plot,symbol(0));
+    await page.touchscreen.tap(tap.x,tap.y);
+    await page.getByRole('heading',{name:symbol(0),exact:true}).waitFor();
+    // The pending target is single-use. A second bare click cannot reopen the detail.
+    await plot.dispatchEvent('click',{detail:0});
+    const second = await markerCenter(plot,symbol(1));
+    await page.mouse.click(second.x,second.y);
+    await page.getByRole('heading',{name:symbol(1),exact:true}).waitFor();
+
+    const third = await markerCenter(plot,symbol(2));
+    await page.mouse.move(third.x,third.y);
+    await page.mouse.down();
+    await page.mouse.move(third.x+20,third.y,{steps:3});
+    const shifted = await markerCenter(plot,symbol(2));
+    assert.ok(shifted.x-third.x > 10,'drag must pan the chart');
+    await page.mouse.move(third.x,third.y,{steps:3});
+    await page.mouse.up();
+    await plot.dispatchEvent('click',{detail:0});
+    assert.deepEqual(await page.evaluate(()=>window.openedPlaces),[symbol(0),symbol(1)]);
+
+    // A zero-detail click on a marker can also bubble to the plot. The stored pointer
+    // target wins even if the event is delivered to an overlapping neighbor.
+    await plot.evaluate((chart,id) => {
+      chart.addEventListener('click', event => {
+        event.stopImmediatePropagation();
+        chart.querySelector('[data-symbol="'+id+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0}));
+      },{once:true,capture:true});
+    },symbol(3));
+    const next = await markerCenter(plot,symbol(2));
+    await page.touchscreen.tap(next.x,next.y);
+    await page.getByRole('heading',{name:symbol(2),exact:true}).waitFor();
+    await plot.locator('[data-symbol="'+symbol(3)+'"]').press('Enter');
+    await page.getByRole('heading',{name:symbol(3),exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.openedPlaces),[0,1,2,3].map(symbol));
+  });
+}
+
 export function denseTouches(browser,home) {
   return withChart(browser,home,async page => {
     const plot = page.locator('.map-plot'), misses = [];
@@ -80,13 +140,8 @@ export function denseTouches(browser,home) {
     });
     for (let i=0; i<80; i++) {
       await page.getByRole('button',{name:'Whole system'}).click();
-      await plot.scrollIntoViewIfNeeded();
       const id = symbol(i);
-      const center = await plot.locator('[data-symbol="'+id+'"] circle').first().evaluate(circle => {
-        const point = new DOMPoint(circle.cx.baseVal.value,circle.cy.baseVal.value)
-          .matrixTransform(circle.getScreenCTM());
-        return {x:point.x,y:point.y};
-      });
+      const center = await markerCenter(plot,id);
       await page.touchscreen.tap(center.x,center.y);
       // Wait for a committed DOM selection before comparing the identity; never retry a tap.
       await page.locator('.map-detail h3').waitFor({timeout:1500}).catch(() => {});
