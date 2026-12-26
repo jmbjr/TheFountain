@@ -76,6 +76,7 @@ async function start() {
     const clearField = () => { if (field) field.value = ''; field = null; };
     async function run(operation) { render(); await operation; render(); }
     function renewMap() {
+      if (publicReads.wait() || document.hidden) return;
       unmount();
       void run(session.refresh());
     }
@@ -187,13 +188,19 @@ async function start() {
         if (selection.shipId) panel.append(button('Refresh ship', () => run(session.refresh(selection.shipId))));
         panel.append(button('Refresh fleet', () => run(session.refresh())));
       } else if (phase === 'Refresh required') {
-        panel.append(button('Refresh fleet', () => run(session.refresh())));
+        if (mapRoute && publicReads.wait()) {
+          panel.append(element('p','Map reads paused until ' +
+            new Date(budget.get()).toISOString().slice(11,19) + ' UTC.'));
+        } else panel.append(button('Refresh fleet', () => run(session.refresh())));
       }
     }
     function visibility() {
       if (document.hidden) session.suspend();
       render();
-      if (!document.hidden && session.state().phase === 'Refresh required') void run(session.refresh());
+      if (!document.hidden && session.state().phase === 'Refresh required') {
+        if (mapRoute) renewMap();
+        else void run(session.refresh());
+      }
     }
     const stop = () => { clearField(); session.disconnect(); render(); };
     const closeOnNavigation = () => { stop(); location.reload(); };
@@ -202,10 +209,9 @@ async function start() {
     navigator.serviceWorker.addEventListener('controllerchange', closeOnNavigation, {once: true});
     document.addEventListener('visibilitychange', visibility);
     const clock = setInterval(() => {
-      if (session.state().phase !== last) {
-        if (mapRoute && session.state().phase === 'Refresh required' && !document.hidden) renewMap();
-        else render();
-      }
+      const phase = session.state().phase;
+      if (mapRoute && phase === 'Refresh required' && !document.hidden && !publicReads.wait()) renewMap();
+      else if (phase !== last) render();
       else if (Date.now() >= nextDeadline) updateTimedView?.(Date.now());
     }, 250);
     render();

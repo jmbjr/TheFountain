@@ -32,7 +32,9 @@ export async function inspectPersonalFleet(browser) {
     fixture.contracts[0].terms.deadline = new Date(deadline).toISOString();
     const mapReads = orientationRoutes();
     fixture.status.stats = {systems:3500,waypoints:80000};
-    let empty = false, apiReads = 0, publicReads = 0;
+    let empty = false, apiReads = 0, publicReads = 0, holdChart = false;
+    let releaseChart;
+    const delayed = new Promise(resolve => { releaseChart = resolve; });
     await context.route('**/*', async route => {
       const req = route.request(), url = req.url(), headers = await req.allHeaders();
       const deny = () => { denied++; return route.abort(); };
@@ -47,6 +49,7 @@ export async function inspectPersonalFleet(browser) {
       if (url.startsWith(api) && mapReads.has(url.slice(api.length))) {
         if (headers.authorization || headers.referer) return deny();
         publicReads++;
+        if (holdChart) await delayed;
         return route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':site},
           body:JSON.stringify(mapReads.get(url.slice(api.length)))});
       }
@@ -113,6 +116,8 @@ export async function inspectPersonalFleet(browser) {
     await see('Possible source · exchange');
     check(publicReads > beforeSwitch);
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const chartEvidence = await page.locator('.system-map').textContent();
+    inspect([key], [chartEvidence,diagnostics]);
     await click('Back to inspection');
     await click('Refresh ship');
     await see('Fuel 23/60');
@@ -147,7 +152,15 @@ export async function inspectPersonalFleet(browser) {
     check(Object.keys(evidence.persisted).join() === 'fleet-next-read-ms' &&
       /^\d+$/.test(evidence.persisted['fleet-next-read-ms']));
     check(!Object.keys(evidence.tab).length && !evidence.cookies && !evidence.databases.length && !evidence.caches.length);
+    stage = 'disconnect with map read in flight';
+    holdChart = true;
+    const started = page.waitForRequest(api + 'systems/X1-ARC', {timeout:18000});
+    await click(/^18 iron ore/);
+    await click('Map delivery destination');
+    await started;
     await click('Disconnect');
+    releaseChart();
+    holdChart = false;
     check(await page.getByLabel('Agent token').inputValue() === '');
     check(!(await page.locator('body').textContent()).includes('DAWN'));
     empty = true;

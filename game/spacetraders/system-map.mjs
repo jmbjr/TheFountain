@@ -76,6 +76,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     local = group;
     center(w, Math.max(2, zoom));
     draw();
+    detail.scrollIntoView({block:'nearest'});
   }
   function pan(dx, dy) {
     cx += dx / bounds().scale;
@@ -141,6 +142,10 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     const stamps = [status.at, chart?.at, ...[...details.values(), ...markets.values()].map(p => p.at),
       context.fleetAt].filter(Number.isFinite);
     const oldest = Math.min(...stamps);
+    const wait = client.wait();
+    if (wait) notice.textContent = 'Reads paused · retry in ' + wait + 's.';
+    else if (notice.textContent.startsWith('Reads paused')) notice.textContent = 'Pause ended · refresh or retry the read.';
+    for (const b of root.querySelectorAll('button[data-read]')) b.disabled = busy || wait > 0;
     stamp.textContent = 'Oldest visible evidence ' + time(oldest) + ' · ' + age(oldest) + 's ago' +
       (Date.now()-oldest >= fresh ? ' · refresh due' : '') +
       (chart ? ' · System observed ' + time(chart.at) : '') +
@@ -232,7 +237,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     if (chart && (pages == null || page < Math.min(pages,maxPage))) controls.append(button('Load more waypoint details', () => run(readPage)));
     if (pages > maxPage && page===maxPage) controls.append(el('p','Page limit reached · partial details'));
     controls.append(button('Refresh now',refresh));
-    for (const b of root.querySelectorAll('button')) if (/^(Inspect market|Recheck market|Check \d|Load more|Refresh now)/.test(b.textContent)) b.disabled=busy;
+    for (const b of root.querySelectorAll('button')) if (/^(Inspect market|Recheck market|Check \d|Load more|Refresh now)/.test(b.textContent)) b.dataset.read='';
     updateStamp();
     if (restore && !focused.isConnected) [...root.querySelectorAll('button')].find(b=>b.textContent===restore)?.focus({preventScroll:true});
   }
