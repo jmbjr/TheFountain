@@ -77,3 +77,25 @@ The [pinned draft](https://github.com/jmbjr/DODGE/tree/978700d8c2887f65a60930f9e
 **Perturbation** · DAWN-2 has 6 ore, 10 food and 4 free slots. FORGE needs 18 more ore. Increasing hold capacity alone from 20 to 28 removes the eight-slot shortfall. The missing 12 ore and journey remain. RELIEF already has a candidate in that same ship at the food destination. [Runtime checks](../../../tests/spacetraders-fleet-runtime.test.mjs) also replace cargo and change a line identity without retaining the former verdict. Neither hypothesis delivers goods.
 
 The public exploration evidence above is historical. [#236](https://github.com/jmbjr/TheFountain/pull/236) passed re-review at `b793620`, merged at `5d66e9f` and deployed at `94a5c0b`. The Integration Lead reported responsive phone exploration. [#233](https://github.com/jmbjr/TheFountain/issues/233) separately tracks an independent deployed-origin check.
+
+## Real fleet access · Checkpoint A evidence · 25 December 2026 Pacific
+
+[Authority and security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · [origin checklist](fleet-security.md) · [revision and next owner](../HANDOFF.md). Engineering retrieved the official [OpenAPI bytes](https://api.spacetraders.io/v2/documentation/json) and [anonymous status](https://api.spacetraders.io/v2/) from the workspace. OpenAPI 3.0.1, API v2.3.0, 123,918 bytes, SHA-256 `3f4eb1b65848675f48b6de861cb77bea0b0ee01e88e45a0bef5981eebc0ff59d` matches ST2A. Anonymous status returned v2.3.0, reset 2026-12-22, next scheduled boundary 2026-12-29 13:00 UTC. Recheck on connect and resume. To repeat the pin comparison, download the public document and run `python tools/spacetraders_preflight.py contract FILE`. Stop on drift.
+
+| Contract GET | Per-operation authorization and response | Player-facing use |
+| --- | --- | --- |
+| `/` | Allows anonymous status. Version, resetDate and serverResets.next at root. | Scope each session and discard obsolete observations. |
+| `/my/agent` | AgentToken HTTP bearer. Response data references Agent. | Symbol, faction, headquarters and credits. Omit accountId from projections. |
+| `/my/ships` | AgentToken. Ship array and required meta with page, limit and total. | Select an owned ship. Keep incomplete listings visibly incomplete. |
+| `/my/ships/{shipSymbol}` | AgentToken. Required path parameter, full Ship in data. | Recheck the selected ship's nav status, waypoint, route/arrival, fuel, cargo, equipment and cooldown. |
+| `/my/contracts` | AgentToken. Contract array and required meta. | Accepted/fulfilled, deadline, destination, required and fulfilled units when delivery terms exist. |
+
+Both lists start at page 1, default limit 10, allowed range 1–20. The mock's two rows and ten-page cap are client bounds. Only the per-operation AgentToken applies to these four private reads. The account token is for managing/creating agents. The agent token itself can authorize more than inspection at the provider. No OAuth delegation, read-only token scope or dashboard sign-in transfer is assumed. Only the client operation allowlist could enforce this inspection mode.
+
+**Adapter gaps before private reads.** The [sample projection](../fleet.mjs) uses uppercase fixture IDs, nonnegative credits, unique installed symbols, whole-millisecond UTC timestamps and at least one deliverable line per contract. The contract admits opaque nonempty contract IDs, negative integer credits, arrays without a uniqueness constraint, date-time strings and absent deliver terms. Keep optional/unsupported data unknown, handle a legal empty list, and test these shapes with synthetic fixtures before using a private transport. Check precision of int64 credits in JavaScript. Preserve observed credits, cargo and route separately from any player intent, prediction of fuel cost or confirmed order. An elapsed ETA is a reason to refresh. No new DODGE gate, DIRPS capability or command support is claimed.
+
+| Evidence level | Result |
+| --- | --- |
+| In-process fixtures and loopback | Positive and negative CORS/header/byte assertions, redirect rejection on a real local HTTP server and fixed failure diagnostics. Native Chromium test uses two loopback servers only. A blank header on the allowed fixture can produce a local GET. Wildcard-only header allowance must leave only OPTIONS. |
+| Public network, manually supplied loopback Origin | Run started 2026-12-26 06:07:35 UTC. `python tools/spacetraders_preflight.py preflight http://127.0.0.1:8000`. All four fixed paths returned HTTP 204 and passed allowed-origin, explicit GET and explicit authorization checks. Only OPTIONS went to private paths. No tested browser origin, private response, account data or ship existence follows from this result. |
+| Production origin and phone | Unverified. No allocated host, deployment, production headers, log inspection, browser private response or authenticated phone session. Reproduce the origin review only after the Lead authorizes the static deployment. |
