@@ -94,7 +94,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     if (move && chart) { e.preventDefault(); pan(...move); }
   };
   plot.onpointerdown = e => {
-    if (!chart || !e.isPrimary || e.button !== 0) return;
+    if (!chart || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     drag = {x:e.clientX, y:e.clientY, id:e.pointerId, moved:false};
     plot.setPointerCapture(e.pointerId);
   };
@@ -108,6 +108,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
   };
   plot.onpointerup = e => {
     if (!drag || drag.id !== e.pointerId) return;
+    const start = drag;
     const tapped = !drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 5;
     drag = null;
     if (!tapped) return;
@@ -117,12 +118,12 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     let closest, radius = 22; // CSS pixels; empty space outside the hit radius stays empty.
     for (const {x, y, waypoint} of plotted) {
       const screen = new DOMPoint(x, y).matrixTransform(transform);
-      const gap = Math.hypot(e.clientX-screen.x, e.clientY-screen.y);
+      const gap = Math.hypot(start.x-screen.x, start.y-screen.y);
       if (gap < radius) { closest = waypoint; radius = gap; }
     }
     if (closest) pick(closest);
   };
-  plot.onlostpointercapture = plot.onpointercancel = e => {
+  plot.onpointercancel = e => {
     if (drag?.id === e.pointerId) drag = null;
   };
   function paint() {
@@ -133,7 +134,9 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     cx ??= b.x; cy ??= b.y;
     const px = x => 160 + (x-cx)*b.scale, py = y => 125 - (y-cy)*b.scale;
     const line = (x1,y1,x2,y2) => svg('line',{x1,y1,x2,y2,stroke:'#364b5e'});
-    plot.append(line(px(0),0,px(0),250),line(0,py(0),320,py(0)));
+    // SVG hit testing needs a painted surface even between non-interactive marks.
+    plot.append(svg('rect',{width:320,height:250,fill:'transparent','pointer-events':'all'}),
+      line(px(0),0,px(0),250),line(0,py(0),320,py(0)));
     const label = (x,y,text) => { const n = svg('text',{x,y}); n.textContent=text; return n; };
     for (const g of groups(chart.waypoints)) {
       const x = px(g.x), y = py(g.y);

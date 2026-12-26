@@ -64,6 +64,17 @@ async function withChart(browser, home, exercise) {
 export function denseTouches(browser,home) {
   return withChart(browser,home,async page => {
     const plot = page.locator('.map-plot'), misses = [];
+    // Diagnostics are confined to this anonymous, synthetic fixture.
+    await page.evaluate(() => {
+      window.touchSample = [];
+      for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']) {
+        document.addEventListener(type,e => {
+          window.touchSample.push([type,e.pointerType,e.pointerId,e.button,e.isPrimary,
+            e.target.tagName,Math.round(e.clientX),Math.round(e.clientY)]);
+          if (window.touchSample.length > 12) window.touchSample.shift();
+        },true);
+      }
+    });
     for (let i=0; i<80; i++) {
       await page.getByRole('button',{name:'Whole system'}).click();
       await plot.scrollIntoViewIfNeeded();
@@ -74,8 +85,11 @@ export function denseTouches(browser,home) {
         return {x:point.x,y:point.y};
       });
       await page.touchscreen.tap(center.x,center.y);
-      const selected = await page.locator('.map-detail h3').textContent();
-      if (selected !== id) misses.push([id,selected]);
+      const [selected] = await page.locator('.map-detail h3').allTextContents();
+      if (selected !== id) {
+        const first = misses.length === 0;
+        misses.push({id,selected, ...(first ? {center,events:await page.evaluate(()=>window.touchSample)} : {})});
+      }
     }
     assert.deepEqual(misses,[], 'Wrong waypoint at a plotted center');
     await page.getByLabel('Inspect waypoint').selectOption(symbol(0));
