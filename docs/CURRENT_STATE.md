@@ -6,7 +6,7 @@
 
 **Current priority.** The Lead commissioned [#240](https://github.com/jmbjr/TheFountain/issues/240) from main `97a4fd3ec21772b1fef7245face48c122f54999c`. The candidate on `engineering/i240-system-map` adds read-only spatial orientation from fleet and public lookup. [Game handoff](../game/spacetraders/HANDOFF.md) gives the phone journey, evidence, limits and release procedure. [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). DODGE master was `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07`; the conformance pin remains `978700d8c2887f65a60930f9e0f2ac8f8963d2f9`.
 
-**Next owner.** The independent reviewer rechecks [draft #241](https://github.com/jmbjr/TheFountain/pull/241) after ST2C-R1–R3 on `bfc354c`. The game handoff records the dense touch, retained market evidence, depletion and keyboard lookup regressions. After acceptance, the Integration Lead controls merge, the separate isolated upload and human phone verification. First flight remains parked. Earlier dated checkpoints below are historical.
+**Next owner.** The independent reviewer rechecks the final R1 touch compatibility correction on [draft #241](https://github.com/jmbjr/TheFountain/pull/241). At `6ddc1ba`, independent review accepted R2, R3 and public lookup within tested scope. The game handoff records the zero-detail click reproduction and regression coverage. After acceptance, the Integration Lead controls merge, the separate isolated upload and human phone verification. First flight remains parked. Earlier dated checkpoints below are historical.
 
 ## SpaceTraders · Real fleet connection, Checkpoint A · 25 December 2026 Pacific
 

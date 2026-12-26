@@ -128,12 +128,12 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     drag = null;
     pendingTap = !moved && Math.hypot(e.clientX-x, e.clientY-y) < 5 ? target : null;
   };
-  plot.onclick = e => {
+  plot.onclick = () => {
     // A touch also generates a click. Change layout/scroll only once the browser
     // has targeted that click; otherwise it can activate a newly revealed control.
     const target = pendingTap;
     pendingTap = null;
-    if (target && e.detail > 0) pick(target);
+    if (target) pick(target);
   };
   plot.onpointercancel = e => {
     if (drag?.id === e.pointerId) drag = null;
@@ -169,7 +169,8 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
       node.onkeydown = e => {
         if (['Enter',' '].includes(e.key)) { e.preventDefault(); pick(w); detail.querySelector('button')?.focus(); }
       };
-      node.onclick = e => { if (e.detail === 0) pick(w); };
+      // Let the plot consume a pending pointer selection when the click bubbles.
+      node.onclick = e => { if (!pendingTap && e.detail === 0) pick(w); };
       plot.append(node);
     }
     plot.append(label(8,238,'Local X/Y · ' + zoom.toFixed(1) + '×'));
