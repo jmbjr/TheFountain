@@ -67,11 +67,13 @@ export function denseTouches(browser,home) {
     // Diagnostics are confined to this anonymous, synthetic fixture.
     await page.evaluate(() => {
       window.touchSample = [];
-      for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']) {
+      for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','click']) {
         document.addEventListener(type,e => {
           window.touchSample.push([type,e.pointerType,e.pointerId,e.button,e.isPrimary,
             e.target.tagName,Math.round(e.clientX),Math.round(e.clientY),scrollY,
-            document.querySelector('.map-plot')?.getBoundingClientRect().y]);
+            document.querySelector('.map-plot')?.getBoundingClientRect().y,
+            document.querySelector('.map-detail h3')?.textContent,
+            e.target.tagName==='BUTTON' ? e.target.textContent : null]);
           if (window.touchSample.length > 12) window.touchSample.shift();
         },true);
       }

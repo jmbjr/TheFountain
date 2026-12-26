@@ -37,7 +37,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
   let selected = view.selected ?? (symbol !== system ? symbol : null);
   let zoom = view.zoom ?? 1, cx = view.cx, cy = view.cy, local = view.local ?? false;
   let history = [...(view.history ?? [])];
-  let plotted = [];
+  let plotted = [], pendingTap;
   let nextCheck = Math.min(status.at, context.fleetAt ?? status.at) + fresh;
   const root = el('section', null, 'system-map');
   const title = el('h2', system);
@@ -107,6 +107,7 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
   plot.onpointerdown = e => {
     if (!chart || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     // Resolve against the geometry the player touched, before native focus or scrolling.
+    pendingTap = null;
     drag = {x:e.clientX, y:e.clientY, id:e.pointerId, moved:false,
       target:nearestWaypoint(e.clientX, e.clientY)};
     e.preventDefault();
@@ -125,10 +126,18 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     if (!drag || drag.id !== e.pointerId) return;
     const {x, y, target, moved} = drag;
     drag = null;
-    if (target && !moved && Math.hypot(e.clientX-x, e.clientY-y) < 5) pick(target);
+    pendingTap = !moved && Math.hypot(e.clientX-x, e.clientY-y) < 5 ? target : null;
+  };
+  plot.onclick = e => {
+    // A touch also generates a click. Change layout/scroll only once the browser
+    // has targeted that click; otherwise it can activate a newly revealed control.
+    const target = pendingTap;
+    pendingTap = null;
+    if (target && e.detail > 0) pick(target);
   };
   plot.onpointercancel = e => {
     if (drag?.id === e.pointerId) drag = null;
+    pendingTap = null;
   };
   function paint() {
     plotted = [];
