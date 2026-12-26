@@ -20,7 +20,7 @@ export function sample(shift, empty = false) {
   });
   return {
     status: {version: 'v2.3.0', resetDate: stamp(0).slice(0, 10), serverResets: {next: stamp(1440)}},
-    agent: {symbol: empty ? 'DUSK' : 'DAWN', startingFaction: 'COSMIC', headquarters: port, credits: empty ? 0 : 42500},
+    agent: {symbol: empty ? 'DUSK' : 'DAWN', startingFaction: 'COSMIC', headquarters: port, shipCount: empty ? 0 : 4, credits: empty ? 0 : 42500},
     ships: empty ? [] : [
       ship('DAWN-1', 'DOCKED', port, 23, 40, [item('IRON_ORE', 18), item('FOOD', 4)], []),
       ship('DAWN-2', 'DOCKED', mine, 0, 20, [item('IRON_ORE', 6), item('FOOD', 10)], ['MOUNT_MINING_LASER_I']),

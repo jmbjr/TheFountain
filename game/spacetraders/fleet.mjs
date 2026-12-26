@@ -12,7 +12,8 @@ function units(value, maximum = 1_000_000) {
   return value;
 }
 function time(value) {
-  check(typeof value === 'string' && new Date(value).toISOString() === value);
+  check(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value.slice(0, 10)).toISOString().startsWith(value.slice(0, 10)));
   return Date.parse(value);
 }
 function point(value) {
@@ -26,11 +27,15 @@ function unique(values, project, key = x => x) {
   return rows;
 }
 
-const installed = values => values == null ? null : unique(values, v => code(v.symbol));
+function installed(values) {
+  if (values == null) return null;
+  check(Array.isArray(values) && values.length <= 64);
+  return values.map(v => code(v.symbol));
+}
 function ship(data, source) {
   const {symbol, nav, cargo, fuel, cooldown} = data;
-  check(typeof symbol === 'string' && /^[A-Z][A-Z0-9_]{0,31}-[A-Z0-9]{1,8}$/.test(symbol)
-    && symbol.startsWith(source.agent + '-') && (!source.ship || source.ship === symbol));
+  check(typeof symbol === 'string' && /^[A-Z0-9][A-Z0-9_-]{0,31}-[A-Z0-9]{1,8}$/.test(symbol)
+    && symbol.slice(0, symbol.lastIndexOf('-')) === source.agent && (!source.ship || source.ship === symbol));
   check(['IN_TRANSIT', 'DOCKED', 'IN_ORBIT'].includes(nav.status) && systemId(nav.systemSymbol)
     && waypointId(nav.waypointSymbol, nav.systemSymbol));
   const route = nav.status === 'IN_TRANSIT' ? {
@@ -54,15 +59,20 @@ function ship(data, source) {
 function contract(data, source) {
   const {accepted, fulfilled, terms} = data;
   check(typeof accepted === 'boolean' && typeof fulfilled === 'boolean');
-  const id = code(data.id);
-  const lines = unique(terms.deliver, v => {
+  // Opaque provider identifiers are never paths. Bound the display alphabet.
+  const id = data.id;
+  check(typeof id === 'string' && /^[a-zA-Z0-9_-]{1,96}$/.test(id));
+  const lines = unique(terms.deliver === undefined ? [] : terms.deliver, (v, index) => {
     const good = code(v.tradeSymbol), destination = point(v.destinationSymbol);
     const required = units(v.unitsRequired), delivered = units(v.unitsFulfilled, required);
     check(required > 0 && (!fulfilled || delivered === required));
-    return {id: [id, good, destination].join('/'), good, destination, required, delivered,
+    const identity = [id, good, destination].join('/');
+    const repeated = terms.deliver.slice(0, index).some(prior =>
+      prior.tradeSymbol === good && prior.destinationSymbol === destination);
+    return {id: repeated ? identity + '/' + index : identity, good, destination, required, delivered,
       remaining: required - delivered};
   }, line => line.id);
-  check(lines.length);
+
   return {id, source, faction: code(data.factionSymbol), accepted, fulfilled, deadline: time(terms.deadline), lines};
 }
 
@@ -74,9 +84,10 @@ export function project(query, body, at, reset, agent) {
   const source = {kind, at, reset, agent, page, ship: query.ship};
   check(reset && agent);
   if (kind === 'agent') {
-    check(code(data.symbol) === agent);
+    check(typeof agent === 'string' && /^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(agent) && data.symbol === agent);
+    check(Number.isSafeInteger(data.credits));
     return {id: agent, source, headquarters: point(data.headquarters), faction: code(data.startingFaction),
-      credits: units(data.credits, Number.MAX_SAFE_INTEGER)};
+      credits: data.credits, shipCount: units(data.shipCount, Number.MAX_SAFE_INTEGER)};
   }
   if (kind === 'ship') return ship(data, source);
   check(['ships', 'contracts'].includes(kind) && meta.page === page && meta.limit === limit);
@@ -165,6 +176,7 @@ export function describeFleet(model, selection, now) {
     facts.push(job.faction + ' · ' + (job.fulfilled ? 'Fulfilled' : job.accepted ? 'Accepted' : 'Offered') +
       ' · Due ' + utc(job.deadline) + (now >= job.deadline ? ' · Deadline passed' : ''));
     if (!line) {
+      if (!job.lines.length) facts.push('No delivery goods reported.');
       for (const l of job.lines) edge(objective(l), l.delivered + ' of ' + l.required + ' delivered',
         {contractId, lineId: l.id});
       return view;
