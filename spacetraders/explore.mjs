@@ -42,6 +42,8 @@ function stamp() {
     : 'Source · SpaceTraders public API';
 }
 function focus() {
+  // A completed read must not take the keyboard away from the persistent mode switch.
+  if (document.activeElement === byId('practice')) return;
   const heading = chart.querySelector('h2');
   heading.tabIndex = -1;
   heading.focus({preventScroll: true});
@@ -72,6 +74,11 @@ function show(cached, view = describePlace(path, observations(), trace)) {
     if (hint) edge.append(element('small', hint));
     edge.append(element('strong', label + ' →'));
     branches.append(edge);
+  }
+  if (node.kind === 'system' || node.kind === 'waypoint') {
+    const link = element('a', 'Open system map →');
+    link.href = './map.html?place=' + encodeURIComponent(node.item?.symbol ?? node.symbol);
+    root.append(link);
   }
   chart.replaceChildren(root, branches);
   if (node.page > 1) chart.append(button('Previous page', () => go({back: path.length - 2})));

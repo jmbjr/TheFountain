@@ -85,11 +85,16 @@ export function personalSession({send, budget, now = Date.now, sleep = delay}) {
         if (!['ships', 'contracts'].includes(kind) || !Number.isInteger(page) || page < 1 || page > pageCap) unavailable();
         path += '?page=' + page + '&limit=' + limit;
       }
-      const waiting = budget.get() - now();
+      const due = budget.get();
+      const waiting = due - now();
       if (waiting > 1100) throw new Error('Reads paused');
       if (waiting > 0) await sleep(waiting, signal);
       state();
       signal.throwIfAborted();
+      if (budget.get() > Math.max(now(), due)) {
+        disconnect('Reads paused');
+        unavailable();
+      }
       budget.set(now() + 1100);
       const timer = setTimeout(() => {
         if (active?.signal === signal) disconnect('Read timed out');
@@ -103,7 +108,7 @@ export function personalSession({send, budget, now = Date.now, sleep = delay}) {
         signal.throwIfAborted();
         if (reply.redirected || reply.url !== url) unavailable();
         if (reply.status === 429 || reply.status === 502) {
-          budget.set(pauseUntil(reply, now()));
+          budget.set(Math.max(budget.get(), pauseUntil(reply, now())));
           disconnect('Reads paused');
           unavailable();
         }

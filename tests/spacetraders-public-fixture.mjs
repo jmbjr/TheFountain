@@ -43,3 +43,27 @@ export function splitMarkets() {
   }
   return pages;
 }
+
+// Fictional home and faction HQ deliberately occupy different systems.
+export function orientationRoutes() {
+  const system = 'X1-ARC';
+  const site = (suffix, type, x, y, traits, extra = {}) => ({
+    systemSymbol:system, symbol:system+'-'+suffix, type, x, y, traits:traits.map(symbol=>({symbol})), ...extra
+  });
+  const data = [
+    site('A','PLANET',3,4,['MARKETPLACE'],{orbitals:[{symbol:'X1-ARC-M'}]}),
+    site('M','MOON',3,4,['SHIPYARD'],{orbits:'X1-ARC-A'}),
+    site('B','ORBITAL_STATION',6,8,['MARKETPLACE']),
+    site('E','ASTEROID',-3,-4,['MARKETPLACE','COMMON_METAL_DEPOSITS'])
+  ];
+  const result = new Map([
+    ['systems/'+system,{data:{symbol:system,type:'RED_STAR',x:-125,y:60,waypoints:data}}],
+    ['systems/'+system+'/waypoints?page=1&limit=20',{data, meta:{total:data.length,page:1,limit:20}}],
+    ['factions?page=1&limit=10',{data:[{symbol:'COSMIC',headquarters:'X1-AWAY'}],meta:{page:1,total:1,limit:10}}]
+  ]);
+  for (const [i,key] of [[0,'imports'],[2,'exports'],[3,'exchange']]) {
+    result.set('systems/'+system+'/waypoints/'+data[i].symbol+'/market',
+      {data:{symbol:data[i].symbol,imports:[],exports:[],exchange:[],[key]:[{symbol:'IRON_ORE'}]}});
+  }
+  return result;
+}

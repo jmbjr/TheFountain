@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {sample} from '../game/spacetraders/sidecars/fleet-sample.mjs';
 import {fixtureReply} from '../spacetraders/fleet-session.mjs';
+import {orientationRoutes} from './spacetraders-public-fixture.mjs';
 import {inspect} from './fleet-evidence.mjs';
 
 export async function inspectPersonalFleet(browser) {
@@ -29,7 +30,11 @@ export async function inspectPersonalFleet(browser) {
     fixture.agent.credits = -42;
     const deadline = Date.now() + 120_000;
     fixture.contracts[0].terms.deadline = new Date(deadline).toISOString();
-    let empty = false, apiReads = 0;
+    const mapReads = orientationRoutes();
+    fixture.status.stats = {systems:3500,waypoints:80000};
+    let empty = false, apiReads = 0, publicReads = 0, holdChart = false;
+    let releaseChart;
+    const delayed = new Promise(resolve => { releaseChart = resolve; });
     await context.route('**/*', async route => {
       const req = route.request(), url = req.url(), headers = await req.allHeaders();
       const deny = () => { denied++; return route.abort(); };
@@ -40,6 +45,13 @@ export async function inspectPersonalFleet(browser) {
         const js = path === '/fleet.js';
         return route.fulfill({contentType: js ? 'text/javascript' : 'text/html', headers: policy,
           body: files[js ? 'fleet.js' : 'index.html']});
+      }
+      if (url.startsWith(api) && mapReads.has(url.slice(api.length))) {
+        if (headers.authorization || headers.referer) return deny();
+        publicReads++;
+        if (holdChart) await delayed;
+        return route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':site},
+          body:JSON.stringify(mapReads.get(url.slice(api.length)))});
       }
       if (!url.startsWith(api) || ![api, api + 'my/agent', api + 'my/ships/DAWN-1',
         ...['ships', 'contracts'].flatMap(k => [1, 2].map(p => api + 'my/' + k + '?page=' + p + '&limit=2'))].includes(url)) return deny();
@@ -77,6 +89,38 @@ export async function inspectPersonalFleet(browser) {
     await click(/^DAWN-1/);
     await see('Fuel 23/60');
     await see('Hold 22/40');
+    stage = 'system map from ship';
+    await click('Locate ship on map');
+    await see('Faction HQ X1-AWAY');
+    await see('3,500 systems');
+    await click('Inspect local group');
+    await click('X1-ARC-M');
+    await see('Orbits X1-ARC-A');
+    await click('Check 3 nearby markets');
+    await see('Possible source · exchange');
+    await click(/^X1-ARC-B · Possible source/);
+    await see('5 units from ship');
+    await click(/^X1-ARC-E · Possible source/);
+    await see('10 units from ship');
+    await click('Back one place');
+    await page.getByRole('heading',{name:'X1-ARC-B',exact:true}).waitFor();
+    const beforeSwitch = publicReads;
+    await page.getByLabel('Compare from ship').selectOption('DAWN-2');
+    await see('Selected ship DAWN-2');
+    await page.getByLabel('Compare from ship').selectOption('DAWN-3');
+    await see('current position unknown');
+    await page.getByLabel('Compare from ship').selectOption('DAWN-1');
+    check(publicReads === beforeSwitch);
+    await click('Refresh now');
+    await page.getByRole('button',{name:'Refresh now',disabled:false}).waitFor();
+    await page.getByRole('button',{name:'Back one place'}).waitFor();
+    await see('Faction HQ X1-AWAY');
+    await see('Possible source · exchange');
+    check(publicReads > beforeSwitch);
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const chartEvidence = await page.locator('.system-map').textContent();
+    inspect([key], [chartEvidence,diagnostics]);
+    await click('Back to inspection');
     await click('Refresh ship');
     await see('Fuel 23/60');
     await click('Back');
@@ -87,6 +131,11 @@ export async function inspectPersonalFleet(browser) {
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     stage = 'contract deadline without input';
     await click(/^18 iron ore/);
+    stage = 'contract destination map';
+    await click('Map delivery destination');
+    await see('Faction HQ X1-AWAY');
+    await see('Delivery target');
+    await click('Back to inspection');
     const ready = page.getByRole('button', {name: /^DAWN-1 · Ready/});
     await ready.focus();
     const before = apiReads;
@@ -105,7 +154,15 @@ export async function inspectPersonalFleet(browser) {
     check(Object.keys(evidence.persisted).join() === 'fleet-next-read-ms' &&
       /^\d+$/.test(evidence.persisted['fleet-next-read-ms']));
     check(!Object.keys(evidence.tab).length && !evidence.cookies && !evidence.databases.length && !evidence.caches.length);
+    stage = 'disconnect with map read in flight';
+    holdChart = true;
+    const started = page.waitForRequest(api + 'systems/X1-ARC', {timeout:18000});
+    await click(/^18 iron ore/);
+    await click('Map delivery destination');
+    await started;
     await click('Disconnect');
+    releaseChart();
+    holdChart = false;
     check(await page.getByLabel('Agent token').inputValue() === '');
     check(!(await page.locator('body').textContent()).includes('DAWN'));
     empty = true;
