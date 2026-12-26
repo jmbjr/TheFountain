@@ -61,6 +61,10 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   }
   t.after(() => browser.close());
   const server = createServer(async (req, res) => {
+    if (req.method === 'GET' && req.url === '/cors-fixture') {
+      res.writeHead(200, {'Content-Type': 'text/html'}).end('<title>Loopback fixture</title>');
+      return;
+    }
     const path = index(new URL(req.url, 'http://localhost').pathname);
     const file = path.slice(prefix.length);
     if (req.method !== 'GET' || !path.startsWith(prefix) ||
@@ -93,9 +97,11 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     try {
       const page = await context.newPage();
       // An inert local document has no app CSP or unrelated app requests.
-      await page.route(home, route => route.fulfill({contentType: 'text/html', body: '<title>Fixture</title>'}));
-      await page.goto(home);
-      await page.unroute(home);
+      let localNetworkDenied = false;
+      page.on('console', message => {
+        if (message.type() === 'error' && /address space|local network/i.test(message.text())) localNetworkDenied = true;
+      });
+      await page.goto(origin + '/cors-fixture');
       const result = await page.evaluate(async port => {
         const statuses = [];
         for (const path of ['allowed', 'denied']) {
@@ -110,12 +116,13 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
         }
         return statuses;
       }, api.address().port);
-      assert.deepEqual(result, [204, 'blocked']);
       assert.deepEqual(calls, [
         ['OPTIONS', '/allowed', origin, 'GET', 'authorization', undefined, undefined],
         ['GET', '/allowed', origin, undefined, undefined, '', undefined],
         ['OPTIONS', '/denied', origin, 'GET', 'authorization', undefined, undefined]
-      ]);
+      ], localNetworkDenied ?
+        'Browser local-network policy blocked the loopback fixture' : 'Loopback wire sequence');
+      assert.deepEqual(result, [204, 'blocked']);
     } finally {
       await context.close();
       api.closeAllConnections();
