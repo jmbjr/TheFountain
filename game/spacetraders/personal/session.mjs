@@ -149,10 +149,12 @@ export function personalSession({send, budget, now = Date.now, sleep = delay}) {
       profile = agent.id;
       let model;
       if (previous) {
+        if (agent.shipCount !== previous.ships.length) unavailable();
         const detail = await read('ship');
         model = {...previous, status, agent, ships: previous.ships.map(s => s.id === ship ? detail : s)};
       } else {
         const ships = await list('ships');
+        if (agent.shipCount !== ships.rows.length) unavailable();
         const contracts = await list('contracts');
         model = {status, agent, ships: ships.rows, contracts: contracts.rows,
           collections: {ships: ships.source, contracts: contracts.source}};

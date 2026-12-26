@@ -48,13 +48,16 @@ async function start() {
     const panel = element('section', '');
     const leave = button('Disconnect', () => { session.disconnect(); render(); });
     main.replaceChildren(element('h1', 'My fleet'), note, leave, panel);
-    let trail = [], last, field;
+    let trail = [], last, field, updateTimedView;
+    let nextDeadline = Infinity;
     const clearField = () => { if (field) field.value = ''; field = null; };
     async function run(operation) { render(); await operation; render(); }
     function render() {
       clearField();
       const {phase, model, connected} = session.state();
       last = phase;
+      updateTimedView = null;
+      nextDeadline = Infinity;
       note.textContent = phase;
       panel.replaceChildren();
       leave.hidden = !connected;
@@ -89,13 +92,29 @@ async function start() {
         }));
       } else if (model) {
         const selection = trail.at(-1) ?? {};
-        const view = describeFleet(model, selection, Date.now());
+        const now = Date.now();
+        const view = describeFleet(model, selection, now);
         panel.append(element('h2', view.title));
         if (trail.length) panel.append(button('Back', () => { trail.pop(); render(); }));
-        for (const fact of view.facts) panel.append(element('p', fact));
+        const facts = view.facts.map(text => element('p', text));
+        panel.append(...facts);
         panel.append(element('p', 'Oldest observation · ' + new Date(model.oldest).toISOString()));
-        for (const edge of view.edges) panel.append(button([edge.label, edge.state, edge.hint].filter(Boolean).join(' · '),
+        const label = edge => [edge.label, edge.state, edge.hint].filter(Boolean).join(' · ');
+        const edges = view.edges.map(edge => button(label(edge),
           () => { trail = [...trail.slice(-19), edge.target]; render(); }));
+        panel.append(...edges);
+        const upcoming = at => Math.min(...model.contracts.map(job => job.deadline).filter(due => due > at));
+        nextDeadline = upcoming(now);
+        updateTimedView = at => {
+          // Passing a deadline changes descriptions only. Keep buttons, focus and trail intact.
+          const current = describeFleet(model, selection, at);
+          current.facts.forEach((text, i) => { if (facts[i].textContent !== text) facts[i].textContent = text; });
+          current.edges.forEach((edge, i) => {
+            const text = label(edge);
+            if (edges[i].textContent !== text) edges[i].textContent = text;
+          });
+          nextDeadline = upcoming(at);
+        };
         if (selection.shipId) panel.append(button('Refresh ship', () => run(session.refresh(selection.shipId))));
         panel.append(button('Refresh fleet', () => run(session.refresh())));
       } else if (phase === 'Refresh required') {
@@ -113,11 +132,15 @@ async function start() {
     window.addEventListener('popstate', closeOnNavigation, {once: true});
     navigator.serviceWorker.addEventListener('controllerchange', closeOnNavigation, {once: true});
     document.addEventListener('visibilitychange', visibility);
-    const clock = setInterval(() => { if (session.state().phase !== last) render(); }, 250);
+    const clock = setInterval(() => {
+      if (session.state().phase !== last) render();
+      else if (Date.now() >= nextDeadline) updateTimedView?.(Date.now());
+    }, 250);
     render();
     await new Promise(resolve => window.addEventListener('pagehide', () => {
       // Clear before a mobile browser freezes the page in its back/forward cache.
       clearInterval(clock);
+      updateTimedView = null;
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('hashchange', closeOnNavigation);
       window.removeEventListener('popstate', closeOnNavigation);

@@ -1,5 +1,13 @@
 # SpaceTraders · Connect a real agent before first flight
 
+## PR #239 independent review corrections
+
+The Integration Lead relayed two findings against `31e036f8e9b9fa993f67817b05297d52f5121e81` and commissioned corrections in the existing draft. [Baseline with regression tests only](https://github.com/jmbjr/TheFountain/commit/a07b193cfda560ce0d824a3d81f2e5b2a7eae421) · [baseline test run](https://github.com/jmbjr/TheFountain/actions/runs/51927787278) · [revised head, test evidence and release hashes](https://github.com/jmbjr/TheFountain/pull/239) · [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
+
+- A full private refresh compares the validated agent shipCount with complete, distinct paginated membership before reading contracts. A ship-only refresh compares the fresh count with retained membership before reading detail. A contradiction clears the session through the existing observation-error path. Equal counts alone cannot detect a same-size change to membership between reads. A full refresh re-reads the list.
+- The phone updates the current view's descriptions at contract deadlines using the existing foreground clock. The selected trail and focused controls stay in place. The offline phone test crosses a synthetic deadline on a ship comparison, expects Ready to become Blocked, checks focus and zero additional API requests, then navigates back.
+- Rebuild with the offline builder and compare the four hashes on the revised PR. Independent re-review is next. The previous hashes are historical. Hosting/logging sign-off, deployment and restricted human verification retain their existing gates.
+
 ## Resume · 26 December 2026 · personal read-only draft
 
 **Integration Lead decision.** Cloudflare Pages Direct Upload selected. The Lead deployed the three-file hosting check to `https://thefountain-fleet.pages.dev` and commissioned the candidate for [#234](https://github.com/jmbjr/TheFountain/issues/234) under the [#231 baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). #238 merged as `611a8ff854521dc5841217e3b9f1b212788543a7`. TheFountain main at resync `2576cddfb00135937a7a5f03cd56fdcf732e753a`, DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07`. No uploaded project files in this session. #206 and #210 remain independent drafts.

@@ -87,7 +87,7 @@ export function project(query, body, at, reset, agent) {
     check(typeof agent === 'string' && /^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(agent) && data.symbol === agent);
     check(Number.isSafeInteger(data.credits));
     return {id: agent, source, headquarters: point(data.headquarters), faction: code(data.startingFaction),
-      credits: data.credits};
+      credits: data.credits, shipCount: units(data.shipCount, Number.MAX_SAFE_INTEGER)};
   }
   if (kind === 'ship') return ship(data, source);
   check(['ships', 'contracts'].includes(kind) && meta.page === page && meta.limit === limit);

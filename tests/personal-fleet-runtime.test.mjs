@@ -158,3 +158,20 @@ test('ship refresh rejects a new count inconsistent with retained list membershi
   assert.equal(await session.refresh('DAWN-1'), false);
   assert.equal(session.state().model, null);
 });
+
+test('fleet count must be a nonnegative safe integer and agree with every completed page', async () => {
+  for (const count of [undefined, null, -1, 1.5, '4', Number.MAX_SAFE_INTEGER + 1, 3, 5]) {
+    const {session, fixture, key} = rig();
+    fixture.agent.shipCount = count;
+    assert.equal(await session.connect(key), false);
+    assert.equal(session.state().model, null);
+  }
+  const {session, fixture, key} = rig();
+  assert.ok(await session.connect(key));
+  assert.equal(session.state().model.agent.shipCount, 4);
+  fixture.agent.shipCount = 0;
+  fixture.ships = [];
+  assert.ok(await session.refresh());
+  assert.equal(session.state().model.agent.shipCount, 0);
+  assert.equal(session.state().model.ships.length, 0);
+});
