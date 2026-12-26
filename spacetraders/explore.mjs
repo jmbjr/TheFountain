@@ -42,6 +42,8 @@ function stamp() {
     : 'Source · SpaceTraders public API';
 }
 function focus() {
+  // A completed read must not take the keyboard away from the persistent mode switch.
+  if (document.activeElement === byId('practice')) return;
   const heading = chart.querySelector('h2');
   heading.tabIndex = -1;
   heading.focus({preventScroll: true});

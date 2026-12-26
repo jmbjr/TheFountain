@@ -300,6 +300,7 @@ async function investigate(browser, home, width, height) {
   page.setDefaultTimeout(7000);
   await page.clock.setFixedTime(new Date(epoch));
   let unexpected = 0, errors = 0, offline = false, changed = false, unavailable = 0;
+  let holdFactions;
   const routes = touch ? splitMarkets() : new Map(singlePage);
   const calls = [];
   const api = 'https://api.spacetraders.io/v2/';
@@ -314,6 +315,7 @@ async function investigate(browser, home, width, height) {
       const path = url.slice(api.length);
       if (url.startsWith(api) && routes.has(path) && !headers.referer) {
         calls.push(path);
+        if (holdFactions && path.startsWith('factions?')) await holdFactions;
         const body = changed && !path ? {...status, resetDate: '2029-12-31'} : routes.get(path);
         return route.fulfill({status: unavailable || 200, json: unavailable ? {} : body,
           headers: {'Access-Control-Allow-Origin': '*'}});
@@ -411,6 +413,8 @@ async function investigate(browser, home, width, height) {
   await see('Light Keepers');
   await page.clock.setFixedTime(new Date(epoch + 310000));
   await see('Stale observations cleared');
+  let releaseFactions;
+  if (!touch) holdFactions = new Promise(resolve => { releaseFactions = resolve; });
   await choose('Retry');
   if (touch) {
     // ST2A-R1: all entry points use one client. No five-minute wall-clock sleep.
@@ -445,6 +449,13 @@ async function investigate(browser, home, width, height) {
     await see('5 min');
     assert.deepEqual(calls.slice(blocked), ['']);
     console.log('ST2A-R1 PASS · retry, navigation, refresh and resume held until the deadline');
+  } else {
+    const fallback = page.getByRole('button', {name:'Play demo · offline'});
+    await fallback.focus();
+    releaseFactions();
+    await see('Light Keepers');
+    assert.ok(await fallback.evaluate(node => node === document.activeElement),
+      'A public read stole focus from the offline fallback');
   }
   await choose('Play demo · offline');
   offline = true;
