@@ -1,4 +1,5 @@
 // Runs in the existing conformance job, which provisions Playwright before npm test.
+import {denseTouches, marketContinuity} from './spacetraders-map-review-browser.mjs';
 import {inspectPersonalFleet} from './personal-fleet-browser.mjs';
 import {fleetAssets, investigateFleet} from './fleet-browser.mjs';
 import {routes as singlePage, splitMarkets, buyer, epoch, status} from './spacetraders-public-fixture.mjs';
@@ -84,15 +85,20 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   const origin = 'http://127.0.0.1:' + server.address().port;
   const home = origin + prefix;
 
+  await t.test('ST2C-R1 · touch all 80 dense plotted centers', () => denseTouches(browser,home));
+  await t.test('ST2C-R2 · retain 26 markets and trail on refresh, foreground tick and resume', () => marketContinuity(browser,home));
   await t.test('public symbol lookup, partial chart, keyboard selection and reset on resume', async () => {
     const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
     try {
       const page = await context.newPage();
       await page.clock.setFixedTime(epoch);
+      let releaseModule;
+      const moduleGate = new Promise(resolve => { releaseModule = resolve; });
       const routes = splitMarkets(), calls = [];
       let deny = 0, unavailable = false, changed = false;
-      await context.route('**/*', route => {
+      await context.route('**/*', async route => {
         const req = route.request(), url = req.url();
+        if (url === home+'spacetraders/map.mjs') await moduleGate;
         if (url.startsWith(home)) return route.continue();
         const api = 'https://api.spacetraders.io/v2/', path = url.slice(api.length);
         if (!url.startsWith(api) || req.method() !== 'GET' || req.headers().authorization ||
@@ -103,10 +109,16 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
           headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
       });
       await page.goto(home+'spacetraders/');
-      await page.getByRole('link',{name:/Find a system/}).tap();
-      await page.getByLabel('System or waypoint symbol').fill('q1-lamp-b');
-      await page.getByRole('button',{name:'Locate on map'}).press('Enter');
+      const navigation = page.getByRole('link',{name:/Find a system/}).tap();
+      const locate = page.getByRole('button',{name:'Locate on map'});
+      try {
+        await locate.waitFor();
+        await page.getByLabel('System or waypoint symbol').fill('q1-lamp-b');
+        assert.ok(await locate.isDisabled(),'HTML must not submit before the module handles Enter');
+      } finally { releaseModule(); await navigation; }
+      await page.getByRole('button',{name:'Locate on map',disabled:false}).press('Enter');
       await page.getByText(/21 mapped here · 20 detailed/).waitFor();
+      assert.deepEqual(calls,['','systems/Q1-LAMP','systems/Q1-LAMP/waypoints?page=1&limit=20']);
       unavailable = true;
       await page.getByRole('button',{name:'Load more waypoint details'}).press('Enter');
       await page.getByText(/Read incomplete/).waitFor();

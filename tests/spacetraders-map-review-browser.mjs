@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict';
+import {epoch, status} from './spacetraders-public-fixture.mjs';
+
+const system = 'Q2-DENSE';
+const symbol = i => system + '-W' + i;
+const ore = [{symbol:'IRON_ORE'}];
+
+// Ten compact groups around the system, each with eight distinct nearby centers.
+// One additional moon actually shares a planet's coordinates.
+function denseRoutes() {
+  const rows = Array.from({length:80}, (_, i) => {
+    const angle = Math.floor(i / 8) * Math.PI / 5;
+    const radius = 65 + 12 * (Math.floor(i / 8) % 3);
+    return {symbol:symbol(i), systemSymbol:system, type:i % 8 ? 'ASTEROID' : 'PLANET',
+      x:Math.round(radius * Math.cos(angle)) + (i % 4) * 4,
+      y:Math.round(radius * Math.sin(angle)) + (Math.floor(i / 4) % 2) * 5,
+      traits:i < 26 ? [{symbol:'MARKETPLACE'}] : []};
+  });
+  assert.equal(new Set(rows.map(w => [w.x,w.y].join(','))).size,80);
+  rows.push({...rows[0], symbol:system+'-MOON', type:'MOON', traits:[], orbits:symbol(0)});
+  const base = 'systems/'+system;
+  const routes = new Map([['',status],[base,{data:{symbol:system,type:'RED_STAR',x:81,y:-12,waypoints:rows}}]]);
+  for (let i=0; i<rows.length; i+=20) {
+    const page = i/20+1;
+    routes.set(base+'/waypoints?page='+page+'&limit=20',
+      {data:rows.slice(i,i+20),meta:{limit:20,total:rows.length,page}});
+  }
+  rows.slice(0,26).forEach((w,i) => {
+    routes.set(base+'/waypoints/'+w.symbol+'/market',{data:{symbol:w.symbol,imports:[],exchange:[],exports:[],
+      [['imports','exchange','exports'][i%3]]:ore}});
+  });
+  return routes;
+}
+
+async function withChart(browser, home, exercise) {
+  const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,
+    serviceWorkers:'block'});
+  try {
+    const page = await context.newPage(), routes = denseRoutes(), calls = [], denied = [];
+    page.setDefaultTimeout(10000);
+    await page.clock.setFixedTime(epoch);
+    await context.route('**/*', async route => {
+      const req = route.request(), url = req.url(), headers = await req.allHeaders();
+      if (req.method() === 'GET' && !headers.authorization && !headers.cookie) {
+        if (url.startsWith(home)) return route.continue();
+        const api = 'https://api.spacetraders.io/v2/';
+        const path = url.slice(api.length);
+        if (url.startsWith(api) && routes.has(path) && !headers.referer) {
+          calls.push(path);
+          const body = routes.get(path);
+          return route.fulfill({status:body ? 200 : 503,json:body ?? {},headers:{'Access-Control-Allow-Origin':'*'}});
+        }
+      }
+      denied.push('unexpected request');
+      return route.abort();
+    });
+    await page.goto(home+'spacetraders/map.html?place='+system);
+    await page.getByText(/81 mapped here · 20 detailed/).waitFor();
+    await exercise(page,calls,routes);
+    assert.deepEqual(denied,[]);
+  } finally { await context.close(); }
+}
+
+export function denseTouches(browser,home) {
+  return withChart(browser,home,async page => {
+    const plot = page.locator('.map-plot'), misses = [];
+    for (let i=0; i<80; i++) {
+      await page.getByRole('button',{name:'Whole system'}).click();
+      await plot.scrollIntoViewIfNeeded();
+      const id = symbol(i);
+      const center = await plot.locator('[data-symbol="'+id+'"] circle').first().evaluate(circle => {
+        const point = new DOMPoint(circle.cx.baseVal.value,circle.cy.baseVal.value)
+          .matrixTransform(circle.getScreenCTM());
+        return {x:point.x,y:point.y};
+      });
+      await page.touchscreen.tap(center.x,center.y);
+      const selected = await page.locator('.map-detail h3').textContent();
+      if (selected !== id) misses.push([id,selected]);
+    }
+    assert.deepEqual(misses,[], 'Wrong waypoint at a plotted center');
+    await page.getByLabel('Inspect waypoint').selectOption(symbol(0));
+    await page.getByRole('button',{name:system+'-MOON',exact:true}).tap();
+    await page.getByRole('heading',{name:system+'-MOON',exact:true}).waitFor();
+    await page.getByText(/Orbits Q2-DENSE-W0/).waitFor();
+  });
+}
+
+export function marketContinuity(browser,home) {
+  return withChart(browser,home,async (page,calls,routes) => {
+    const button = name => page.getByRole('button',{name,exact:typeof name==='string'});
+    await button('Load more waypoint details').tap();
+    await page.getByText(/81 mapped here · 40 detailed/).waitFor();
+    for (let n=26; n>0; n-=3) {
+      const count = Math.min(n,3);
+      await button('Check '+count+' nearby markets').tap();
+      await page.waitForFunction(expected => document.querySelectorAll('.map-picks button').length === 26 &&
+        [...document.querySelectorAll('.map-picks button')].filter(b=>!b.textContent.includes('unknown')).length === expected,26-n+count);
+    }
+    for (const i of [5,8,1]) await page.getByLabel('Inspect waypoint').selectOption(symbol(i));
+    const picks = page.locator('.map-picks button');
+    async function retained() {
+      assert.equal(await picks.count(),26);
+      for (let i=0; i<26; i++) {
+        const expected = ['Importer · demand','Possible source · exchange','Possible source · export'][i%3];
+        assert.match(await picks.filter({hasText:new RegExp('^'+symbol(i)+' · ')}).innerText(),new RegExp(expected));
+      }
+      await page.getByRole('heading',{name:symbol(1),exact:true}).waitFor();
+      assert.ok(await button('Back one place').isVisible());
+    }
+    for (const [mode,offset] of [['manual',60000],['passive',181000],['resume',200000]]) {
+      const start = calls.length;
+      const done = page.waitForResponse(r=>r.url()==='https://api.spacetraders.io/v2/');
+      if (mode === 'resume') {
+        await page.evaluate(() => {
+          Object.defineProperty(document,'hidden',{configurable:true,value:true});
+          document.dispatchEvent(new Event('visibilitychange'));
+        });
+        assert.equal(await page.locator('.map-plot').count(),0);
+      }
+      await page.clock.setFixedTime(epoch+offset);
+      if (mode === 'manual') await button('Refresh now').tap();
+      if (mode === 'resume') await page.evaluate(() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await done;
+      await page.locator('.system-map button[data-read]:enabled').filter({hasText:'Refresh now'}).waitFor();
+      const reads = calls.slice(start);
+      assert.equal(reads.filter(p=>p.endsWith('/market')).length,3,mode);
+      assert.equal(reads.length,7,mode+' must bound status, system, pages and markets');
+      await retained();
+      if (mode !== 'manual') assert.ok(await picks.filter({hasText:/stale/i}).count() >= 20);
+    }
+    await button('Back one place').tap();
+    await page.getByRole('heading',{name:symbol(8),exact:true}).waitFor();
+    await button('Back one place').tap();
+    await page.getByRole('heading',{name:symbol(5),exact:true}).waitFor();
+    routes.set('',{...status,resetDate:'2029-12-31'});
+    await button('Refresh now').tap();
+    await page.getByText('Universe reset · choose a new location.').waitFor();
+    assert.equal(await picks.count(),0);
+  });
+}

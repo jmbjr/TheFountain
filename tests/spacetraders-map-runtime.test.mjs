@@ -60,3 +60,11 @@ test('isolated public reader shares dispatch and provider holds without adding a
   await assert.rejects(client.read({kind:'status'}));
   assert.equal(calls,1);
 });
+
+test('ST2C-R3 · stripped common metals qualify mining evidence independently of market evidence', () => {
+  const site = {traits:['COMMON_METAL_DEPOSITS','STRIPPED']};
+  assert.deepEqual(roles(site,null,'IRON_ORE'),['Depleted site · stripped common metals']);
+  assert.deepEqual(roles(site,{exchange:['IRON_ORE']},'IRON_ORE'),
+    ['Possible source · exchange','Depleted site · stripped common metals']);
+  assert.deepEqual(roles(site,null,'FOOD'),[]);
+});
