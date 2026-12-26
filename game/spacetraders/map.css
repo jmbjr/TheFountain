@@ -1,0 +1,17 @@
+.system-map {color:#e1edf5;background:#101d2b;border:1px solid #425668;border-radius:14px;padding:.9rem;margin:.75rem 0;line-height:1.4}
+.system-map h2,.system-map h3 {margin:.35rem 0}
+.system-map p {margin:.4rem 0;overflow-wrap:anywhere}
+.system-map .map-meta,.map-meta {font-size:.88rem;color:#bbccda}
+.map-plot {display:block;position:static;width:100%;height:auto;z-index:auto;border:1px solid #425668;border-radius:10px;background:#091522;touch-action:none}
+.map-plot text {pointer-events:none;fill:#deedf4;font:10px system-ui}
+/* Pointer selection uses the nearest center on the plot. Each group remains keyboard accessible. */
+.map-plot g[role=button] {pointer-events:none}
+.map-plot {cursor:crosshair}
+.map-plot g:focus-visible circle {stroke:#fff;stroke-width:3}
+.map-tools,.map-members {display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+.map-tools button,.map-members button,.system-map button {width:auto;min-height:44px;margin:0;padding:.5rem .7rem;font:inherit;line-height:1.2}
+.system-map button[aria-pressed=true] {border:2px solid #ffcc88}
+.map-detail {border-left:3px solid #ffc88c;padding:.3rem .65rem;margin:.7rem 0}
+.map-picks {display:grid;gap:.35rem}
+.map-picks button {text-align:left;overflow-wrap:anywhere}
+.map-search input,.system-map select {max-width:100%;padding:.65rem;font:inherit}
