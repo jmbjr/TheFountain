@@ -1,6 +1,34 @@
 # Connect My Fleet · security decision proposal
 
-**Engineering AI for the Integration Lead** · 25 December 2026 · [#234](https://github.com/jmbjr/TheFountain/issues/234) A and B only · [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · [revision and test record](../HANDOFF.md). **No real access.** The Integration Lead commissioned a proposal and synthetic exercise. Hosting, token intake, restricted verification, publication and writes remain undecided or withheld.
+**Engineering AI for the Integration Lead** · [#234](https://github.com/jmbjr/TheFountain/issues/234) Checkpoint A · [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · [revision and test record](../HANDOFF.md). The Lead commissioned credential-free feasibility work. The sample from #237 is deployed. Ownership, deployed controls, architecture approval and private access remain open.
+
+## Hosting decision for the first player
+
+**Recommendation for the Lead** · Choose one dedicated Cloudflare Pages Direct Upload project on the free tier. Use its assigned HTTPS project hostname as a separate top-level site. The existing chooser remains the entry point for demo, anonymous exploration and sample play. A later approved link would open the reviewed fleet site directly on the phone. The phone browser would talk to SpaceTraders. The static host would serve files only. No purchased domain, server process or app install is needed.
+
+| Option | Setup and operating cost | Phone experience and maintenance |
+| --- | --- | --- |
+| Dedicated Cloudflare Pages | Free tier, provider TLS and project hostname. Manual upload of a small reviewed folder. No repository-wide build or Git integration. | Bookmark the exact URL. Owner approves revisions and can roll back. Dashboard accepts a folder or archive. File selection depends on the mobile browser, so an authorized operator can handle uploads. [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [headers](https://developers.cloudflare.com/pages/configuration/headers/) · [limits](https://developers.cloudflare.com/pages/platform/limits/) |
+| Dedicated Netlify static site | Free plan, provider hostname, manual deploy and static header rules. Suitable if the Lead already operates Netlify. | Same phone journey. Track the account's monthly credit limit. Hitting it can pause sites. Check response transformations, analytics and error policy for the actual project. [Deploys](https://docs.netlify.com/deploy/create-deploys/) · [headers](https://docs.netlify.com/manage/routing/headers/) · [pricing](https://www.netlify.com/pricing/) |
+| Shared GitHub Pages | Already operated for the portal. Another subdirectory or repo owned by the same Pages user shares the origin. | Keep the existing anonymous journeys here. It cannot provide this project's isolated credential boundary. |
+| Dedicated same-origin backend | Requires a server or function, session design, operator custody, logging review and ongoing patching. Free allowances do not remove that work. | Similar phone UI, greater operational responsibility. Reopen only if direct CORS or browser custody fails review and the Lead commissions a separate design. |
+
+Cloudflare's current Pages guide also points new static projects toward Workers Static Assets. The Pages option here uses the documented manual upload workflow with an exact three-file artifact and no Worker code. Recheck provider support when selecting the host.
+
+**Minimum decision from a phone** · Approve the provider and authorize provisioning and publishing **only the scriptless check** after independent review. Confirm the owner-controlled account and who may upload. Sign in and enable MFA directly with the provider if needed. The project can then be allocated by the owner or an authorized operator. Return only the assigned public hostname. The example hostname below has never been claimed or tested here.
+
+### How to verify an approved deployment
+
+1. Start from the independently reviewed PR SHA. Record the Git tree of `game/spacetraders/origin-check`. Upload only its `index.html`, `404.html` and `_headers`, with these files at the hosting root. Keep a clean project, no custom scripts, functions, transformations, analytics, workers or repo integration. Inventory operator access, other routes, previews, logs, retention and rollback in the hosting dashboard. The two served documents have no forms, scripts or external connections.
+2. Confirm project ownership, assigned production hostname and TLS. On the phone, open the exact HTTPS URL in a fresh top-level tab and confirm the connection-check title. From a checkout of the same revision run the commands below with the approved hostname in `FLEET_ORIGIN`. The first check compares actual entry and 404 bytes and HTTP policy against the checkout. Investigate any redirect, cookie, rewrite, missing header or extra byte. Separately verify the host inventory and logging settings. Matching bytes cannot prove account control or log retention.
+3. The second command uses the **dedicated OPTIONS-only harness** permitted by the preflight plan. It supplies the exact approved Origin value. It never visits that site, never calls a private GET, and accepts no header value, ship ID or credentials. It exercises both paginated list paths and a fictional detail path. A 2xx response must allow the supplied origin (or wildcard with omitted ambient credentials), explicitly list GET and explicitly list Authorization. Stop the whole run on any failure, including 429/502. Honor provider holds before any manual repeat. No follow-up reads or automatic retries.
+4. Record the exact revision, origin, UTC time, operation, status and fixed verdicts. Identify the phone/browser used to view the entry page. Label manual OPTIONS as a header-level check. Label the separate native-browser test as a two-loopback fixture. Neither proves browser readability of a private response or exposure of retry headers on errors. Re-review CSP when switching from the scriptless check to a real application. Keep real intake disabled pending independent review and a separate Lead decision.
+5. Before a restricted human test, verify the reviewed credential-handling build, session cleanup, API/error caching, provider logging, leakage/upload enforcement and residual risk against #231. Record separate authorization for the test on the Lead's device. The player should see agent and credits, one selected ship with location/fuel/cargo, contracts or an empty state, refresh, disconnect and fresh reconnection. Record safe outcomes only. First flight, docking and any other order are later decisions.
+
+```sh
+python tools/spacetraders_preflight.py site "$FLEET_ORIGIN"
+python tools/spacetraders_preflight.py preflight "$FLEET_ORIGIN"
+```
 
 ## A · Proposed boundary
 
@@ -14,7 +42,7 @@ Prefer a dedicated static HTTPS application for foreground inspection. One candi
 
 ### Operation and preflight review
 
-Use the [v2.3.0 contract](https://api.spacetraders.io/v2/documentation/json) and the [ST2A digest](compatibility-audit.md) as the comparison baseline. The operation review includes `get-my-ship`. Re-fetch and compare the full digest, security declarations, schemas and limits before any private implementation. No assertion of byte equality today. A status version alone cannot detect schema drift.
+Use the [v2.3.0 contract](https://api.spacetraders.io/v2/documentation/json) and the [ST2A digest](compatibility-audit.md) as the comparison baseline. The operation review includes `get-my-ship`. Re-fetch and compare the full digest, security declarations, schemas and limits before any private implementation. The Checkpoint A retrieval matched the full ST2A digest. See the dated evidence in the audit. A status version alone cannot detect schema drift.
 
 | GET under the fixed base https://api.spacetraders.io/v2/ | Header and constraints proposed for review |
 | --- | --- |

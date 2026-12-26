@@ -61,6 +61,10 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   }
   t.after(() => browser.close());
   const server = createServer(async (req, res) => {
+    if (req.method === 'GET' && req.url === '/cors-fixture') {
+      res.writeHead(200, {'Content-Type': 'text/html'}).end('<title>Loopback fixture</title>');
+      return;
+    }
     const path = index(new URL(req.url, 'http://localhost').pathname);
     const file = path.slice(prefix.length);
     if (req.method !== 'GET' || !path.startsWith(prefix) ||
@@ -75,6 +79,56 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   t.after(() => server.close());
   const origin = 'http://127.0.0.1:' + server.address().port;
   const home = origin + prefix;
+
+  await t.test('native CORS preflight on two loopback origins', async () => {
+    // Only these loopback fixtures participate. Never point this browser fetch at the API.
+    const calls = [];
+    const api = createServer((req, res) => {
+      calls.push([req.method, req.url, req.headers.origin, req.headers['access-control-request-method'],
+        req.headers['access-control-request-headers'], req.headers.authorization, req.headers.cookie]);
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET',
+        'Access-Control-Allow-Headers': req.url === '/allowed' ? 'Authorization' : 'Content-Type'
+      }).end();
+    });
+    api.listen(0, '127.0.0.1');
+    await once(api, 'listening');
+    const context = await browser.newContext({serviceWorkers: 'block'});
+    try {
+      const page = await context.newPage();
+      // An inert local document has no app CSP or unrelated app requests.
+      let localNetworkDenied = false;
+      page.on('console', message => {
+        if (message.type() === 'error' && /address space|local network/i.test(message.text())) localNetworkDenied = true;
+      });
+      await page.goto(origin + '/cors-fixture');
+      const result = await page.evaluate(async port => {
+        const statuses = [];
+        for (const path of ['allowed', 'denied']) {
+          try {
+            const response = await fetch('http://127.0.0.1:' + port + '/' + path, {
+              method: 'GET', credentials: 'omit', redirect: 'error', headers: {Authorization: ''}
+            });
+            statuses.push(response.status);
+          } catch {
+            statuses.push('blocked');
+          }
+        }
+        return statuses;
+      }, api.address().port);
+      assert.deepEqual(calls, [
+        ['OPTIONS', '/allowed', origin, 'GET', 'authorization', undefined, undefined],
+        ['GET', '/allowed', origin, undefined, undefined, '', undefined],
+        ['OPTIONS', '/denied', origin, 'GET', 'authorization', undefined, undefined]
+      ], localNetworkDenied ?
+        'Browser local-network policy blocked the loopback fixture' : 'Loopback wire sequence');
+      assert.deepEqual(result, [204, 'blocked']);
+    } finally {
+      await context.close();
+      api.closeAllConnections();
+      await new Promise(resolve => api.close(resolve));
+    }
+  });
 
   for (const [width, height] of [[390, 844], [1280, 900]]) {
     const touch = width === 390;
