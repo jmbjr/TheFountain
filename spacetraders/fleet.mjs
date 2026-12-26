@@ -27,12 +27,30 @@ function button(text, run, style = 'quiet') {
   node.addEventListener('click', run);
   return node;
 }
+function observed(sources) {
+  const stamps = sources.map(s => {
+    const name = s.pages ? (s.kind === 'ships' ? 'ship list' : 'contract list') :
+      s.kind + (s.page ? ' p' + s.page : '');
+    return name + ' · ' + new Date(s.at).toISOString().slice(11, 19);
+  });
+  return el('small', 'Observed ' + stamps.join(' / ') + ' UTC', 'observed');
+}
+
+function updateAge(model) {
+  const note = map.querySelector('.age');
+  if (!note || !model) return;
+  const seconds = Math.max(0, Math.floor((Date.now() - model.oldest) / 1000));
+  const text = 'Oldest fleet observation · ' + Math.floor(seconds / 60) + 'm ' + seconds % 60 + 's ago';
+  if (note.textContent !== text) note.textContent = text;
+}
+
 function update() {
   const {phase, model, wait, connected} = session.state();
   leave.hidden = !connected;
   status.textContent = phase === 'Inspect' ? model.agent.id + ' · Reset ' + model.status.reset :
     wait ? 'Wait ' + wait + 's to retry' : phase === 'Welcome' ? 'Connect My Fleet · Simulation' : phase;
   if (phase !== lastPhase || (phase === 'Inspect' && Date.now() >= deadline)) render();
+  else if (phase === 'Inspect') updateAge(model);
 }
 
 function render() {
@@ -67,11 +85,9 @@ function render() {
       selection.lineId ? 'Requirement · Compare ships' : selection.contractId ? 'Contract · Select cargo' :
       'Agent · Choose a contract or ship', 'label'), el('h1', view.title));
     for (const fact of view.facts) root.append(el('p', fact));
-    const sources = view.sources.map(s => s.kind + (s.page ? ' p' + s.page : '') +
-      ' · ' + new Date(s.at).toISOString().slice(11, 19));
-    root.append(el('small', 'Observed ' + sources.join(' / ') + ' UTC'));
+    root.append(observed(view.sources), el('small', '', 'age'));
     const branches = el('div', '', 'connections');
-    for (const {label, target, hint, state} of view.edges) {
+    for (const {label, target, hint, state, sources} of view.edges) {
       const edge = button('', () => {
         trail = [...trail.slice(-19), target];
         render();
@@ -82,6 +98,7 @@ function render() {
         title.prepend(el('span', state + ' · ', state === 'Blocked' ? 'warn' : ''));
       }
       edge.append(title, el('small', hint));
+      if (sources.length) edge.append(observed(sources));
       branches.append(edge);
     }
     const article = el('article', '');
@@ -90,6 +107,7 @@ function render() {
     actions.append(button('Refresh ' + view.refresh.kind, () => run(session.refresh(view.refresh))),
       button('Refresh fleet', () => run(session.refresh())));
     map.append(nav, article, actions, el('p', 'Ready means the ship appears equipped to hand over this load here. No delivery is confirmed.', 'muted'));
+    updateAge(model);
   }
   const heading = map.querySelector('h1');
   heading.tabIndex = -1;

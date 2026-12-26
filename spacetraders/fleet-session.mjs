@@ -124,7 +124,7 @@ export function fleetSession(receive = mock, now = Date.now) {
   }
 
   async function list(kind, signal) {
-    const rows = [];
+    const rows = [], pages = [];
     let total;
     for (let page = 1; page <= pageCap; page++) {
       phase = 'Reading ' + kind + ' · ' + page;
@@ -132,8 +132,14 @@ export function fleetSession(receive = mock, now = Date.now) {
       signal.throwIfAborted();
       if (total !== undefined && total !== result.total) throw new Error();
       total = result.total;
+      pages.push(result.source);
       rows.push(...result.rows);
-      if (rows.length === total && new Set(rows.map(v => v.id)).size === total) return rows;
+      if (rows.length === total && new Set(rows.map(v => v.id)).size === total) {
+        // Membership (including an empty list) is evidence even after every
+        // visible row has been refreshed separately.
+        const {agent, reset} = result.source;
+        return {rows, source: {kind, agent, reset, pages, at: Math.min(...pages.map(p => p.at))}};
+      }
       if (rows.length >= total) break;
     }
     throw new Error();
@@ -152,6 +158,9 @@ export function fleetSession(receive = mock, now = Date.now) {
       try { pathFor(['ships','contracts'].includes(target.kind) ? {...target, page: 1} : target); }
       catch { return false; }
     }
+    // A full replacement depends on the session and reset only. Detach
+    // the old snapshot before its freshness timer can abort the new reads.
+    if (full) snapshot = null;
     active = new AbortController();
     const {signal} = active;
     phase = 'Checking reset';
@@ -163,17 +172,22 @@ export function fleetSession(receive = mock, now = Date.now) {
         return false;
       }
       session.status = status;
-      const model = {...snapshot, status};
+      const model = {...snapshot, status, collections: {...snapshot?.collections}};
       for (const kind of full ? ['agent', 'contracts', 'ships'] : [target.kind]) {
         phase = 'Reading ' + kind;
         if (kind === 'ship') {
           const detail = await read(target, signal);
           model.ships = model.ships.map(row => row.id === detail.id ? detail : row);
         } else if (kind === 'agent') model.agent = await read({kind}, signal);
-        else model[kind] = await list(kind, signal);
+        else {
+          const {rows, source} = await list(kind, signal);
+          model[kind] = rows;
+          model.collections[kind] = source;
+        }
         signal.throwIfAborted();
       }
-      model.oldest = Math.min(...[model.agent, ...model.ships, ...model.contracts].map(v => v.source.at));
+      model.oldest = Math.min(model.agent.source.at, model.collections.ships.at,
+        model.collections.contracts.at, ...model.ships.map(s => s.source.at));
       snapshot = model;
       phase = 'Inspect';
       checkTime();

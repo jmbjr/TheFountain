@@ -28,3 +28,5 @@ h1:focus { outline: none }
   #map article .focus-node { position: sticky; top: .5rem }
 }
 #leave[hidden] { display: none }
+#map .observed { font-size: .8rem; font-weight: 450; color: var(--muted) }
+#map .age { margin-top: .2rem; font-size: .8rem; color: var(--mint) }

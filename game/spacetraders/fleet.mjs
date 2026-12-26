@@ -84,7 +84,7 @@ export function project(query, body, at, reset, agent) {
   const map = kind === 'ships' ? ship : contract;
   const rows = unique(data, v => map(v, source), v => v.id);
   check(rows.length === Math.min(limit, Math.max(0, total - (page - 1) * limit)));
-  return {rows, total};
+  return {rows, total, source};
 }
 
 const pretty = value => value.replaceAll('_', ' ').toLowerCase();
@@ -106,6 +106,8 @@ export function assess(job, line, s, now) {
   if (now >= job.deadline) blockers.push('Deadline passed. Check contract status.');
   const aboard = s.inventory ? s.inventory.find(i => i.good === line.good)?.count ?? 0 : null;
   const free = s.used == null ? null : s.capacity - s.used;
+  if (line.remaining > s.capacity)
+    blockers.push('Hold capacity ' + s.capacity + ' cannot fit ' + line.remaining + ' units. Choose a larger ship.');
   if (aboard == null) unknowns.push('Cargo unknown. Refresh this ship.');
   else {
     const missing = Math.max(0, line.remaining - aboard);
@@ -113,7 +115,6 @@ export function assess(job, line, s, now) {
     if (missing) {
       blockers.push('Need ' + missing + ' more ' + pretty(line.good) + '.');
       if (missing > free && line.remaining <= s.capacity) blockers.push('Only ' + free + ' free. Free ' + (missing - free) + ' slots or split the load.');
-      if (line.remaining > s.capacity) blockers.push('One load exceeds this hold. Consider another ship.');
       if (line.good === 'IRON_ORE' && s.mounts?.includes('MOUNT_MINING_LASER_I'))
         leads.push('Possible source · mining laser fitted. Check cooldown, site and yield.');
     }
@@ -131,22 +132,29 @@ export function assess(job, line, s, now) {
 }
 
 export function describeFleet(model, selection, now) {
-  const {agent, ships, contracts} = model;
+  const {agent, ships, contracts, collections} = model;
   const {shipId, contractId, lineId} = selection;
   const s = ships.find(v => v.id === shipId);
   const job = contracts.find(v => v.id === contractId);
   const line = job?.lines.find(v => v.id === lineId);
   const edges = [], facts = [];
-  const edge = (label, hint, target, state) => edges.push({label, hint, target, state});
+  const edge = (label, hint, target, sources = [], state) => edges.push({label, hint, target, sources, state});
+  function comparison(label, contract, requirement, ship) {
+    const target = {contractId: contract.id, lineId: requirement.id, shipId: ship.id};
+    const result = assess(contract, requirement, ship, now);
+    const hint = [result.blockers?.[0], result.unknowns?.[0]].filter(Boolean).join(' ');
+    edge(label, hint || result.reason, target, result.evidence, result.status);
+  }
   const view = {title: agent.id, facts, edges, refresh: {kind: 'agent'}, sources: [agent.source]};
   if ((shipId && !s) || (contractId && !job) || (lineId && !line))
     return {...view, title: 'Observation changed', facts: ['Return to the fleet for current relationships.']};
   if (!job && !s) {
+    view.sources.push(collections.contracts, collections.ships);
     facts.push(agent.faction + ' · HQ ' + agent.headquarters + ' · ' + agent.credits.toLocaleString('en-US') + ' credits');
     if (!contracts.length) facts.push('No contracts reported.');
     if (!ships.length) facts.push('No ships reported.');
-    for (const j of contracts) edge(j.id, 'Contract · ' + j.lines.map(objective).join(' / '), {contractId: j.id});
-    for (const v of ships) edge(v.id, 'Ship · ' + location(v), {shipId: v.id});
+    for (const j of contracts) edge(j.id, 'Contract · ' + j.lines.map(objective).join(' / '), {contractId: j.id}, [j.source]);
+    for (const v of ships) edge(v.id, 'Ship · ' + location(v), {shipId: v.id}, [v.source]);
     return view;
   }
   view.sources = [];
@@ -167,11 +175,9 @@ export function describeFleet(model, selection, now) {
       if (!line.remaining) facts.push('Line covered. Fulfillment is a separate observation.');
       else {
         facts.push('Who can present the whole remainder now?');
+        view.sources.push(collections.ships);
         if (!ships.length) facts.push('No ships reported.');
-        for (const v of ships) {
-          const result = assess(job, line, v, now);
-          edge(v.id, result.blockers?.[0] ?? result.unknowns?.[0] ?? result.reason, {contractId, lineId, shipId: v.id}, result.status);
-        }
+        for (const v of ships) comparison(v.id, job, line, v);
       }
       return view;
     }
@@ -182,6 +188,7 @@ export function describeFleet(model, selection, now) {
   }
   view.title = s.id + (job ? ' · ' + view.title : '');
   view.sources.push(s.source);
+  if (!job) view.sources.push(collections.contracts);
   view.refresh = {kind: 'ship', ship: s.id};
   facts.push(location(s) + ' · Fuel ' + qty(s.fuel) + '/' + s.tank,
     'Hold ' + qty(s.used) + '/' + s.capacity + ' · ' +
@@ -192,8 +199,7 @@ export function describeFleet(model, selection, now) {
   if (!contracts.length) facts.push('No contracts reported.');
   for (const j of contracts) for (const l of j.lines) {
     if (!l.remaining || l === line) continue;
-    const result = assess(j, l, s, now);
-    edge(j.id + ' · ' + objective(l), result.blockers?.[0] ?? result.unknowns?.[0] ?? result.reason, {shipId, contractId: j.id, lineId: l.id}, result.status);
+    comparison(j.id + ' · ' + objective(l), j, l, s);
   }
   return view;
 }

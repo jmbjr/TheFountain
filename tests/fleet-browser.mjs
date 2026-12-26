@@ -67,6 +67,15 @@ export async function investigateFleet(browser, home, width, height) {
     await see('42,500 credits');
     stage = 'agent evidence';
     await checkpoint();
+    stage = 'fleet provenance';
+    const stamp = () => page.locator('.focus-node .observed').textContent();
+    const edgeStamp = name => page.getByRole('button', {name}).locator('.observed').textContent();
+    const summary = await stamp();
+    require(/Observed agent · .*contract list · .*ship list · .* UTC/.test(summary));
+    await see('Oldest fleet observation');
+    const contractStamp = await edgeStamp(/FORGE/);
+    const shipStamp = await edgeStamp(/DAWN-1/);
+    const pair = contractStamp.replace(' UTC', '') + ' / ' + shipStamp.replace('Observed ', '');
     stage = 'contract';
     await choose(/FORGE/);
     await see('Accepted · Due');
@@ -75,6 +84,7 @@ export async function investigateFleet(browser, home, width, height) {
     await see('Ready · DAWN-1');
     await see('In transit');
     await see('Unknown · DAWN-4');
+    require(await edgeStamp(/Ready · DAWN-1/) === pair);
     await checkpoint();
     stage = 'blockers';
     await choose(/Blocked · DAWN-2/);
@@ -93,11 +103,17 @@ export async function investigateFleet(browser, home, width, height) {
     await see('Who can present');
     await choose('Fleet');
     await choose(/DAWN-1/);
+    require(await edgeStamp(/Ready · FORGE/) === pair);
     await choose(/Ready · FORGE/);
     await see('18 aboard');
     stage = 'individual refresh';
     await choose('Refresh ship');
     await see(/Observed .*ship ·/);
+    const refreshed = await stamp();
+    require(refreshed !== pair && refreshed.startsWith(contractStamp.replace(' UTC', '') + ' / ship ·'));
+    await choose(/Compare ships/);
+    require(await edgeStamp(/Ready · DAWN-1/) === refreshed);
+    await choose(/Ready · DAWN-1/);
     await see('18 aboard');
     await checkpoint();
     stage = 'age';
@@ -115,6 +131,17 @@ export async function investigateFleet(browser, home, width, height) {
     await see('No ships reported');
     await see('No contracts reported');
     require(await page.getByText(/FORGE/).count() === 0);
+    stage = 'empty list freshness';
+    const before = await stamp();
+    require(/contract list · .*ship list · /.test(before));
+    await page.clock.fastForward(120000);
+    await choose('Refresh agent');
+    await see('No ships reported');
+    const after = await stamp();
+    require(before !== after && before.split(' / ').slice(1).join() === after.split(' / ').slice(1).join());
+    await page.clock.fastForward(185000);
+    await see('Stale observations cleared');
+    require(await page.getByText(/No ships reported|No contracts reported/).count() === 0);
     await choose('Disconnect');
     await see('Observations cleared');
     stage = 'cancel';
@@ -165,5 +192,5 @@ export async function investigateFleet(browser, home, width, height) {
       throw new Error('Synthetic fleet check failed · ' + width + ' · ' + stage);
     }
   }
-  console.log('ST2B ' + width + '×' + height + ' PASS · both directions, refresh, expiry, empty, cancellation, leak gate, zero requests');
+  console.log('ST2B ' + width + '×' + height + ' PASS · both directions, mixed ages, DUSK expiry, refresh, cancellation, leak gate, zero requests');
 }

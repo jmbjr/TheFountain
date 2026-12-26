@@ -263,3 +263,158 @@ test('scheduled reset cuts off an active ship refresh and cannot restore the old
   assert.equal(session.state().model, null);
   inspect(markers, session.state());
 });
+
+// Advance exactly one dispatch interval per step, including the microtasks
+// between pages. Keep observation receipt times independent of state() calls.
+function timedFleet(t, change) {
+  t.mock.timers.enable({apis: ['setTimeout', 'Date'], now: epoch});
+  const {session, calls} = rig(change, Date.now);
+  const tick = ms => t.mock.timers.tick(ms);
+  async function complete(pending, intervals) {
+    for (let i = 0; i < intervals; i++) {
+      await new Promise(resolve => setImmediate(resolve));
+      tick(1100);
+    }
+    const deadline = new Promise(resolve => setImmediate(() => resolve(false)));
+    assert.ok(await Promise.race([pending, deadline]), "Read missed the expected dispatch interval");
+  }
+  return {session, calls, tick, complete, model: () => session.state().model};
+}
+
+test('ST2B-R1 · empty DUSK collections survive agent refresh only until their own five-minute boundary', async t => {
+  const {session, calls, tick, complete, model} = timedFleet(t);
+  await complete(session.connect('DUSK'), 3);
+  tick(120_000);
+  await complete(session.refresh({kind: 'agent'}), 1);
+  const emptyContractAt = epoch + 2200;
+  assert.equal(model().oldest, emptyContractAt);
+  assert.equal(model().collections.contracts.at, emptyContractAt);
+  assert.equal(model().collections.ships.at, epoch + 3300);
+  const view = describeFleet(model(), {}, Date.now());
+  assert.deepEqual(view.sources.map(v => [v.kind, v.at]), [
+    ['agent', Date.now()], ['contracts', emptyContractAt], ['ships', epoch + 3300]
+  ]);
+  tick(emptyContractAt + 299_999 - Date.now());
+  assert.equal(session.state().phase, 'Inspect');
+  tick(1);
+  assert.equal(session.state().phase, 'Stale');
+  assert.equal(model(), null);
+  assert.equal(await session.refresh({kind: 'agent'}), false);
+  assert.equal(calls.length, 6);
+});
+
+test('ST2B-R1 · mixed ages follow the contributing page or detail in both directions', async t => {
+  const {session, calls, tick, complete, model} = timedFleet(t);
+  await complete(session.connect('DAWN'), 5);
+  const initial = model();
+  tick(60_000);
+  await complete(session.refresh({kind: 'agent'}), 1);
+  assert.equal(model().oldest, epoch + 2200);
+  tick(60_000);
+  await complete(session.refresh({kind: 'ship', ship: 'DAWN-1'}), 1);
+  const detail = model().ships[0].source;
+  assert.equal(detail.at, Date.now());
+  assert.deepEqual(model().collections, initial.collections);
+  const view = selection => describeFleet(model(), selection, Date.now());
+  const home = view({});
+  assert.deepEqual(home.edges.find(e => e.label === 'DAWN-1').sources, [detail]);
+  const forge = initial.contracts[0];
+  const compare = () => view({contractId: forge.id, lineId: forge.lines[0].id});
+  assert.deepEqual(compare().edges[0].sources, [forge.source, detail]);
+  assert.deepEqual(compare().edges[3].sources, [forge.source, initial.ships[3].source]);
+  assert.deepEqual(view({shipId: 'DAWN-1'}).edges[0].sources, [forge.source, detail]);
+  tick(60_000);
+  await complete(session.refresh({kind: 'contracts'}), 2);
+  assert.equal(model().oldest, epoch + 4400);
+  assert.equal(model().collections.contracts.at, Date.now() - 1100);
+  assert.deepEqual(compare().edges[0].sources, [model().contracts[0].source, detail]);
+  assert.equal(calls.length, 13);
+});
+
+test('ST2B-R1 · refreshing the only ship does not redetermine fleet membership', async t => {
+  const {session, tick, complete, model} = timedFleet(t, ({body}, q) => {
+    if (q.kind === 'ships') {
+      body.data.length = body.meta.total = 1;
+    }
+  });
+  await complete(session.connect('DAWN'), 4);
+  tick(30_000);
+  await complete(session.refresh({kind: 'agent'}), 1);
+  await complete(session.refresh({kind: 'contracts'}), 3);
+  await complete(session.refresh({kind: 'ship', ship: 'DAWN-1'}), 2);
+  assert.equal(model().oldest, epoch + 4400);
+  assert.equal(model().collections.ships.at, epoch + 4400);
+  await complete(session.refresh({kind: 'ships'}), 2);
+  assert.equal(model().collections.ships.at, Date.now());
+  assert.equal(model().oldest, model().agent.source.at);
+});
+
+test('ST2B-R1 · full refresh starts 1 ms before expiry and atomically replaces the old snapshot', async t => {
+  const {session, tick, complete, model} = timedFleet(t);
+  await complete(session.connect('DAWN'), 5);
+  tick(model().oldest + 299_999 - Date.now());
+  assert.equal(session.state().phase, 'Inspect');
+  const started = Date.now();
+  const pending = session.refresh();
+  tick(1);
+  const during = session.state();
+  await complete(pending, 5);
+  assert.equal(during.model, null);
+  assert.equal(session.state().phase, 'Inspect');
+  assert.ok(model().oldest > started);
+  assert.equal(model().ships.length, 4);
+  assert.equal(model().contracts.length, 3);
+});
+
+test('ST2B-R2 · 10 slots cannot cover 18 even when inventory is unknown, in either direction', async () => {
+  const {session} = rig(({body}, q) => {
+    if (q.kind === 'ships' && q.page === 2) body.data[1].cargo.capacity = 10;
+  });
+  assert.ok(await session.connect('DAWN'));
+  const {model} = session.state();
+  const job = model.contracts[0], line = job.lines[0], ship = model.ships[3];
+  const result = assess(job, line, ship, epoch);
+  assert.equal(result.status, 'Blocked');
+  assert.match(result.blockers.join(' '), /10.*18/);
+  assert.match(result.unknowns.join(' '), /Cargo unknown/);
+  const view = selection => describeFleet(model, selection, epoch);
+  const fromLine = view({contractId: job.id, lineId: line.id}).edges.find(e => e.label === ship.id);
+  const fromShip = view({shipId: ship.id}).edges.find(e => e.target.lineId === line.id);
+  for (const edge of [fromLine, fromShip]) {
+    assert.equal(edge.state, 'Blocked');
+    assert.match(edge.hint, /10.*18.*Cargo unknown/);
+    assert.equal(view(edge.target).verdict, 'Blocked');
+    assert.match(view(edge.target).facts.join(' '), /10.*18.*Cargo unknown/);
+  }
+  assert.equal(assess(job, line, {...ship, capacity: 18}, epoch).status, 'Unknown');
+});
+
+test('ST2B-R1 · full replacement still enforces reset and session expiry, partial reads cannot revive old evidence', async t => {
+  const {session, tick, complete, model} = timedFleet(t, ({body}, q) => {
+    if (q.kind === 'status' && Date.now() < epoch + 60_000)
+      body.serverResets.next = new Date(epoch + 60_000).toISOString();
+  });
+  await complete(session.connect('DUSK'), 3);
+  tick(epoch + 59_999 - Date.now());
+  const reset = session.refresh();
+  tick(1);
+  assert.equal(session.state().phase, 'Reset');
+  assert.equal(await reset, false);
+
+  tick(1100); // Reconnection shares the previous dispatch budget.
+  const start = Date.now();
+  await complete(session.connect('DUSK'), 3);
+  tick(model().oldest + 299_999 - Date.now());
+  const partial = session.refresh({kind: 'agent'});
+  tick(1);
+  assert.equal(session.state().phase, 'Stale');
+  assert.equal(await partial, false);
+  assert.equal(model(), null);
+
+  tick(start + 899_999 - Date.now());
+  const expired = session.refresh();
+  tick(1);
+  assert.equal(session.state().phase, 'Expired');
+  assert.equal(await expired, false);
+  assert.equal(model(), null);
+});
