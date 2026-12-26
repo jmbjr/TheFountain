@@ -36,6 +36,7 @@ export async function galaxyJourney(browser,home,touch,t) {
     await page.getByText(/Full coverage · 7,048 \/ 7,048/).waitFor();
     t.diagnostic('Synthetic '+(touch?'touch':'keyboard')+' · '+gzipSync(source).length+' gzip bytes · '+Math.round(performance.now()-start)+' ms landing to full index · '+calls.length+' API GET');
     assert.deepEqual(calls,['']);
+    assert.ok(await page.locator('#wide').isHidden() && await page.locator('#retry-map').isHidden());
     const canvas=page.locator('.galaxy-plot'), frame=page.locator('.galaxy-plot + p');
     const heading=page.locator('.galaxy .map-detail h3');
     assert.equal(await heading.textContent(),'X1-ARC');
