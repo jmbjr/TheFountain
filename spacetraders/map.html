@@ -11,12 +11,15 @@
 </head>
 <body><main>
   <nav><a href="./">← SpaceTraders</a><span>Public universe</span></nav>
-  <h1>System chart</h1>
+  <h1>Star charts</h1>
   <button id="wide" type="button">Explore galaxy</button>
-  <form class="map-search">
+  <details id="lookup" open>
+    <summary>Find a system or waypoint</summary>
+    <form class="map-search">
     <label>System or waypoint symbol <input id="symbol" required maxlength="46" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <button class="primary" type="submit" disabled>Locate on map</button>
-  </form>
+    </form>
+  </details>
   <p id="map-status" role="status"></p>
   <button id="retry-map" type="button" hidden>Retry chart</button>
   <div id="map"></div>

@@ -7,6 +7,8 @@ const field = document.querySelector('#symbol');
 const note = document.querySelector('#map-status');
 const host = document.querySelector('#map');
 const retry = document.querySelector('#retry-map');
+const wide = document.querySelector('#wide');
+const lookup = document.querySelector('#lookup');
 let startWide = false;
 let active, symbol, reset, view, generation = 0;
 function pause() {
@@ -21,6 +23,8 @@ function forget() {
   symbol = reset = view = undefined;
   startWide = false;
   field.value = '';
+  wide.hidden = false;
+  lookup.open = true;
   retry.hidden = true;
 }
 async function open() {
@@ -63,6 +67,7 @@ document.querySelector('form').onsubmit = e => {
   }
   if (startWide || next !== symbol) { pause(); view = reset = undefined; }
   startWide = false;
+  wide.hidden = false;
   symbol = next;
   open();
 };
@@ -77,8 +82,10 @@ if (initial && systemReference(initial)) { field.value = symbol = initial; open(
 function openGalaxy() {
   forget();
   startWide = true;
+  lookup.open = false;
+  wide.hidden = true;
   open();
 }
 retry.onclick = open;
-document.querySelector('#wide').onclick = openGalaxy;
+wide.onclick = openGalaxy;
 if (!initial && new URLSearchParams(location.search).get('scale') === 'galaxy') openGalaxy();

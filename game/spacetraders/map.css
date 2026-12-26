@@ -21,3 +21,4 @@
 .galaxy .map-detail button+button {margin-left:.3rem}
 .galaxy input[type=file] {display:block;max-width:100%;padding:.6rem 0}
 .galaxy button {touch-action:manipulation}
+#lookup summary {min-height:44px;padding:.65rem 0;cursor:pointer}

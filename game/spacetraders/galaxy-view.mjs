@@ -45,9 +45,11 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     const evidence = [];
     for (const w of snapshot.details.values()) {
       const market = snapshot.markets.get(w.symbol);
-      if (marketplace(w)) evidence.push('Marketplace · '+w.symbol+' · '+stamp(w.at));
-      for (const role of roles(w,market,context.good ?? 'IRON_ORE'))
-        evidence.push(role+' · '+w.symbol+' · '+stamp(market?.at ?? w.at));
+      if (marketplace(w)) evidence.push('Marketplace · '+w.symbol+' · '+observed(w.at));
+      for (const role of roles(w,market,context.good ?? 'IRON_ORE')) {
+        const at=/export|exchange|demand/.test(role) ? market.at : w.at;
+        evidence.push(role+' · '+w.symbol+' · '+observed(at));
+      }
     }
     if (evidence.length) leads.set(id,evidence);
     const f = snapshot.factionEvidence;
@@ -63,7 +65,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   let trail = [...(view.trail ?? [])], filter = view.filter ?? '';
   let hqSystems = new Set([...factions.values()].map(f=>f.hq));
   let busy = false, closed = false, drag, pending, message = '';
-  let indexSource = view.indexSource, loadId = 0;
+  let indexSource = view.indexSource, loadId = 0, waiting = 0;
   const fingers = new Map();
   let pinch;
   let nextCheck = Math.min(status.at, context.fleetAt ?? status.at)+fresh;
@@ -123,7 +125,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   }
   function paint() {
     const {w,h} = size();
-    if (!w || !h) return;
+    if (w <= 36 || h <= 36) return;
     const dpr = Math.min(2,window.devicePixelRatio || 1);
     const width = Math.round(w*dpr), height = Math.round(h*dpr);
     if (plot.width !== width || plot.height !== height) { plot.width=width; plot.height=height; }
@@ -279,7 +281,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     const s=stars.get(selected);
     if (s) {
       const tags=[s.symbol===shipId?(transit?'Observed route endpoint':'Selected ship'):null,s.symbol===home?'Personal HQ':null,
-        targets.has(s.symbol)?'Delivery target':null,...[...factions].filter(([,f])=>f.hq===s.symbol).map(([f])=>f+' faction HQ')].filter(Boolean);
+        targets.has(s.symbol)?'Delivery target':null,...[...factions].filter(([,f])=>f.hq===s.symbol).map(([f,evidence])=>f+' faction HQ · '+observed(evidence.at))].filter(Boolean);
       detail.append(node('h3',s.symbol),node('p',[pretty(s.type),'('+s.x+', '+s.y+')',...tags].join(' · ')));
       if (origin && origin.symbol!==s.symbol) detail.append(node('p',separation(origin,s)+' from '+origin.symbol));
       detail.append(action('Zoom to neighborhood',()=>region(s,Math.max(8,camera.zoom*2))),action('Enter system chart',()=>enter(s.symbol)));
@@ -335,7 +337,8 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       message='Faction HQ observations '+stamp(result.at)+' · page 1 of '+result.pages+'.';
     })));
     for (const b of reads.children) b.disabled=busy || client.wait()>0;
-    notice.textContent=client.wait()?'Reads paused · retry in '+client.wait()+'s.':message;
+    waiting=client.wait();
+    notice.textContent=waiting?'Reads paused · retry in '+waiting+'s.':message;
     paint();
     if (focusName && !focused.isConnected) [...root.querySelectorAll('button')].find(b=>b.textContent===focusName)?.focus({preventScroll:true});
   }
@@ -381,7 +384,6 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   let recheck = false;
   function renew() { recheck=true; refresh(); }
   const resize=new ResizeObserver(paint); resize.observe(plot);
-  let waiting=0;
   const timer=setInterval(()=>{
     if (!alive()) return;
     const wait=client.wait();
