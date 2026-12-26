@@ -1,6 +1,10 @@
 import {personalSession} from './session.mjs';
 import {describeFleet} from '../fleet.mjs';
 
+import {publicClient} from '../../../spacetraders/public.mjs';
+import {systemReference} from '../universe.mjs';
+import {systemMap} from '../system-map.mjs';
+
 const origin = 'https://thefountain-fleet.pages.dev';
 
 function element(tag, text) {
@@ -43,6 +47,25 @@ async function start() {
       return fetch(url, options);
     }
     const session = personalSession({send, budget});
+    const publicReads = publicClient((url, options) => {
+      if (!session.state().model) throw new Error('Map unavailable');
+      return send(url, options);
+    }, Date.now, undefined, budget);
+    let mapRoute, atlas, mapView, mapSystem;
+    function unmount() {
+      if (atlas) mapView = atlas.snapshot();
+      atlas?.close();
+      atlas = null;
+    }
+    function leaveMap() {
+      unmount();
+      mapRoute = mapView = mapSystem = null;
+    }
+    function openMap(route) {
+      leaveMap();
+      mapRoute = route;
+      render();
+    }
     const note = element('p', '');
     note.setAttribute('role', 'status');
     const panel = element('section', '');
@@ -52,7 +75,50 @@ async function start() {
     let nextDeadline = Infinity;
     const clearField = () => { if (field) field.value = ''; field = null; };
     async function run(operation) { render(); await operation; render(); }
+    function renewMap() {
+      unmount();
+      void run(session.refresh());
+    }
+    function drawMap(model) {
+      const ship = model.ships.find(s => s.id === mapRoute.shipId);
+      const job = model.contracts.find(j => j.id === mapRoute.contractId);
+      const line = job?.lines.find(l => l.id === mapRoute.lineId);
+      panel.append(button('Back to inspection', () => { leaveMap(); render(); }));
+      if ((mapRoute.shipId && !ship) || (mapRoute.lineId && !line)) {
+        panel.append(element('p','Selection absent from current fleet observations.'));
+        return;
+      }
+      const anchor = mapRoute.destination ? line?.destination : ship?.place;
+      if (!anchor) return;
+      const system = systemReference(anchor);
+      if (mapSystem !== system) mapView = null;
+      mapSystem = system;
+      const ships = element('label','Compare from ship ');
+      const select = element('select','');
+      select.append(new Option('Choose ship',''));
+      for (const s of model.ships) select.append(new Option(s.id,s.id));
+      select.value = ship?.id ?? '';
+      select.onchange = () => {
+        const next = model.ships.find(s => s.id === select.value);
+        if (!next) { select.value = mapRoute.shipId ?? ''; return; }
+        if (systemReference(next.place) === system) {
+          mapRoute = {...mapRoute,shipId:next.id};
+          atlas.compare(next);
+        } else openMap({...mapRoute,shipId:next.id,destination:false});
+      };
+      ships.append(select);
+      panel.append(ships);
+      const holder = element('div','');
+      panel.append(holder);
+      const targets = line ? [line.destination] : [...new Set(model.contracts.flatMap(j =>
+        j.lines.filter(l => l.remaining && systemReference(l.destination)===system).map(l=>l.destination)))];
+      atlas = systemMap(holder, {client:publicReads, status:model.status, symbol:anchor,
+        context:{ship, ships:model.ships, targets, home:model.agent.headquarters, faction:model.agent.faction,
+          good:line?.good, fleetAt:model.oldest}, view:mapView ?? {}, refresh:renewMap,
+        valid:() => session.state().model === model});
+    }
     function render() {
+      unmount();
       clearField();
       const {phase, model, connected} = session.state();
       last = phase;
@@ -61,7 +127,7 @@ async function start() {
       note.textContent = phase;
       panel.replaceChildren();
       leave.hidden = !connected;
-      if (!connected) trail = [];
+      if (!connected) { trail = []; leaveMap(); }
       if (document.hidden) return;
       if (!connected) {
         const paused = Math.ceil((budget.get() - Date.now()) / 1000);
@@ -91,6 +157,7 @@ async function start() {
           catch { value = ''; session.disconnect(); render(); }
         }));
       } else if (model) {
+        if (mapRoute) { drawMap(model); return; }
         const selection = trail.at(-1) ?? {};
         const now = Date.now();
         const view = describeFleet(model, selection, now);
@@ -102,6 +169,8 @@ async function start() {
         const label = edge => [edge.label, edge.state, edge.hint].filter(Boolean).join(' · ');
         const edges = view.edges.map(edge => button(label(edge),
           () => { trail = [...trail.slice(-19), edge.target]; render(); }));
+        if (selection.shipId) panel.append(button('Locate ship on map', () => openMap({...selection,destination:false})));
+        if (selection.lineId) panel.append(button('Map delivery destination', () => openMap({...selection,destination:true})));
         panel.append(...edges);
         const upcoming = at => Math.min(...model.contracts.map(job => job.deadline).filter(due => due > at));
         nextDeadline = upcoming(now);
@@ -133,12 +202,16 @@ async function start() {
     navigator.serviceWorker.addEventListener('controllerchange', closeOnNavigation, {once: true});
     document.addEventListener('visibilitychange', visibility);
     const clock = setInterval(() => {
-      if (session.state().phase !== last) render();
+      if (session.state().phase !== last) {
+        if (mapRoute && session.state().phase === 'Refresh required' && !document.hidden) renewMap();
+        else render();
+      }
       else if (Date.now() >= nextDeadline) updateTimedView?.(Date.now());
     }, 250);
     render();
     await new Promise(resolve => window.addEventListener('pagehide', () => {
       // Clear before a mobile browser freezes the page in its back/forward cache.
+      leaveMap();
       clearInterval(clock);
       updateTimedView = null;
       document.removeEventListener('visibilitychange', visibility);

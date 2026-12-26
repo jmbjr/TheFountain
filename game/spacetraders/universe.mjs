@@ -32,10 +32,18 @@ function point(item, system, detailed) {
   valid(waypointId(item?.symbol, system) && code(item.type) &&
     Number.isSafeInteger(item.x) && Number.isSafeInteger(item.y));
   const {symbol, type, x, y} = item;
-  if (!detailed) return {symbol, type, x, y};
+  const related = ref => {
+    valid(waypointId(ref, system));
+    return ref;
+  };
+  const orbitals = item.orbitals == null ? null :
+    unique(item.orbitals, o => ({symbol: related(o.symbol)})).map(o => o.symbol);
+  const position = {symbol, type, x, y, orbitals,
+    orbits: item.orbits == null ? null : related(item.orbits)};
+  if (!detailed) return position;
   valid(item.systemSymbol === system);
   const traits = item.traits == null ? null : unique(item.traits, identifier).map(t => t.symbol);
-  return {symbol, type, x, y, traits, faction: item.faction == null ? null : identifier(item.faction).symbol};
+  return {...position, traits, faction: item.faction == null ? null : identifier(item.faction).symbol};
 }
 export const marketplace = w => w.traits?.includes('MARKETPLACE') === true;
 
@@ -48,7 +56,9 @@ export function observe(query, body, at, reset) {
     valid(version === 'v2.3.0' && typeof resetDate === 'string' && /^\d{4}-\d\d-\d\d$/.test(resetDate)
       && new Date(resetDate).toISOString().slice(0, 10) === resetDate &&
       Date.parse(resetDate) <= at && next > at);
-    return {kind, at, reset: resetDate, version, next};
+    const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+    return {kind, at, reset: resetDate, version, next,
+      systems: count(body.stats?.systems), waypoints: count(body.stats?.waypoints)};
   }
   valid(reset);
   const {data, meta} = body;
@@ -57,11 +67,12 @@ export function observe(query, body, at, reset) {
     valid(meta?.page === page && meta.limit === limit && Number.isSafeInteger(meta.total) && meta.total >= 0);
     const rows = unique(data, kind === 'factions' ? faction : item => point(item, system, true), limit);
     valid(rows.length === Math.min(limit, Math.max(0, meta.total - (page - 1) * limit)));
-    return {...source, system, rows, page, pages: Math.ceil(meta.total / limit)};
+    return {...source, system, rows, page, total: meta.total, pages: Math.ceil(meta.total / limit)};
   }
   if (kind === 'system') {
     valid(data?.symbol === system && code(data.type));
     return {...source, symbol: system, type: data.type,
+      x: Number.isSafeInteger(data.x) ? data.x : null, y: Number.isSafeInteger(data.y) ? data.y : null,
       waypoints: unique(data.waypoints, w => point(w, system, false))};
   }
   valid(kind === 'market' && data?.symbol === waypoint);

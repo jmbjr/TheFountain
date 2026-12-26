@@ -2,6 +2,8 @@
 
 **26 December 2026 · Integration Lead decision, recorded by Engineering.** [#234](https://github.com/jmbjr/TheFountain/issues/234) under the [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). The Lead selected Cloudflare Pages Direct Upload, personally deployed the scriptless check and authorized the read-only implementation for independent review. The permitted production root is `https://thefountain-fleet.pages.dev/`. The next approval concerns the exact candidate revision and operational controls. The historical recommendation below predates this decision.
 
+**Current release record.** [#239](https://github.com/jmbjr/TheFountain/pull/239) merged and the Lead deployed the four-file client and inspected a personal fleet, as recorded in [#234](https://github.com/jmbjr/TheFountain/issues/234). The checkpoint table below records the review at the time of that candidate. For the next candidate see the [ST2C handoff](../HANDOFF.md). The new chart performs the existing anonymous public reads inside the isolated build, under the same origin-wide request budget. The private GET allowlist, credential lifetime and release inventory still apply. The Lead owns the outstanding operational and physical-device evidence.
+
 ## Checkpoint A disposition
 
 | Boundary | Evidence and remaining decision |

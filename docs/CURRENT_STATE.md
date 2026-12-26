@@ -1,10 +1,12 @@
 # TheFountain — current state and fresh-session handoff
 
-## SpaceTraders · personal fleet candidate · 26 December 2026
+## SpaceTraders · decide where to fly · 26 December 2026
 
-The Integration Lead selected Cloudflare Pages Direct Upload and deployed the isolated three-file hosting check. #238 merged as `611a8ff854521dc5841217e3b9f1b212788543a7`; main at resync `2576cddfb00135937a7a5f03cd56fdcf732e753a`. Entry/404 bytes and required headers passed independent curl verification. The Lead supplied four production-Origin OPTIONS 204 passes at 08:50:22 UTC. The portal still offers the demo, public explorer and sample. [#234](https://github.com/jmbjr/TheFountain/issues/234) · [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
+**Accepted on main.** [#239](https://github.com/jmbjr/TheFountain/pull/239) merged as `6515893729c0932647d5acc68750b4ce01442c9d`. [#234](https://github.com/jmbjr/TheFountain/issues/234) records isolated deployment and the Integration Lead's successful initial personal inspection. Remaining Checkpoint A/C evidence stays with the Lead. The anonymous explorer, sample and First Delivery retain separate acceptance records.
 
-The Lead authorized the read-only candidate on `engineering/i234-personal-fleet`. [Game handoff](../game/spacetraders/HANDOFF.md) and [Checkpoint A decisions](../game/spacetraders/docs/fleet-security.md#checkpoint-a-disposition) give the evidence, adapter limits and owner-only gaps. Independent exact-head review is next. Hosting/logging confirmation can proceed in parallel. Deployment of a credential-handling revision and an authenticated phone test each require separate approval. Earlier checkpoints below are historical.
+**Current priority.** The Lead commissioned [#240](https://github.com/jmbjr/TheFountain/issues/240) from main `97a4fd3ec21772b1fef7245face48c122f54999c`. The candidate on `engineering/i240-system-map` adds read-only spatial orientation from fleet and public lookup. [Game handoff](../game/spacetraders/HANDOFF.md) gives the phone journey, evidence, limits and release procedure. [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). DODGE master was `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07`; the conformance pin remains `978700d8c2887f65a60930f9e0f2ac8f8963d2f9`.
+
+**Next owner.** Independent Engineering reviewer tests the exact #240 draft head. After acceptance, the Integration Lead controls merge, the separate isolated upload and human phone verification. First flight remains parked. Earlier dated checkpoints below are historical.
 
 ## SpaceTraders · Real fleet connection, Checkpoint A · 25 December 2026 Pacific
 

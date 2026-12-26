@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.spacetraders.io/v2/; base-uri 'none'; form-action 'none'">
+  <title>System chart · SpaceTraders</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="../game/spacetraders/map.css">
+  <script type="module" src="./map.mjs"></script>
+</head>
+<body><main>
+  <nav><a href="./">← SpaceTraders</a><span>Public universe</span></nav>
+  <h1>System chart</h1>
+  <form class="map-search">
+    <label>System or waypoint symbol <input id="symbol" required maxlength="42" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button class="primary" type="submit">Locate on map</button>
+  </form>
+  <p id="map-status" role="status"></p>
+  <div id="map"></div>
+</main></body></html>

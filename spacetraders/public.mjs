@@ -29,7 +29,7 @@ function retryAt(headers, now) {
 
 // One foreground investigation. Replace obsolete work instead of building a queue.
 export function publicClient(send = globalThis.fetch, clock = Date.now,
-  sleep = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), budget) {
   let active, next = 0, blocked = 0, reason;
   const wait = () => Math.max(0, Math.ceil((blocked - clock()) / 1000));
   const cancel = () => {
@@ -40,10 +40,14 @@ export function publicClient(send = globalThis.fetch, clock = Date.now,
     const {signal} = controller;
     // Reject attempts made during a hold. Never schedule them for later.
     if (blocked > clock()) throw new Error('Rate limited');
-    if (next > clock()) await sleep(next - clock());
+    const due = Math.max(next, budget?.get() ?? 0);
+    if (due - clock() > 1100) throw new Error('Reads paused');
+    if (due > clock()) await sleep(due - clock());
     signal.throwIfAborted();
     if (blocked > clock()) throw new Error('Rate limited');
+    if (budget && budget.get() > Math.max(clock(), due)) throw new Error('Reads paused');
     next = clock() + 1100;
+    budget?.set(next);
     const timer = setTimeout(() => controller.abort(), 12_000);
     try {
       const response = await send(origin + path, {
@@ -58,6 +62,7 @@ export function publicClient(send = globalThis.fetch, clock = Date.now,
         if (until > blocked) {
           blocked = until;
           reason = response.status;
+          budget?.set(Math.max(budget.get(), until));
         }
       }
       if (response.status !== 200 || response.redirected) throw new Error('Read unavailable');

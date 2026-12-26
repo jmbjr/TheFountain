@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game/spacetraders"
 # A fixed dependency graph of local named imports. No packages, network or eval.
-SOURCES = ("observations.mjs", "universe.mjs", "fleet.mjs", "personal/session.mjs", "personal/screen.mjs")
+SOURCES = ("observations.mjs", "universe.mjs", "fleet.mjs", "../../spacetraders/public.mjs",
+           "atlas.mjs", "system-map.mjs", "personal/session.mjs", "personal/screen.mjs")
 IMPORT = re.compile(r"^import \{([\w, ]+)\} from '([.\/\w-]+\.mjs)';$", re.M)
 EXPORT = re.compile(r"^export (?:function|const) (\w+)", re.M)
 STYLE = """*{box-sizing:border-box}
@@ -19,7 +20,7 @@ label,input,button,a{display:block;margin:.75rem 0}
 a{color:#8fe7cc}button,input{width:100%;padding:.85rem;font:inherit;border-radius:.4rem}
 button{background:#1b3843;color:white;border:1px solid #61928c;text-align:left}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffe18a}
-[hidden]{display:none}"""
+[hidden]{display:none}""" + (GAME / "map.css").read_text()
 
 
 def bundle():

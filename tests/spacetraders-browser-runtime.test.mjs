@@ -21,6 +21,8 @@ const assets = [
   'game/spacetraders/sidecars/observations.json', 'game/spacetraders/dodge/first-delivery.json',
   'game/spacetraders/scenarios/first-delivery/scenario.json'
 ];
+const mapAssets = ['game/spacetraders/map.css','game/spacetraders/atlas.mjs','game/spacetraders/system-map.mjs',
+  'spacetraders/map.mjs','spacetraders/map.html'];
 const index = path => path.endsWith('/') ? path + 'index.html' : path;
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const types = {'.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mjs': 'text/javascript'};
@@ -70,7 +72,7 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     const path = index(new URL(req.url, 'http://localhost').pathname);
     const file = path.slice(prefix.length);
     if (req.method !== 'GET' || !path.startsWith(prefix) ||
-        ![...assets, ...fleetAssets, ...existing.map(index)].includes(file)) {
+        ![...assets, ...fleetAssets, ...mapAssets, ...existing.map(index)].includes(file)) {
       res.writeHead(404).end();
       return;
     }
@@ -81,6 +83,67 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   t.after(() => server.close());
   const origin = 'http://127.0.0.1:' + server.address().port;
   const home = origin + prefix;
+
+  await t.test('public symbol lookup, partial chart, keyboard selection and reset on resume', async () => {
+    const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+    try {
+      const page = await context.newPage();
+      await page.clock.setFixedTime(epoch);
+      const routes = splitMarkets(), calls = [];
+      let deny = 0, unavailable = false, changed = false;
+      await context.route('**/*', route => {
+        const req = route.request(), url = req.url();
+        if (url.startsWith(home)) return route.continue();
+        const api = 'https://api.spacetraders.io/v2/', path = url.slice(api.length);
+        if (!url.startsWith(api) || req.method() !== 'GET' || req.headers().authorization ||
+            req.headers().cookie || !routes.has(path)) { deny++; return route.abort(); }
+        calls.push(path);
+        const body = !path && changed ? {...status,resetDate:'2029-12-31'} : routes.get(path);
+        return route.fulfill({status:unavailable ? 503 : 200, contentType:'application/json',
+          headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
+      });
+      await page.goto(home+'spacetraders/');
+      await page.getByRole('link',{name:/Find a system/}).tap();
+      await page.getByLabel('System or waypoint symbol').fill('q1-lamp-b');
+      await page.getByRole('button',{name:'Locate on map'}).press('Enter');
+      await page.getByText(/21 mapped here · 20 detailed/).waitFor();
+      unavailable = true;
+      await page.getByRole('button',{name:'Load more waypoint details'}).press('Enter');
+      await page.getByText(/Read incomplete/).waitFor();
+      unavailable = false;
+      await page.getByRole('button',{name:'Load more waypoint details'}).press('Enter');
+      await page.getByText(/21 mapped here · 21 detailed/).waitFor();
+      await page.getByRole('button',{name:'Inspect local group'}).press('Enter');
+      await page.getByRole('button',{name:'Q1-LAMP-A',exact:true}).press('Enter');
+      await page.getByRole('heading',{name:'Q1-LAMP-A',exact:true}).waitFor();
+      const chart = page.getByRole('group',{name:/System chart/});
+      await chart.focus();
+      await chart.press('ArrowLeft');
+      const passive = page.waitForResponse(r => r.url().endsWith('/waypoints?page=2&limit=20'));
+      await page.clock.setFixedTime(epoch+121000);
+      await passive;
+      await page.getByText(/21 mapped here · 21 detailed/).waitFor();
+      assert.equal(calls.filter(p => p === '').length,2);
+      // Simulate mobile visibility transitions without recording any session.
+      await page.evaluate(() => {
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      assert.equal(await page.locator('.map-plot').count(),0);
+      const paused = calls.length;
+      await page.clock.setFixedTime(epoch+250000);
+      assert.equal(calls.length,paused);
+      changed=true;
+      await page.evaluate(() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await page.getByText('Universe reset · choose a new location.').waitFor();
+      assert.equal(await page.getByLabel('System or waypoint symbol').inputValue(),'');
+      assert.equal(await page.locator('.map-plot').count(),0);
+      assert.equal(deny,0);
+    } finally { await context.close(); }
+  });
 
   await t.test('native CORS preflight on two loopback origins', async () => {
     // Only these loopback fixtures participate. Never point this browser fetch at the API.
