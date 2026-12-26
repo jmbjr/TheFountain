@@ -3,7 +3,9 @@ import {describeFleet} from '../fleet.mjs';
 
 import {publicClient} from '../../../spacetraders/public.mjs';
 import {systemReference} from '../universe.mjs';
-import {systemMap} from '../system-map.mjs';
+import {explorationMap} from '../exploration-map.mjs';
+
+import {resetIndex} from '../reset-index.mjs';
 
 const origin = 'https://thefountain-fleet.pages.dev';
 
@@ -112,8 +114,8 @@ async function start() {
       const holder = element('div','');
       panel.append(holder);
       const targets = line ? [line.destination] : [...new Set(model.contracts.flatMap(j =>
-        j.lines.filter(l => l.remaining && systemReference(l.destination)===system).map(l=>l.destination)))];
-      atlas = systemMap(holder, {client:publicReads, status:model.status, symbol:anchor,
+        j.lines.filter(l => l.remaining).map(l=>l.destination)))];
+      atlas = explorationMap(holder, {client:publicReads, getIndex:()=>resetIndex, status:model.status, symbol:anchor,
         context:{ship, ships:model.ships, targets, home:model.agent.headquarters, faction:model.agent.faction,
           good:line?.good, fleetAt:model.oldest}, view:mapView ?? {}, refresh:renewMap,
         valid:() => session.state().model === model});

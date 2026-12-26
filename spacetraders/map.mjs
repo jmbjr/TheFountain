@@ -1,11 +1,13 @@
 import {publicClient} from './public.mjs';
 import {systemReference} from '../game/spacetraders/universe.mjs';
-import {systemMap} from '../game/spacetraders/system-map.mjs';
+import {explorationMap} from '../game/spacetraders/exploration-map.mjs';
 
 const client = publicClient();
 const field = document.querySelector('#symbol');
 const note = document.querySelector('#map-status');
 const host = document.querySelector('#map');
+const retry = document.querySelector('#retry-map');
+let startWide = false;
 let active, symbol, reset, view, generation = 0;
 function pause() {
   generation++;
@@ -17,12 +19,15 @@ function pause() {
 function forget() {
   pause();
   symbol = reset = view = undefined;
+  startWide = false;
   field.value = '';
+  retry.hidden = true;
 }
 async function open() {
   pause();
-  if (document.hidden || !symbol) return;
+  if (document.hidden || (!symbol && !startWide)) return;
   const current = generation;
+  retry.hidden = true;
   note.textContent = 'Checking current universe…';
   try {
     const status = await client.read({kind:'status'});
@@ -34,7 +39,8 @@ async function open() {
     }
     reset = status.reset;
     note.textContent = '';
-    active = systemMap(host, {client, status, symbol, view, refresh:open,
+    active = explorationMap(host, {client, status, symbol, startWide, view, refresh:open,
+      getIndex:async()=> (await import('../game/spacetraders/reset-index.mjs')).resetIndex,
       valid:() => {
         if (Date.now() < status.next) return true;
         forget();
@@ -42,8 +48,10 @@ async function open() {
         return false;
       }});
   } catch {
-    if (current === generation) note.textContent = client.wait()
-      ? 'Reads paused · retry in '+client.wait()+'s.' : 'Public data unavailable · retry Locate on map.';
+    if (current === generation) {
+      note.textContent = client.wait() ? 'Reads paused · retry in '+client.wait()+'s.' : 'Current universe unavailable · retry the chart.';
+      retry.hidden = false;
+    }
   }
 }
 document.querySelector('form').onsubmit = e => {
@@ -53,7 +61,8 @@ document.querySelector('form').onsubmit = e => {
     note.textContent = 'Enter a system (sector-system) or waypoint (sector-system-site).';
     return;
   }
-  if (next !== symbol) { pause(); view = reset = undefined; }
+  if (startWide || next !== symbol) { pause(); view = reset = undefined; }
+  startWide = false;
   symbol = next;
   open();
 };
@@ -64,3 +73,12 @@ window.addEventListener('pagehide', pause);
 window.addEventListener('pageshow', e => { if (e.persisted) open(); });
 const initial = new URLSearchParams(location.search).get('place');
 if (initial && systemReference(initial)) { field.value = symbol = initial; open(); }
+
+function openGalaxy() {
+  forget();
+  startWide = true;
+  open();
+}
+retry.onclick = open;
+document.querySelector('#wide').onclick = openGalaxy;
+if (!initial && new URLSearchParams(location.search).get('scale') === 'galaxy') openGalaxy();

@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {sample} from '../game/spacetraders/sidecars/fleet-sample.mjs';
 import {fixtureReply} from '../spacetraders/fleet-session.mjs';
+import {syntheticIndex, addNeighbor} from './galaxy-fixture.mjs';
 import {orientationRoutes} from './spacetraders-public-fixture.mjs';
 import {inspect} from './fleet-evidence.mjs';
 
@@ -31,6 +32,10 @@ export async function inspectPersonalFleet(browser) {
     const deadline = Date.now() + 120_000;
     fixture.contracts[0].terms.deadline = new Date(deadline).toISOString();
     const mapReads = orientationRoutes();
+    addNeighbor(mapReads);
+    const galaxy=syntheticIndex(fixture.status.resetDate,Date.now(),3500);
+    mapReads.set('systems?page=1&limit=20',{meta:{page:1,limit:20,total:3500},
+      data:galaxy.stars.slice(0,20).map(([symbol,x,y,type])=>({symbol,x,y,type}))});
     fixture.status.stats = {systems:3500,waypoints:80000};
     let empty = false, apiReads = 0, publicReads = 0, holdChart = false;
     let releaseChart;
@@ -104,6 +109,28 @@ export async function inspectPersonalFleet(browser) {
     await see('10 units from ship');
     await click('Back one place');
     await page.getByRole('heading',{name:'X1-ARC-B',exact:true}).waitFor();
+    stage = 'ship to galaxy and neighboring system';
+    await click('Zoom out to galaxy');
+    await see('20 / 3,500 systems');
+    await page.getByLabel('Open reset index').setInputFiles({name:'fixture.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(galaxy))});
+    await see('Full coverage');
+    await see('▲ DAWN-1 · X1-ARC-A');
+    await click('Zoom to neighborhood');
+    await click(/^X1-NEAR · /);
+    await see('Gate connections unknown');
+    const frame=await page.locator('.galaxy-plot + p').textContent();
+    await click('Enter system chart');
+    await see('1 mapped here · 1 detailed');
+    await click('Back to galaxy');
+    check(frame===await page.locator('.galaxy-plot + p').textContent());
+    await see('under construction');
+    await click('Check gate X1-NEAR-A');
+    await see('X1-NEAR-A → X1-AWAY-G');
+    await click('Return to ship');
+    await page.getByRole('heading',{name:'X1-ARC-A',exact:true}).waitFor();
+    await see('Faction HQ X1-AWAY');
+    stage = 'compare ships and refresh';
     const beforeSwitch = publicReads;
     await page.getByLabel('Compare from ship').selectOption('DAWN-2');
     await see('Selected ship DAWN-2');

@@ -8,11 +8,15 @@ function pathFor(query) {
   if (kind === 'status' && keys === 'kind') return '';
   if (kind === 'factions' && keys === 'kind,page' && paged)
     return 'factions?page=' + page + '&limit=' + pageSize.factions;
+  if (kind === 'systems' && keys === 'kind,page' && paged)
+    return 'systems?page=' + page + '&limit=' + pageSize.systems;
   if (systemId(system)) {
     const base = 'systems/' + system;
     if (kind === 'system' && keys === 'kind,system') return base;
     if (kind === 'waypoints' && keys === 'kind,page,system' && paged)
       return base + '/waypoints?page=' + page + '&limit=' + pageSize.waypoints;
+    if (kind === 'gate' && keys === 'kind,system,waypoint' && waypointId(waypoint, system))
+      return base + '/waypoints/' + waypoint + '/jump-gate';
     if (kind === 'market' && keys === 'kind,system,waypoint' && waypointId(waypoint, system))
       return base + '/waypoints/' + waypoint + '/market';
   }
