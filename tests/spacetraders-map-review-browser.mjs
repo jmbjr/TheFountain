@@ -70,7 +70,8 @@ export function denseTouches(browser,home) {
       for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']) {
         document.addEventListener(type,e => {
           window.touchSample.push([type,e.pointerType,e.pointerId,e.button,e.isPrimary,
-            e.target.tagName,Math.round(e.clientX),Math.round(e.clientY)]);
+            e.target.tagName,Math.round(e.clientX),Math.round(e.clientY),scrollY,
+            document.querySelector('.map-plot')?.getBoundingClientRect().y]);
           if (window.touchSample.length > 12) window.touchSample.shift();
         },true);
       }
@@ -85,6 +86,8 @@ export function denseTouches(browser,home) {
         return {x:point.x,y:point.y};
       });
       await page.touchscreen.tap(center.x,center.y);
+      // Wait for a committed DOM selection before comparing the identity; never retry a tap.
+      await page.locator('.map-detail h3').waitFor({timeout:1500}).catch(() => {});
       const [selected] = await page.locator('.map-detail h3').allTextContents();
       if (selected !== id) {
         const first = misses.length === 0;

@@ -93,9 +93,24 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     const move = {ArrowLeft:[-40,0], ArrowRight:[40,0], ArrowUp:[0,40], ArrowDown:[0,-40]}[e.key];
     if (move && chart) { e.preventDefault(); pan(...move); }
   };
+  function nearestWaypoint(clientX, clientY) {
+    const transform = plot.getScreenCTM();
+    if (!transform) return;
+    let closest, radius = 22; // CSS pixels; empty space outside the hit radius stays empty.
+    for (const {x, y, waypoint} of plotted) {
+      const screen = new DOMPoint(x, y).matrixTransform(transform);
+      const gap = Math.hypot(clientX-screen.x, clientY-screen.y);
+      if (gap < radius) { closest = waypoint; radius = gap; }
+    }
+    return closest;
+  }
   plot.onpointerdown = e => {
     if (!chart || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    drag = {x:e.clientX, y:e.clientY, id:e.pointerId, moved:false};
+    // Resolve against the geometry the player touched, before native focus or scrolling.
+    drag = {x:e.clientX, y:e.clientY, id:e.pointerId, moved:false,
+      target:nearestWaypoint(e.clientX, e.clientY)};
+    e.preventDefault();
+    plot.focus({preventScroll:true});
     plot.setPointerCapture(e.pointerId);
   };
   plot.onpointermove = e => {
@@ -108,20 +123,9 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
   };
   plot.onpointerup = e => {
     if (!drag || drag.id !== e.pointerId) return;
-    const start = drag;
-    const tapped = !drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 5;
+    const {x, y, target, moved} = drag;
     drag = null;
-    if (!tapped) return;
-    // Compare actual screen centers, including SVG scaling, borders and scrolling.
-    const transform = plot.getScreenCTM();
-    if (!transform) return;
-    let closest, radius = 22; // CSS pixels; empty space outside the hit radius stays empty.
-    for (const {x, y, waypoint} of plotted) {
-      const screen = new DOMPoint(x, y).matrixTransform(transform);
-      const gap = Math.hypot(start.x-screen.x, start.y-screen.y);
-      if (gap < radius) { closest = waypoint; radius = gap; }
-    }
-    if (closest) pick(closest);
+    if (target && !moved && Math.hypot(e.clientX-x, e.clientY-y) < 5) pick(target);
   };
   plot.onpointercancel = e => {
     if (drag?.id === e.pointerId) drag = null;
