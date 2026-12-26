@@ -88,7 +88,7 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
         req.headers['access-control-request-headers'], req.headers.authorization, req.headers.cookie]);
       res.writeHead(204, {
         'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET',
-        'Access-Control-Allow-Headers': req.url === '/allowed' ? 'Authorization' : '*'
+        'Access-Control-Allow-Headers': req.url === '/allowed' ? 'Authorization' : 'Content-Type'
       }).end();
     });
     api.listen(0, '127.0.0.1');
