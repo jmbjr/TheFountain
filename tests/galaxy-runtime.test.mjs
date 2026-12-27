@@ -47,3 +47,23 @@ test('public geometry and gate reads omit credentials, reject malformed evidence
   for (const extra of [{...query,waypoint:'X1-OTHER-G'},{...query,method:'GET'},{kind:'systems',page:11}])
     assert.throws(()=>client.read(extra,current.reset));
 });
+
+test('public typed filters preserve unknown, empty lists, zero, false and partial page evidence',async()=>{
+  const {matchStar}=await import('../game/spacetraders/galaxy-notebook.mjs');
+  const star={symbol:'X1-ARC',x:0,y:3,type:'RED_STAR'};
+  const waypoint={symbol:'X1-ARC-A',type:'MOON',x:0,y:2,orbitals:[],orbits:null};
+  const summary={kind:'system',waypointsKnown:true,waypoints:[waypoint],factions:[],name:null};
+  const details={kind:'waypoints',rows:[{...waypoint,construction:false,traits:null}]};
+  const rule=(field,value,op='=',observations=[summary,details])=>matchStar({field,value,op},star,observations);
+  assert.equal(rule('x',0,'≤'),'match');
+  assert.equal(rule('name','Sol'),'unknown');
+  assert.equal(rule('factions','X'),'miss');
+  assert.equal(rule('waypoint orbitals','X1-ARC-B'),'miss');
+  assert.equal(rule('waypoint orbits','X1-ARC-B'),'unknown');
+  assert.equal(rule('construction','false'),'match');
+  assert.equal(rule('trait','MARKETPLACE'),'unknown');
+  assert.equal(rule('construction','true','=',[summary]),'unknown');
+  assert.equal(rule('waypoint count',1,'≥'),'match');
+  assert.equal(rule('waypoint count',0,'=',[{...summary,waypointsKnown:false,waypoints:[]}]),'unknown');
+  assert.equal(rule('waypoint x',0),'match');
+});

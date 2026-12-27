@@ -83,7 +83,8 @@ export async function galaxyJourney(browser,home,touch,t) {
     await act('Whole galaxy');
     await page.getByRole('heading',{name:'Galaxy',exact:true}).waitFor();
     await page.getByLabel('Highlight').selectOption('NEUTRON_STAR');
-    await act('Refresh now'); await page.getByText(/Full coverage/).waitFor();
+    await act('Refresh now'); await page.waitForFunction(()=>document.querySelector('#map-status').textContent==='');
+    await page.getByText(/Full coverage/).waitFor();
     assert.equal(calls.filter(p=>!p).length,2);
     assert.ok(!calls.some(p=>p.startsWith('systems?')));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -131,6 +132,7 @@ export async function partialGalaxy(browser,home) {
     await page.getByRole('button',{name:'Retry chart'}).waitFor();
     outage=false;
     await page.getByRole('button',{name:'Retry chart'}).tap();
+    await page.waitForFunction(()=>document.querySelector('#map-status').textContent==='');
     await page.getByText(/Partial galaxy · 20 of/).waitFor();
     assert.equal(await page.locator('.galaxy-plot + p').textContent(),frame);
     const hidden=flag=>page.evaluate(value=>{

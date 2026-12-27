@@ -74,7 +74,8 @@ export async function inspectPersonalFleet(browser) {
     page.setDefaultTimeout(18000);
     page.on('console', m => diagnostics.push(m.text()));
     page.on('pageerror', e => diagnostics.push(e.message));
-    page.on('download', () => { denied++; });
+    let expectView=false;
+    page.on('download', () => { if (!expectView) denied++; });
     const see = text => page.getByText(text, {exact: false}).first().waitFor();
     const click = name => page.getByRole('button', {name, exact: typeof name === 'string'}).first().tap();
     async function connect() {
@@ -123,6 +124,25 @@ export async function inspectPersonalFleet(browser) {
     await selectIndex(chooser,galaxy);
     await see('Full coverage');
     await see('▲ DAWN-1 · X1-ARC-A');
+    stage = 'public galaxy during suspended private session';
+    const returning=page.getByLabel('Refresh when I return');
+    await returning.uncheck();
+    const beforeSuspend=[apiReads,publicReads];
+    await visibility(page,true); await visibility(page,false);
+    await see('Full coverage');
+    check(!await page.getByLabel('Compare from ship').count());
+    check(!(await page.locator('main').textContent()).includes('DAWN-1'));
+    await page.waitForTimeout(1200);
+    check(apiReads===beforeSuspend[0] && publicReads===beforeSuspend[1]);
+    expectView=true;
+    const saved=page.waitForEvent('download'); await click('Save galaxy view');
+    const json=await readFile(await (await saved).path(),'utf8'); expectView=false;
+    inspect([key,'DAWN-1','DAWN-2','FORGE','Authorization'],[json]);
+    check(JSON.parse(json).stars.length===3500);
+    await click('Revalidate fleet');
+    await see('▲ DAWN-1 · X1-ARC-A');
+    await returning.check();
+    stage = 'validated ship and galaxy navigation';
     await click('Zoom to neighborhood');
     await click(/^X1-NEAR · /);
     await see('Gate connections unknown');

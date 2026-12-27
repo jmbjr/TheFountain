@@ -23,3 +23,21 @@
 .reset-index-picker input[type=file] {display:block;max-width:100%;padding:.6rem 0}
 .galaxy button {touch-action:manipulation}
 #lookup summary {min-height:44px;padding:.65rem 0;cursor:pointer}
+.galaxy-sky,.star-inspector {min-width:0}
+.galaxy time {display:block;color:#b7cdda;font-size:.85rem}
+.galaxy .waypoint-list {max-height:13rem;overflow:auto;font-size:.9rem}
+.galaxy .waypoint-list p {padding:.25rem 0;border-bottom:1px solid #324756}
+.galaxy h4 {margin:.8rem 0 .25rem}
+.layer-bar,.layer-editor,.layer-chip {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}
+.layer-chip {border:1px solid #566e80;border-radius:8px;padding:.2rem}
+.layer-editor {padding:.5rem 0}
+.layer-editor input,.layer-editor select {max-width:12rem;width:auto;min-width:0}
+.galaxy .map-tools label {display:flex;align-items:center;gap:.45rem;min-height:44px}
+.galaxy input[type=checkbox] {margin:0;width:1.1rem;height:1.1rem}
+@media (min-width:850px) {
+  body:has(.galaxy) {max-width:none}
+  main:has(.galaxy) {width: min(calc(100% - 2rem), 90rem);margin:auto}
+  .galaxy-workspace {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(17rem,1fr);gap:1rem}
+  .galaxy-plot {height:clamp(360px,54vh,680px)}
+  .star-inspector {max-height:70vh;overflow:auto}
+}

@@ -5,6 +5,7 @@ import {publicClient} from '../../../spacetraders/public.mjs';
 import {systemReference} from '../universe.mjs';
 import {explorationMap} from '../exploration-map.mjs';
 
+import {galaxyView} from '../galaxy-view.mjs';
 import {indexPicker} from '../index-picker.mjs';
 import {resetIndex} from '../reset-index.mjs';
 
@@ -51,12 +52,20 @@ async function start() {
     }
     const session = personalSession({send, budget});
     const publicReads = publicClient((url, options) => {
-      if (!session.state().model) throw new Error('Map unavailable');
+      const state=session.state();
+      if (!state.model && !(publicWide && state.phase!=='Reading fleet' && !document.hidden && Date.now()<galaxyStatus.next))
+        throw new Error('Map unavailable');
       return send(url, options);
     }, Date.now, undefined, budget);
     const picker = indexPicker(main);
-    let mapRoute, atlas, mapView, mapSystem;
+    let mapRoute, atlas, mapView, mapSystem, galaxyStatus, preview, publicWide;
+    let manualValidation=false, previewEpoch=0;
     function unmount() {
+      previewEpoch++;
+      if (preview) {
+        publicWide=preview.snapshot(); preview.close(); preview=null;
+        if (mapView) mapView={...mapView,wide:publicWide};
+      }
       if (atlas) mapView = atlas.snapshot();
       atlas?.close();
       atlas = null;
@@ -64,7 +73,7 @@ async function start() {
     function leaveMap() {
       unmount();
       picker.discard();
-      mapRoute = mapView = mapSystem = null;
+      mapRoute = mapView = mapSystem = galaxyStatus = publicWide = null; manualValidation=false;
     }
     function openMap(route) {
       leaveMap();
@@ -80,12 +89,37 @@ async function start() {
     let nextDeadline = Infinity;
     const clearField = () => { if (field) field.value = ''; field = null; };
     async function run(operation) { render(); await operation; render(); }
+    function viewingRefreshAllowed() {
+      const current=atlas?.snapshot() ?? mapView;
+      if (current?.mode!=='galaxy') return true;
+      return preview?.snapshot().prefs.viewing ?? current.wide.prefs.viewing;
+    }
     function renewMap() {
       if (publicReads.wait() || document.hidden) return;
-      unmount();
+      unmount(); cacheGalaxy();
       void run(session.refresh());
     }
+    function cacheGalaxy() {
+      if (mapView) publicWide=mapView.mode==='galaxy' ? mapView.wide : null;
+    }
+    function showPublicGalaxy() {
+      const holder=element('div',''); panel.append(holder);
+      const generation=previewEpoch;
+      const valid=()=>generation===previewEpoch && Date.now()<galaxyStatus.next;
+      async function refreshPublic() {
+        try {
+          const s=await publicReads.read({kind:'status'});
+          if (!valid()) return;
+          if (s.reset!==galaxyStatus.reset) { session.disconnect(); leaveMap(); render(); return; }
+          galaxyStatus=s; render();
+        } catch { if (valid()) note.textContent='Public refresh incomplete · cached galaxy shown.'; }
+      }
+      preview=galaxyView(holder,{client:publicReads,status:galaxyStatus,picker,context:{},charts:[],
+        view:{...publicWide,recheck:false,attempted:true},valid,refresh:refreshPublic,onReset:()=>{session.disconnect(); leaveMap(); render();},
+        deferPicker:session.state().phase==='Reading fleet',passive:session.state().phase==='Reading fleet'});
+    }
     function drawMap(model) {
+      galaxyStatus=model.status;
       const ship = model.ships.find(s => s.id === mapRoute.shipId);
       const job = model.contracts.find(j => j.id === mapRoute.contractId);
       const line = job?.lines.find(l => l.id === mapRoute.lineId);
@@ -121,11 +155,12 @@ async function start() {
         j.lines.filter(l => l.remaining).map(l=>l.destination)))];
       atlas = explorationMap(holder, {client:publicReads, picker, getIndex:()=>resetIndex, status:model.status, symbol:anchor,
         context:{ship, ships:model.ships, targets, home:model.agent.headquarters, faction:model.agent.faction,
-          good:line?.good, fleetAt:model.oldest}, view:mapView ?? {}, refresh:renewMap,
+          good:line?.good, fleetAt:model.oldest}, view:mapView ?? {}, refresh:renewMap, onReset:()=>{session.disconnect(); leaveMap(); render();},
         valid:() => session.state().model === model});
     }
     function render() {
       unmount();
+      cacheGalaxy();
       clearField();
       const {phase, model, connected} = session.state();
       last = phase;
@@ -134,8 +169,21 @@ async function start() {
       note.textContent = phase;
       panel.replaceChildren();
       leave.hidden = !connected;
-      if (!connected) { trail = []; leaveMap(); }
+      if (!connected) {
+        trail=[];
+        const keepPublic=publicWide && ['Observation unavailable','Reads paused','Read timed out'].includes(phase) &&
+          Date.now()<galaxyStatus.next;
+        if (keepPublic) { mapView=mapRoute=mapSystem=null; } else leaveMap();
+      }
       if (document.hidden) return;
+      if (!model && publicWide && Date.now()<galaxyStatus.next) {
+        showPublicGalaxy();
+        if (connected && phase==='Refresh required') panel.append(button('Revalidate fleet',()=>{
+          manualValidation=false; renewMap();
+        }));
+        if (!connected) panel.append(button('Return to connection',()=>{leaveMap(); render();}));
+        return;
+      }
       if (!connected) {
         const paused = Math.ceil((budget.get() - Date.now()) / 1000);
         if (phase === 'Reads paused' && paused > 0) {
@@ -204,6 +252,8 @@ async function start() {
       if (document.hidden) session.suspend();
       render();
       if (!document.hidden && session.state().phase === 'Refresh required') {
+        manualValidation=Boolean(publicWide && !publicWide.prefs.returning);
+        if (manualValidation) return;
         if (mapRoute) renewMap();
         else void run(session.refresh());
       }
@@ -216,7 +266,9 @@ async function start() {
     document.addEventListener('visibilitychange', visibility);
     const clock = setInterval(() => {
       const phase = session.state().phase;
-      if (mapRoute && phase === 'Refresh required' && !document.hidden && !publicReads.wait()) renewMap();
+      if (publicWide && Date.now()>=galaxyStatus.next) { leaveMap(); render(); }
+      else if (mapRoute && phase === 'Refresh required' && !document.hidden && !publicReads.wait() &&
+          !manualValidation && viewingRefreshAllowed()) renewMap();
       else if (phase !== last) render();
       else if (Date.now() >= nextDeadline) updateTimedView?.(Date.now());
     }, 250);

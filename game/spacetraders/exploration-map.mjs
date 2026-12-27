@@ -1,3 +1,4 @@
+import {retain} from './galaxy-notebook.mjs';
 import {systemReference} from './universe.mjs';
 import {systemMap} from './system-map.mjs';
 import {galaxyView} from './galaxy-view.mjs';
@@ -50,7 +51,13 @@ export function explorationMap(host, options) {
         const oldest = [...charts.keys()].find(k=>k !== systemReference(symbol));
         charts.delete(oldest);
       }
-      child = systemMap(host,{...options,context,symbol:place,view:charts.get(id),
+      wide.records ??= new Map();
+      const chartClient={...options.client,async read(query,reset) {
+        const r=await options.client.read(query,reset);
+        if (options.valid() && !document.hidden && ['waypoints','market','system'].includes(r.kind)) retain(wide.records,r);
+        return r;
+      }};
+      child = systemMap(host,{...options,client:chartClient,context,symbol:place,view:charts.get(id),
         wider:()=>go('galaxy'),backToGalaxy:Boolean(wide.camera),
         returnShip:context.ship && id !== systemReference(context.ship.place) ? ship : null});
     }
