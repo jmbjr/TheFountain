@@ -19,6 +19,7 @@ export function explorationMap(host, options) {
   function go(next, destination, locateShip = false) {
     checkpoint();
     child?.close();
+    options.picker.discard();
     if (locateShip) {
       const id=systemReference(destination), saved=charts.get(id);
       const waypoint=saved?.chart?.waypoints.find(w=>w.symbol===destination);

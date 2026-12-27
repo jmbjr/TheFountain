@@ -5,6 +5,7 @@ import {publicClient} from '../../../spacetraders/public.mjs';
 import {systemReference} from '../universe.mjs';
 import {explorationMap} from '../exploration-map.mjs';
 
+import {indexPicker} from '../index-picker.mjs';
 import {resetIndex} from '../reset-index.mjs';
 
 const origin = 'https://thefountain-fleet.pages.dev';
@@ -53,6 +54,7 @@ async function start() {
       if (!session.state().model) throw new Error('Map unavailable');
       return send(url, options);
     }, Date.now, undefined, budget);
+    const picker = indexPicker(main);
     let mapRoute, atlas, mapView, mapSystem;
     function unmount() {
       if (atlas) mapView = atlas.snapshot();
@@ -61,6 +63,7 @@ async function start() {
     }
     function leaveMap() {
       unmount();
+      picker.discard();
       mapRoute = mapView = mapSystem = null;
     }
     function openMap(route) {
@@ -88,13 +91,14 @@ async function start() {
       const line = job?.lines.find(l => l.id === mapRoute.lineId);
       panel.append(button('Back to inspection', () => { leaveMap(); render(); }));
       if ((mapRoute.shipId && !ship) || (mapRoute.lineId && !line)) {
+        picker.discard();
         panel.append(element('p','Selection absent from current fleet observations.'));
         return;
       }
       const anchor = mapRoute.destination ? line?.destination : ship?.place;
       if (!anchor) return;
       const system = systemReference(anchor);
-      if (mapSystem !== system) mapView = null;
+      if (mapSystem !== system) { picker.discard(); mapView = null; }
       mapSystem = system;
       const ships = element('label','Compare from ship ');
       const select = element('select','');
@@ -115,7 +119,7 @@ async function start() {
       panel.append(holder);
       const targets = line ? [line.destination] : [...new Set(model.contracts.flatMap(j =>
         j.lines.filter(l => l.remaining).map(l=>l.destination)))];
-      atlas = explorationMap(holder, {client:publicReads, getIndex:()=>resetIndex, status:model.status, symbol:anchor,
+      atlas = explorationMap(holder, {client:publicReads, picker, getIndex:()=>resetIndex, status:model.status, symbol:anchor,
         context:{ship, ships:model.ships, targets, home:model.agent.headquarters, faction:model.agent.faction,
           good:line?.good, fleetAt:model.oldest}, view:mapView ?? {}, refresh:renewMap,
         valid:() => session.state().model === model});

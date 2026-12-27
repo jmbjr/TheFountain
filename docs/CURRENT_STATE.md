@@ -6,7 +6,7 @@
 
 **Current priority.** The Integration Lead commissioned [#242](https://github.com/jmbjr/TheFountain/issues/242) from main `c56d2614c5e4beb3071764f1a4112f6e2a640a81`. The draft extends the system chart to the galaxy on both origins. The [game handoff](../game/spacetraders/HANDOFF.md) covers first-use behavior, full-index availability, review and separate release steps. First flight is parked. Upstream DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07` and the existing conformance pin have distinct roles.
 
-**Next owner.** Independent reviewer reproduces the phone and keyboard journeys against the exact draft head. The Lead owns release and physical phone acceptance. A bundled real atlas requires a separately cleared redistribution decision. There is no scheduled publisher.
+**Next owner.** Independent reviewer rechecks the mobile picker lifecycle and opportunity freshness on the revised [#243](https://github.com/jmbjr/TheFountain/pull/243) head. The [game handoff](../game/spacetraders/HANDOFF.md) records the R1–R3 test and private artifact boundaries. The Lead owns release and physical phone acceptance. A bundled real atlas requires a separately cleared redistribution decision. There is no scheduled publisher.
 
 ## SpaceTraders · Real fleet connection, Checkpoint A · 25 December 2026 Pacific
 

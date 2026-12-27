@@ -24,7 +24,7 @@ function action(label, fn) {
   return n;
 }
 
-export function galaxyView(host, {client,status,valid,refresh,context,view,place,charts,enter,back,ship,getIndex}) {
+export function galaxyView(host, {client,status,valid,refresh,context,view,place,charts,enter,back,ship,getIndex,picker}) {
   let stars = view.stars ?? new Map(), indexAt = view.indexAt, page = view.page ?? 0;
   let total = status.systems ?? view.total, listAt = view.listAt;
   const gates = new Map(view.gates), sites = new Map(view.sites), leads = new Map();
@@ -45,11 +45,12 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     const evidence = [];
     for (const w of snapshot.details.values()) {
       const market = snapshot.markets.get(w.symbol);
-      if (marketplace(w)) evidence.push('Marketplace · '+w.symbol+' · '+observed(w.at));
-      for (const role of roles(w,market,context.good ?? 'IRON_ORE')) {
-        const at=/export|exchange|demand/.test(role) ? market.at : w.at;
-        evidence.push(role+' · '+w.symbol+' · '+observed(at));
+      if (marketplace(w)) evidence.push({label:'Marketplace · '+w.symbol,at:w.at});
+      const good = context.good ?? 'IRON_ORE';
+      if (market) {
+        for (const role of roles({},market,good)) evidence.push({label:role+' · '+w.symbol,at:market.at});
       }
+      for (const role of roles(w,null,good)) evidence.push({label:role+' · '+w.symbol,at:w.at});
     }
     if (evidence.length) leads.set(id,evidence);
     const f = snapshot.factionEvidence;
@@ -86,10 +87,15 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   const highlights = node('label','Highlight '), choice = node('select');
   highlights.append(choice);
   const source = node('p',null,'map-meta'), reads = node('div',null,'map-tools');
-  const fileLabel = node('label','Open reset index ');
-  const file = node('input'); file.type='file'; file.accept='.json,application/json'; fileLabel.append(file);
+  const opportunityNote = node('p',null,'map-meta');
+  function renderOpportunities() {
+    const evidence = leads.get(selected);
+    const text = evidence ? evidence.slice(0,4).map(({label,at})=>label+' · '+observed(at)).join(' · ')
+      : 'Markets and resources unobserved here.';
+    if (opportunityNote.textContent !== text) opportunityNote.textContent = text;
+  }
   const coverage=node('p',null,'map-meta');
-  root.append(title,anchor,coverage,plot,coordinate,tools,detail,highlights,legend,neighbors,notice,source,reads,fileLabel);
+  root.append(title,anchor,coverage,plot,coordinate,tools,detail,highlights,legend,neighbors,notice,source,reads);
   host.replaceChildren(root);
   const ink = plot.getContext('2d');
   const size = () => ({w:plot.clientWidth,h:plot.clientHeight});
@@ -309,7 +315,8 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
         }));
         b.disabled=busy || client.wait()>0; detail.append(b);
       }
-      detail.append(node('p',leads.get(s.symbol)?.slice(0,4).join(' · ') ?? 'Markets and resources unobserved here.','map-meta'));
+      renderOpportunities();
+      detail.append(opportunityNote);
       const nearby=[...stars.values()].filter(other=>other.symbol!==s.symbol)
         .sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y) || a.symbol.localeCompare(b.symbol)).slice(0,6);
       neighbors.append(node('h3',complete()?'Nearest systems':'Nearest among plotted systems'));
@@ -362,16 +369,6 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       box=extent(stars); if (camera.zoom===1) fit();
     });
   }
-  file.onchange=async()=>{
-    const item=file.files[0], id=++loadId; file.value='';
-    try {
-      if (!item || item.size>8_000_000) throw new Error('Invalid index');
-      const data=JSON.parse(await item.text());
-      if (!alive() || id!==loadId) return;
-      installIndex(data,'Local reset index');
-    } catch {message='Index unavailable · check the reset, population and coordinates.';}
-    draw();
-  };
   function installIndex(data,source) {
       const imported=parseIndex(data,status);
       for (const [id,old] of stars) {
@@ -386,6 +383,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   const resize=new ResizeObserver(paint); resize.observe(plot);
   const timer=setInterval(()=>{
     if (!alive()) return;
+    if (opportunityNote.isConnected) renderOpportunities();
     const wait=client.wait();
     if (wait!==waiting) { waiting=wait; draw(); }
     if (!busy && !wait && Date.now()>=nextCheck) { nextCheck=Date.now()+fresh; renew(); }
@@ -417,6 +415,12 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     });
     else if (!indexAt && !page) void initialIndex();
   } else if (!indexAt && !page && (!view.attempted || geometryConflict)) void initialIndex();
+  picker.attach(status.reset,alive,text=>{
+    ++loadId;
+    try { installIndex(JSON.parse(text),'Local reset index'); }
+    catch { message='Index unavailable · check the reset, population and coordinates.'; }
+    draw();
+  });
   return {snapshot:()=>({stars,indexAt,indexSource,page,total,listAt,selected,camera:{...camera},trail:[...trail],filter,gates,sites,factions,recheck,attempted:true}),
-    close(){closed=true; clearInterval(timer); resize.disconnect(); client.cancel(); host.replaceChildren();}};
+    close(){closed=true; picker.suspend(); clearInterval(timer); resize.disconnect(); client.cancel(); host.replaceChildren();}};
 }

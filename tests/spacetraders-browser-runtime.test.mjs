@@ -1,5 +1,6 @@
 // Runs in the existing conformance job, which provisions Playwright before npm test.
 import {galaxyJourney,partialGalaxy} from './galaxy-browser.mjs';
+import {publicPicker,opportunityFreshness} from './galaxy-review-browser.mjs';
 import {denseTouches, marketContinuity, zeroDetailTap} from './spacetraders-map-review-browser.mjs';
 import {inspectPersonalFleet} from './personal-fleet-browser.mjs';
 import {fleetAssets, investigateFleet} from './fleet-browser.mjs';
@@ -23,7 +24,7 @@ const assets = [
   'game/spacetraders/sidecars/observations.json', 'game/spacetraders/dodge/first-delivery.json',
   'game/spacetraders/scenarios/first-delivery/scenario.json'
 ];
-const mapAssets = ['game/spacetraders/galaxy.mjs','game/spacetraders/galaxy-view.mjs','game/spacetraders/exploration-map.mjs','game/spacetraders/reset-index.mjs','game/spacetraders/map.css','game/spacetraders/atlas.mjs','game/spacetraders/system-map.mjs',
+const mapAssets = ['game/spacetraders/index-picker.mjs','game/spacetraders/galaxy.mjs','game/spacetraders/galaxy-view.mjs','game/spacetraders/exploration-map.mjs','game/spacetraders/reset-index.mjs','game/spacetraders/map.css','game/spacetraders/atlas.mjs','game/spacetraders/system-map.mjs',
   'spacetraders/map.mjs','spacetraders/map.html'];
 const index = path => path.endsWith('/') ? path + 'index.html' : path;
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
@@ -87,6 +88,8 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   const home = origin + prefix;
 
   await t.test('ST2D · partial data, rate hold, failed status, retry and reset on resume',()=>partialGalaxy(browser,home));
+  await t.test('ST2D-R1 · native file selection across suspend and reset',()=>publicPicker(browser,home));
+  await t.test('ST2D-R2 · opportunity ages cross independent receipt deadlines',()=>opportunityFreshness(browser,home));
   for (const touch of [true,false])
     await t.test('ST2D · dense anonymous galaxy '+(touch?'touch':'keyboard'), t=>galaxyJourney(browser,home,touch,t));
   await t.test('ST2C-R1 · touch all 80 dense plotted centers', () => denseTouches(browser,home));
