@@ -17,9 +17,9 @@ const words = v => typeof v === 'string' && /^[\p{L}\p{N} .'’()_-]{1,100}$/u.t
 function layer(l) {
   check(words(l.name) && fields.includes(l.field) && operators(l.field).includes(l.op) &&
     (numeric.includes(l.field) ? Number.isSafeInteger(l.value) : words(l.value)) &&
-    shapes.includes(l.shape) && palette.includes(l.color) && typeof l.enabled === 'boolean');
-  const {name,field,op,value,shape,color,enabled}=l;
-  return {name,field,op,value,shape,color,enabled};
+    shapes.includes(l.shape) && palette.includes(l.color) && typeof l.enabled === 'boolean' && typeof l.showUnknown === 'boolean');
+  const {name,field,op,value,shape,color,enabled,showUnknown}=l;
+  return {name,field,op,value,shape,color,enabled,showUnknown};
 }
 function sourceKey(r) { return [r.kind,r.system ?? '',r.symbol ?? '',r.page ?? ''].join('/'); }
 export function retain(records,r) {

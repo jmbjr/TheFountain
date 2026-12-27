@@ -15,7 +15,7 @@ export function layerControls(host,layers,changed) {
   };
   function add(field='type',value='RED_STAR') {
     if (layers.length>=24) return;
-    editing={name:(''+value).slice(0,100),field,value,op:'=',enabled:true,
+    editing={name:(''+value).slice(0,100),field,value,op:'=',enabled:true,showUnknown:false,
       shape:shapes[layers.length%shapes.length],color:palette[layers.length%palette.length]};
     layers.push(editing); changed(); render();
   }
@@ -46,12 +46,16 @@ export function layerControls(host,layers,changed) {
       }
     };
     value.onblur=()=>{value.value=l.value;};
+    const unknown=document.createElement('label'), mark=document.createElement('input');
+    mark.type='checkbox'; mark.checked=l.showUnknown;
+    mark.onchange=()=>{l.showUnknown=mark.checked; changed();};
+    unknown.append(mark,document.createTextNode('Mark unknowns with a slash'));
     editor.append(name,select('Filter field',fields,l.field,v=>{
       l.field=v; l.op='='; l.value=operators(v).includes('≥')?0:'Unknown'; changed(); render();
     }),select('Comparison',operators(l.field),l.op,v=>{l.op=v; changed();}),value,
       select('Marker color',palette,l.color,v=>{l.color=v; changed();}),
       select('Marker shape',shapes,l.shape,v=>{l.shape=v; changed(); render();}),
-      button('Done',()=>{editing=null; render();}),
+      unknown,button('Done',()=>{editing=null; render();}),
       button('Delete layer',()=>{layers.splice(layers.indexOf(l),1); editing=null; changed(); render();}));
   }
   render(); return {add,render};

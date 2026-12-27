@@ -31,7 +31,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   let total = status.systems ?? view.total, listAt = view.listAt;
   let records=new Map(view.records), times=new Map(view.times);
   const layers=[...(view.layers ?? [])], prefs={viewing:true,returning:true,...view.prefs};
-  let byStar, matches;
+  let byStar, matches, unknownMarks;
   function invalidate() { byStar=matches=null; }
   function keep(r) { retain(records,r); invalidate(); }
   const gates = new Map(view.gates), sites = new Map(view.sites), leads = new Map();
@@ -148,10 +148,11 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     if (!stars.has(id)) return;
     remember(); selected=id; draw(); inspect(id);
   }
-  let pendingRead, errorFor;
+  let pendingRead, errorFor, deferredStar=view.deferredStar;
   function sources(id) { byStar ??= starSources(records); return byStar.get(id) ?? []; }
   async function inspect(id,kind='system',pageNumber=1,force=false) {
     if (!alive() || client.wait()) return;
+    if (passive) { if (kind==='system') deferredStar=id; return; }
     const key=[id,kind,pageNumber].join('/');
     const cached=sources(id).find(r=>r.kind===kind && (kind!=='waypoints' || r.page===pageNumber));
     if ((!force && cached) || pendingRead===key) return;
@@ -170,7 +171,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   }
   function evaluateLayers() {
     if (matches) return;
-    matches=new Map();
+    matches=new Map(); unknownMarks=new Map();
     const totals=[];
     for (const rule of layers.filter(l=>l.enabled)) {
       let hits=0,miss=0;
@@ -179,6 +180,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
         if (verdict==='match') {
           hits++; const marks=matches.get(s.symbol) ?? []; marks.push(rule); matches.set(s.symbol,marks);
         } else if (verdict==='miss') miss++;
+        else if (rule.showUnknown) unknownMarks.set(s.symbol,rule.color);
       }
       totals.push(rule.name+' · '+hits+' matches · '+miss+' nonmatches · '+(stars.size-hits-miss)+' unknown');
     }
@@ -221,6 +223,10 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       const radius=hot?2.5:camera.zoom>2?2:1;
       ink.fillRect(x-radius,y-radius,2*radius,2*radius);
       if (hot) ink.fillRect(x-.7,y-4,1.4,8);
+      if (unknownMarks.has(s.symbol)) {
+        ink.strokeStyle=colors[palette.indexOf(unknownMarks.get(s.symbol))]; ink.lineWidth=1;
+        ink.beginPath(); ink.moveTo(x-2,y+2); ink.lineTo(x+2,y-2); ink.stroke();
+      }
       for (const [i,rule] of (matches.get(s.symbol) ?? []).entries()) {
         const r=3+2*i; ink.strokeStyle=colors[palette.indexOf(rule.color)]; ink.lineWidth=1.5;
         ink.beginPath();
@@ -344,9 +350,13 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   }
   function renderInspector(s) {
     const data=sources(s.symbol), summary=data.find(r=>r.kind==='system'), pages=data.filter(r=>r.kind==='waypoints').sort((a,b)=>a.page-b.page);
+    for (const rule of layers.filter(l=>l.enabled)) {
+      const verdict={match:'matches',miss:'does not match',unknown:'unknown'};
+      detail.append(node('p',rule.name+' · '+verdict[matchStar(rule,s,data)],'map-meta'));
+    }
     const geometryAt=indexAt ?? times.get(s.symbol);
     if (geometryAt) detail.append(age('Geometry',geometryAt));
-    const button=(text,fn)=>{const b=action(text,fn); b.disabled=client.wait()>0; detail.append(b);};
+    const button=(text,fn)=>{const b=action(text,fn); b.disabled=passive || client.wait()>0; detail.append(b);};
     button('Refresh star details',()=>inspect(s.symbol,'system',1,true));
     if (pendingRead?.startsWith(s.symbol+'/')) detail.append(node('p','Reading public star data…'));
     if (errorFor===s.symbol) detail.append(node('p','Read incomplete · retry when available. Cached observations retained.'));
@@ -424,7 +434,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
           const chart=sources(s.symbol).find(r=>r.kind==='system') ?? await client.read({kind:'system',system:s.symbol},status.reset);
           if (alive()) { keep(chart); if (chart.waypointsKnown) sites.set(s.symbol,chart.waypoints.filter(w=>w.type==='JUMP_GATE')); }
         }));
-        check.disabled=busy || client.wait()>0; detail.append(check);
+        check.disabled=passive || busy || client.wait()>0; detail.append(check);
       } else if (!sites.get(s.symbol).length) detail.append(node('p','No gate site in the observed system summary.','map-meta'));
       const siteDetails=sources(s.symbol).filter(r=>r.kind==='waypoints').flatMap(r=>r.rows);
       for (const site of sites.get(s.symbol) ?? []) {
@@ -434,7 +444,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
           const result=await client.read({kind:'gate',system:s.symbol,waypoint:gate.symbol},status.reset);
           if (alive()) { gates.set(gate.symbol,result); keep(result); }
         }));
-        b.disabled=busy || client.wait()>0; detail.append(b);
+        b.disabled=passive || busy || client.wait()>0; detail.append(b);
       }
       renderOpportunities();
       detail.append(opportunityNote);
@@ -478,7 +488,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       hqSystems=new Set([...factions.values()].map(f=>f.hq));
       message='Faction HQ observations '+stamp(result.at)+' · page 1 of '+result.pages+'.';
     })));
-    for (const b of reads.children) b.disabled=busy || client.wait()>0;
+    for (const b of reads.children) b.disabled=passive || busy || client.wait()>0;
     reads.append(action('Save galaxy view',download),action('Open saved view',()=>picker.open()));
     waiting=client.wait();
     notice.textContent=waiting?'Reads paused · retry in '+waiting+'s.':message;
@@ -494,7 +504,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   }
   choice.onchange=()=>{filter=choice.value; paint();};
   async function run(task) {
-    if (!alive() || busy || client.wait()) return;
+    if (!alive() || passive || busy || client.wait()) return;
     busy=true; message='Reading public observations…'; draw();
     try { message=''; await task(); }
     catch { message='Read incomplete · last successful observations shown.'; }
@@ -525,7 +535,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       invalidate(); box=extent(stars); fit(); trail=[]; message='Reset index loaded.';
   }
   let recheck = false;
-  function renew() { recheck=true; refresh(); }
+  function renew() { if (!passive) { recheck=true; refresh(); } }
   const resize=new ResizeObserver(paint); resize.observe(plot);
   const timer=setInterval(()=>{
     if (!alive()) return;
@@ -562,6 +572,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     });
     else if (!indexAt && !page) void initialIndex();
   } else if (!indexAt && !page && (!view.attempted || geometryConflict)) void initialIndex();
+  if (!passive && deferredStar===selected && deferredStar) { deferredStar=null; void inspect(selected); }
   if (!deferPicker) picker.attach(status.reset,alive,text=>{
     ++loadId;
     try {
@@ -602,6 +613,6 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     } catch { message='Cannot save this view within the supported file limits.'; }
     draw();
   }
-  return {snapshot:()=>({statusReceipt,stars,times,records,layers,prefs,indexAt,indexSource,page,total,listAt,selected,camera:{...camera},trail:[...trail],filter,gates,sites,factions,recheck,attempted:true}),
+  return {snapshot:()=>({statusReceipt,deferredStar,stars,times,records,layers,prefs,indexAt,indexSource,page,total,listAt,selected,camera:{...camera},trail:[...trail],filter,gates,sites,factions,recheck,attempted:true}),
     close(){closed=true; picker.suspend(); clearInterval(timer); resize.disconnect(); client.cancel(); host.replaceChildren();}};
 }

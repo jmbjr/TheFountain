@@ -65,12 +65,13 @@ export async function exploreStars(browser,home,touch,t) {
     await act(button('Add layer')); await page.getByLabel('Filter field').selectOption('waypoint type');
     await page.getByLabel('Filter value').fill('MOON');
     await page.getByLabel('Layer name').fill('Moons'); await page.getByLabel('Layer name').press('Tab');
+    await page.getByLabel('Mark unknowns with a slash').check();
     await act(button('Done'));
     await page.getByText(/Moons · 5 matches · 0 nonmatches · 7043 unknown/).waitFor();
     await act(page.getByRole('button',{name:/^[+○□] Moons$/}));
     await act(button('Zoom to neighborhood'));
     const file=await exportView();
-    assert.equal(file.layers.length,2); assert.equal(file.layers[1].enabled,false);
+    assert.equal(file.layers.length,2); assert.equal(file.layers[1].enabled,false); assert.equal(file.layers[1].showUnknown,true);
     assert.ok(!JSON.stringify(file).includes('SYNTHETIC_PRIVATE_MARKER'));
     const load=async v=>page.getByLabel('Open reset index').setInputFiles({name:'view.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(v))});
     await page.reload(); await page.getByText(/Full galaxy/).waitFor(); await load(file);
