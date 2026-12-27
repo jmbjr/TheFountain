@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game/spacetraders"
 # A fixed dependency graph of local named imports. No packages, network or eval.
 SOURCES = ("observations.mjs", "universe.mjs", "fleet.mjs", "../../spacetraders/public.mjs",
-           "atlas.mjs", "system-map.mjs", "personal/session.mjs", "personal/screen.mjs")
+           "atlas.mjs", "system-map.mjs", "reset-index.mjs", "galaxy.mjs", "index-picker.mjs", "galaxy-view.mjs", "exploration-map.mjs", "personal/session.mjs", "personal/screen.mjs")
 IMPORT = re.compile(r"^import \{([\w, ]+)\} from '([.\/\w-]+\.mjs)';$", re.M)
 EXPORT = re.compile(r"^export (?:function|const) (\w+)", re.M)
 STYLE = """*{box-sizing:border-box}

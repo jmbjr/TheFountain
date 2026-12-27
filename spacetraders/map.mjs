@@ -1,11 +1,18 @@
 import {publicClient} from './public.mjs';
 import {systemReference} from '../game/spacetraders/universe.mjs';
-import {systemMap} from '../game/spacetraders/system-map.mjs';
+import {explorationMap} from '../game/spacetraders/exploration-map.mjs';
+
+import {indexPicker} from '../game/spacetraders/index-picker.mjs';
 
 const client = publicClient();
 const field = document.querySelector('#symbol');
 const note = document.querySelector('#map-status');
 const host = document.querySelector('#map');
+const retry = document.querySelector('#retry-map');
+const wide = document.querySelector('#wide');
+const lookup = document.querySelector('#lookup');
+const picker = indexPicker(host.parentElement);
+let startWide = false;
 let active, symbol, reset, view, generation = 0;
 function pause() {
   generation++;
@@ -16,13 +23,19 @@ function pause() {
 }
 function forget() {
   pause();
+  picker.discard();
   symbol = reset = view = undefined;
+  startWide = false;
   field.value = '';
+  wide.hidden = false;
+  lookup.open = true;
+  retry.hidden = true;
 }
 async function open() {
   pause();
-  if (document.hidden || !symbol) return;
+  if (document.hidden || (!symbol && !startWide)) return;
   const current = generation;
+  retry.hidden = true;
   note.textContent = 'Checking current universe…';
   try {
     const status = await client.read({kind:'status'});
@@ -34,7 +47,8 @@ async function open() {
     }
     reset = status.reset;
     note.textContent = '';
-    active = systemMap(host, {client, status, symbol, view, refresh:open,
+    active = explorationMap(host, {client, picker, status, symbol, startWide, view, refresh:open,
+      getIndex:async()=> (await import('../game/spacetraders/reset-index.mjs')).resetIndex,
       valid:() => {
         if (Date.now() < status.next) return true;
         forget();
@@ -42,8 +56,10 @@ async function open() {
         return false;
       }});
   } catch {
-    if (current === generation) note.textContent = client.wait()
-      ? 'Reads paused · retry in '+client.wait()+'s.' : 'Public data unavailable · retry Locate on map.';
+    if (current === generation) {
+      note.textContent = client.wait() ? 'Reads paused · retry in '+client.wait()+'s.' : 'Current universe unavailable · retry the chart.';
+      retry.hidden = false;
+    }
   }
 }
 document.querySelector('form').onsubmit = e => {
@@ -53,14 +69,27 @@ document.querySelector('form').onsubmit = e => {
     note.textContent = 'Enter a system (sector-system) or waypoint (sector-system-site).';
     return;
   }
-  if (next !== symbol) { pause(); view = reset = undefined; }
+  if (startWide || next !== symbol) { pause(); picker.discard(); view = reset = undefined; }
+  startWide = false;
+  wide.hidden = false;
   symbol = next;
   open();
 };
 // The parser can expose the form while its module graph is still loading.
 document.querySelector('button[type="submit"]').disabled = false;
 document.addEventListener('visibilitychange', () => document.hidden ? pause() : open());
-window.addEventListener('pagehide', pause);
+window.addEventListener('pagehide', () => { pause(); picker.discard(); });
 window.addEventListener('pageshow', e => { if (e.persisted) open(); });
 const initial = new URLSearchParams(location.search).get('place');
 if (initial && systemReference(initial)) { field.value = symbol = initial; open(); }
+
+function openGalaxy() {
+  forget();
+  startWide = true;
+  lookup.open = false;
+  wide.hidden = true;
+  open();
+}
+retry.onclick = open;
+wide.onclick = openGalaxy;
+if (!initial && new URLSearchParams(location.search).get('scale') === 'galaxy') openGalaxy();

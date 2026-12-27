@@ -24,7 +24,7 @@ function svg(tag, attrs) {
 }
 
 // One mount owns one foreground investigation. Its host owns reset/session validity.
-export function systemMap(host, {client, status, symbol, context = {}, valid, refresh, view = {}}) {
+export function systemMap(host, {client, status, symbol, context = {}, valid, refresh, wider, backToGalaxy, returnShip, view = {}}) {
   const system = systemReference(symbol);
   const good = context.good ?? 'IRON_ORE';
   if (view.system !== system || view.reset !== status.reset) view = {};
@@ -213,7 +213,10 @@ export function systemMap(host, {client, status, symbol, context = {}, valid, re
     privateFacts.hidden = !privateFacts.textContent;
     paint();
     tools.replaceChildren();
+    if (wider) tools.append(button(backToGalaxy ? 'Back to galaxy' : 'Zoom out to galaxy', wider));
+    if (returnShip) tools.append(button('Return to ship', returnShip));
     if (chart) tools.append(button('− Zoom', () => {
+      if (zoom <= 1 && wider) { wider(); return; }
       zoom = Math.max(.5, zoom / 1.6);
       if (zoom < 2) local = false;
       draw();

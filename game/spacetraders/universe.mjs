@@ -4,7 +4,7 @@ import {headquarters} from './observations.mjs';
 export const systemId = value => typeof value === 'string' && /^[A-Z0-9]{1,12}-[A-Z0-9]{1,16}$/.test(value);
 export const waypointId = (value, system) => typeof value === 'string' &&
   value.startsWith(system + '-') && /^[A-Z0-9]{1,16}$/.test(value.slice(system.length + 1));
-export const pageSize = {factions: 10, waypoints: 20};
+export const pageSize = {factions: 10, waypoints: 20, systems: 20};
 export const maxPage = 10;
 const code = v => typeof v === 'string' && /^[A-Z0-9_]{1,64}$/.test(v);
 const valid = condition => {
@@ -43,7 +43,7 @@ function point(item, system, detailed) {
   if (!detailed) return position;
   valid(item.systemSymbol === system);
   const traits = item.traits == null ? null : unique(item.traits, identifier).map(t => t.symbol);
-  return {...position, traits, faction: item.faction == null ? null : identifier(item.faction).symbol};
+  return {...position, traits, construction: typeof item.isUnderConstruction === 'boolean' ? item.isUnderConstruction : null, faction: item.faction == null ? null : identifier(item.faction).symbol};
 }
 export const marketplace = w => w.traits?.includes('MARKETPLACE') === true;
 
@@ -62,10 +62,24 @@ export function observe(query, body, at, reset) {
   }
   valid(reset);
   const {data, meta} = body;
-  if (kind === 'factions' || kind === 'waypoints') {
+  if (kind === 'gate') {
+    valid(data?.symbol === waypoint && waypointId(waypoint, system));
+    const connections = unique(data.connections, symbol => {
+      const parent = systemReference(symbol);
+      valid(parent && waypointId(symbol, parent));
+      return {symbol};
+    }).map(row => row.symbol);
+    return {...source, symbol:waypoint, connections};
+  }
+  if (['factions', 'waypoints', 'systems'].includes(kind)) {
     const limit = pageSize[kind];
     valid(meta?.page === page && meta.limit === limit && Number.isSafeInteger(meta.total) && meta.total >= 0);
-    const rows = unique(data, kind === 'factions' ? faction : item => point(item, system, true), limit);
+    const project = {factions:faction, waypoints:item => point(item, system, true), systems:item => {
+      valid(systemId(item?.symbol) && code(item.type) && Number.isSafeInteger(item.x) && Number.isSafeInteger(item.y));
+      const {symbol, x, y, type} = item;
+      return {symbol, x, y, type};
+    }};
+    const rows = unique(data, project[kind], limit);
     valid(rows.length === Math.min(limit, Math.max(0, meta.total - (page - 1) * limit)));
     return {...source, system, rows, page, total: meta.total, pages: Math.ceil(meta.total / limit)};
   }

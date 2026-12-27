@@ -15,3 +15,11 @@
 .map-picks {display:grid;gap:.35rem}
 .map-picks button {text-align:left;overflow-wrap:anywhere}
 .map-search input,.system-map select {max-width:100%;padding:.65rem;font:inherit}
+.galaxy-plot {display:block;width:100%;height:clamp(240px,38vh,440px);background:#081520;border-radius:10px;touch-action:none;cursor:crosshair}
+.galaxy-plot:focus-visible {outline:3px solid #ffcf89}
+.galaxy-anchor {color:#ffd195;font-weight:600}
+.galaxy .map-detail button+button {margin-left:.3rem}
+.reset-index-picker[hidden] {display:none}
+.reset-index-picker input[type=file] {display:block;max-width:100%;padding:.6rem 0}
+.galaxy button {touch-action:manipulation}
+#lookup summary {min-height:44px;padding:.65rem 0;cursor:pointer}
