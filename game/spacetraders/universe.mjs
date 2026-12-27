@@ -85,9 +85,14 @@ export function observe(query, body, at, reset) {
   }
   if (kind === 'system') {
     valid(data?.symbol === system && code(data.type));
+    const label = value => typeof value === 'string' && /^[\p{L}\p{N} .'’()-]{1,100}$/u.test(value) ? value : null;
     return {...source, symbol: system, type: data.type,
+      name: label(data.name), constellation: label(data.constellation),
+      sector: code(data.sectorSymbol) ? data.sectorSymbol : null,
+      factions: data.factions == null ? null : unique(data.factions, identifier).map(f => f.symbol),
+      waypointsKnown: Array.isArray(data.waypoints),
       x: Number.isSafeInteger(data.x) ? data.x : null, y: Number.isSafeInteger(data.y) ? data.y : null,
-      waypoints: unique(data.waypoints, w => point(w, system, false))};
+      waypoints: unique(data.waypoints ?? [], w => point(w, system, false))};
   }
   valid(kind === 'market' && data?.symbol === waypoint);
   const goods = key => data[key] == null ? null : unique(data[key], identifier).map(g => g.symbol);

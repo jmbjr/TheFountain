@@ -1,6 +1,34 @@
 # SpaceTraders · Where the hell am I?
 
-## Resume · ST2D galaxy orientation
+## Resume · ST2E galaxy investigation
+
+The Integration Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) from main `ccd44fee58060b1aa0c65a63e7193e501a981efa`. [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Lead reports deploying that isolated build and opening all 7,048 systems on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242) retains the remaining ST2D walkthrough. The following is the ST2E review candidate. See the draft for exact head, CI, archive digests and release disposition.
+
+### Independent review corrections · saved investigations
+
+The Integration Lead relayed three findings on [#245](https://github.com/jmbjr/TheFountain/pull/245) at `d6d09a831894f230d6b4a0e9b849b5beb3e1a437`. Engineering reproduced all three. In the five-star fixture, a newer chart receipt moved the restored timestamp forward ten seconds during a zero-request resume. Opening a galaxy now consumes a chart checkpoint when the user leaves that chart. Ordinary remounts consume the saved galaxy checkpoint alone. The system chart retains its own navigation history.
+
+A partial file may identify an unplotted public system. To reproduce, let the selected-system GET return 404, load a page of 20 other systems, save and reopen. The same symbol remains selected with unknown coordinates. Export runs the import contract before offering the file. The validator compares type and each available coordinate across plotted stars, system summaries and systems pages. Missing coordinates remain unknown. Contradictory files leave the active investigation intact.
+
+**Re-review.** Repeat the five-star walkthrough below, enter the system chart for a newer receipt, restore the original file, disable both switches and background/resume. Compare receipts and layer counts. Try changing a single saved observation coordinate and confirm the current view survives rejection. The synthetic isolated test also imports during private suspension and checks the restored observation after fleet revalidation. See [PR #245](https://github.com/jmbjr/TheFountain/pull/245) for the corrected SHA, full-suite results and replacement ZIP hashes. The [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) applies throughout.
+
+### Try it on a phone
+
+1. Open **Explore the galaxy**, or use **My fleet → Locate ship on map → Zoom out to galaxy**. Choose **Open reset index** for the local full galaxy. Tap a star or one of its nearest neighbors. The index position appears immediately. Explicit star selection reads its public summary. Pan and zoom while it loads.
+2. Inspect five stars. Use **Visited stars** to return to the first. **Refresh star details** reads that system alone. **Read waypoint details** retrieves a separate page, with its own age and refresh. Gate observations, listings already seen in the chart, status and systems pages have separate controls. A failed read retains the last successful receipt. Missing fields read Unknown. Coordinates beside waypoints are local.
+3. Tap **Layer from** on a star. Add another layer for **waypoint type = MOON** or **trait = MARKETPLACE**. Choose a different shape and color. Tap either named chip to change visibility. Edit its name, comparison, value or marker, or delete it. Enable **Mark unknowns with a slash** to see gaps on the map. The inspector gives the selected star’s verdict for each enabled rule. Each row counts matches, observed nonmatches and unknowns across the plotted galaxy. Uninspected stars cost zero requests.
+4. Turn **Refresh when I return** off and switch apps. The public chart resumes immediately. On the isolated client, **Revalidate fleet** restores private overlays after successful checks. The independent **Auto-refresh while viewing** switch controls the foreground timer. Separate explicit public reads still work. Closing the page ends the in-memory investigation.
+5. Tap **Save galaxy view**. On either origin, use **Open saved view** to reopen the JSON in the same reset. It contains the plotted public geometry, original geometry and source times, camera, selected public system, rules, markers, visibility and preferences. The same JSON can be attached to a future conversation. It is self-contained even when coverage is partial. A mismatched reset, geometry conflict, future observation, unknown file field or malformed projection is rejected before replacement.
+
+### Evidence and boundaries
+
+The filter editor supports symbol, type, galactic X/Y, name, constellation, sector, factions, waypoint count and waypoint symbols, types, local positions and orbital relationships. Targeted pages add trait codes, construction and waypoint faction. Existing public market and gate reads add listing codes and reported destinations. Numerical comparisons support equality and inclusive bounds. Text and collection comparisons support equality and substring matching. Any observed nested value may establish a match. Missing values or uncovered required sites keep an otherwise negative result unknown. A switchable layer has one predicate. Overlapping layers draw concentric rings, squares or crosses.
+
+The view format is `spacetraders.galaxy-view.v1`. File size is bounded at 8 MB and the editor supports 24 layers. The reset-index format and explicit entry into the system chart remain available. Free-text provider descriptions, raw responses, private fleet records and fields outside the reviewed public projection are excluded. All galaxy reads use the existing paced anonymous transport. The isolated release retains the single-origin gate, digest-pinned script, volatile session and [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). Synthetic browser fixtures exercise both entry paths. Device usability, served bytes and provider headers after an actual ST2E upload remain separate human checks.
+
+**Next owner.** Independent reviewer reruns Python discovery and the existing conformance workflow's Playwright-enabled npm suite at the draft head, compares the four rebuilt files with the ZIP, and follows the five steps above. The Integration Lead owns merge, upload and phone acceptance. Reopen system-chart work or personal authoring only on separate direction.
+
+## Historical ST2D galaxy orientation
 
 The Integration Lead selected [#242](https://github.com/jmbjr/TheFountain/issues/242) under [the #231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). The baseline for this branch is main `c56d2614c5e4beb3071764f1a4112f6e2a640a81`. [#240](https://github.com/jmbjr/TheFountain/issues/240) records [#241](https://github.com/jmbjr/TheFountain/pull/241) merged, both origins deployed, and owner phone acceptance outstanding. Historical candidate instructions below describe earlier revisions.
 

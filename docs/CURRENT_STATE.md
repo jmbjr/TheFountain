@@ -1,6 +1,16 @@
 # TheFountain — current state and fresh-session handoff
 
-## SpaceTraders · find my fleet in the galaxy · 26 December 2026
+## SpaceTraders · inspect and compare stars · 26 December 2026
+
+**Accepted.** [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Integration Lead deployed the isolated ST2D build and loaded the complete 7,048-system index on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242), [#240](https://github.com/jmbjr/TheFountain/issues/240), [#234](https://github.com/jmbjr/TheFountain/issues/234) and [#233](https://github.com/jmbjr/TheFountain/issues/233) track their remaining acceptance separately.
+
+**Candidate.** The Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) as the sole active SpaceTraders feature. Branch `engineering/i244-galaxy-exploration` starts at `ccd44fee58060b1aa0c65a63e7193e501a981efa`. It adds a galaxy inspector, per-source cache and refresh, two independent refresh preferences, styled filter layers and local public view files. The [game handoff](../game/spacetraders/HANDOFF.md) records the phone steps, field coverage, fresh-session behavior and [#231 security boundary](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
+
+**Review status.** The Lead relayed a merge hold on [#245](https://github.com/jmbjr/TheFountain/pull/245) at `d6d09a8`. The correction pass covers saved observation ownership, unplotted selections in partial files and contradictory geometry. The game handoff records reproduction and re-review steps.
+
+**Next owner.** Independent reviewer checks the corrected draft head and isolated four-file build. The Integration Lead retains integration, release and physical phone decisions. The earlier candidate sections below are historical.
+
+## Historical ST2D checkpoint · find my fleet in the galaxy · 26 December 2026
 
 **Accepted and deployed.** [#241](https://github.com/jmbjr/TheFountain/pull/241) merged as `82011465e828e9c53218d3e13baa13d4826a3c2d`. [#240](https://github.com/jmbjr/TheFountain/issues/240) records successful public Pages deployment, the Lead's separate isolated upload and credential-free served checks. The owner’s ST2C phone acceptance remains open. [#233](https://github.com/jmbjr/TheFountain/issues/233) and [#234](https://github.com/jmbjr/TheFountain/issues/234) retain their independent evidence gates.
 

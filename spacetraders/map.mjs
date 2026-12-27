@@ -13,7 +13,7 @@ const wide = document.querySelector('#wide');
 const lookup = document.querySelector('#lookup');
 const picker = indexPicker(host.parentElement);
 let startWide = false;
-let active, symbol, reset, view, generation = 0;
+let lastStatus, active, symbol, reset, view, generation = 0;
 function pause() {
   generation++;
   if (active) view = active.snapshot();
@@ -24,15 +24,26 @@ function pause() {
 function forget() {
   pause();
   picker.discard();
-  symbol = reset = view = undefined;
+  lastStatus = symbol = reset = view = undefined;
   startWide = false;
   field.value = '';
   wide.hidden = false;
   lookup.open = true;
   retry.hidden = true;
 }
+function mount(status,deferPicker=false) {
+    active = explorationMap(host, {client, picker, deferPicker, status, symbol, startWide, view, refresh:open, onReset:()=>{forget(); note.textContent='Universe reset · choose a new location.';},
+      getIndex:async()=> (await import('../game/spacetraders/reset-index.mjs')).resetIndex,
+      valid:() => {
+        if (Date.now() < status.next) return true;
+        forget();
+        note.textContent = 'Reset boundary reached · choose a current location.';
+        return false;
+      }});
+}
 async function open() {
-  pause();
+  if (active?.snapshot().mode==='galaxy') generation++;
+  else pause();
   if (document.hidden || (!symbol && !startWide)) return;
   const current = generation;
   retry.hidden = true;
@@ -47,17 +58,15 @@ async function open() {
     }
     reset = status.reset;
     note.textContent = '';
-    active = explorationMap(host, {client, picker, status, symbol, startWide, view, refresh:open,
-      getIndex:async()=> (await import('../game/spacetraders/reset-index.mjs')).resetIndex,
-      valid:() => {
-        if (Date.now() < status.next) return true;
-        forget();
-        note.textContent = 'Reset boundary reached · choose a current location.';
-        return false;
-      }});
+    pause();
+    lastStatus=status;
+    mount(status);
   } catch {
     if (current === generation) {
       note.textContent = client.wait() ? 'Reads paused · retry in '+client.wait()+'s.' : 'Current universe unavailable · retry the chart.';
+      if (active?.snapshot().mode==='galaxy' && lastStatus && Date.now()<lastStatus.next) {
+        pause(); view.wide.recheck=false; mount(lastStatus);
+      }
       retry.hidden = false;
     }
   }
@@ -77,8 +86,16 @@ document.querySelector('form').onsubmit = e => {
 };
 // The parser can expose the form while its module graph is still loading.
 document.querySelector('button[type="submit"]').disabled = false;
-document.addEventListener('visibilitychange', () => document.hidden ? pause() : open());
-window.addEventListener('pagehide', () => { pause(); picker.discard(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { pause(); return; }
+  if (view?.mode==='galaxy' && lastStatus && Date.now()<lastStatus.next) {
+    view.wide.recheck=false;
+    mount(lastStatus,view.wide.prefs.returning);
+    if (!view.wide.prefs.returning) return;
+  }
+  void open();
+});
+window.addEventListener('pagehide', forget);
 window.addEventListener('pageshow', e => { if (e.persisted) open(); });
 const initial = new URLSearchParams(location.search).get('place');
 if (initial && systemReference(initial)) { field.value = symbol = initial; open(); }

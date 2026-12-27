@@ -66,5 +66,5 @@ export function indexPicker(parent) {
     label.hidden = false;
     readSelection();
   }
-  return {attach, suspend, discard};
+  return {attach, suspend, discard, open:()=>input?.click()};
 }
