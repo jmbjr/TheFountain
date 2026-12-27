@@ -7,7 +7,7 @@ import {visibility} from './galaxy-review-browser.mjs';
 export async function exploreStars(browser,home,touch,t) {
   const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},hasTouch:touch,isMobile:touch});
   const pack=syntheticIndex(status.resetDate,epoch), selected=[], calls=[], errors=[];
-  let now=epoch, hold, backoff=false;
+  let now=epoch, hold, backoff=false, siteType='MOON';
   page.setDefaultTimeout(9000);
   page.on('pageerror',e=>errors.push(e.message));
   try {
@@ -21,7 +21,7 @@ export async function exploreStars(browser,home,touch,t) {
       if (!path) return reply({...status,stats:{systems:pack.total}});
       const [,id,sub]=path.split('/'), star=pack.stars.find(s=>s[0]===id);
       const [symbol,x,y,type]=star;
-      const waypoint={symbol:id+'-A',systemSymbol:id,type:'MOON',x:1,y:2,traits:[{symbol:'MARKETPLACE'}],orbitals:[]};
+      const waypoint={symbol:id+'-A',systemSymbol:id,type:siteType,x:1,y:2,traits:[{symbol:'MARKETPLACE'}],orbitals:[]};
       if (sub) return reply({data:[waypoint],meta:{page:1,total:1,limit:20}});
       if (hold) { const wait=hold; hold=null; await wait; }
       if (backoff) return route.fulfill({status:429,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Retry-After','Retry-After':'3'},json:{}});
@@ -77,7 +77,27 @@ export async function exploreStars(browser,home,touch,t) {
     await page.reload(); await page.getByText(/Full galaxy/).waitFor(); await load(file);
     await page.getByText('Saved galaxy view restored.').waitFor();
     assert.deepEqual(await exportView(),file);
-    for (const bad of [{...file,reset:'2020-01-01'},{...file,credentials:'SYNTHETIC_PRIVATE_MARKER'}]) {
+    // A later chart visit must not become a second source on future galaxy mounts.
+    now+=10000; await page.clock.setFixedTime(now); siteType='PLANET';
+    await act(button('Enter system chart'));
+    await page.getByText(/1 mapped here · 1 detailed/).waitFor();
+    await act(button('Back to galaxy'));
+    assert.equal((await exportView()).observations.find(r=>r.symbol===file.selected && r.kind==='system').at,now);
+    siteType='MOON';
+    const frozen=structuredClone(file);
+    frozen.preferences={viewing:false,returning:false}; frozen.layers[1].enabled=true;
+    await load(frozen); await page.getByText('Saved galaxy view restored.').waitFor();
+    const beforeResume=calls.length;
+    await visibility(page,true); await visibility(page,false);
+    assert.equal(calls.length,beforeResume);
+    assert.equal((await exportView()).observations.find(r=>r.symbol===file.selected && r.kind==='system').at,
+      frozen.observations.find(r=>r.symbol===file.selected && r.kind==='system').at);
+    await page.getByText(/Moons · 5 matches · 0 nonmatches · 7043 unknown/).waitFor();
+    assert.deepEqual(await exportView(),frozen);
+    await load(file); await page.getByText('Saved galaxy view restored.').waitFor();
+    const conflict=structuredClone(file);
+    conflict.observations.find(r=>r.kind==='system').x+=1000;
+    for (const bad of [conflict,{...file,reset:'2020-01-01'},{...file,credentials:'SYNTHETIC_PRIVATE_MARKER'}]) {
       await load(bad); await page.getByText(/invalid saved view/).waitFor();
       assert.deepEqual(await exportView(),file);
     }
@@ -105,5 +125,38 @@ export async function exploreStars(browser,home,touch,t) {
     }
     assert.equal(await heading.textContent(),selected[1]); assert.deepEqual(errors,[]);
     t.diagnostic('7,048 plotted, five system GETs, revisit zero, targeted re-read one; four refresh combinations and JSON round trip.');
+  } finally { await page.close(); }
+}
+
+export async function partialSavedView(browser,home) {
+  const page=await browser.newPage();
+  const id='X1-UNPLOTTED', calls=[];
+  const data=syntheticIndex(status.resetDate,epoch,20).stars.map(([symbol,x,y,type])=>({symbol,x,y,type}));
+  try {
+    await page.clock.setFixedTime(epoch);
+    await page.route('https://api.spacetraders.io/v2/**',route=>{
+      const path=route.request().url().split('/v2/')[1]; calls.push(path);
+      assert.ok(!route.request().headers().authorization);
+      const headers={'Access-Control-Allow-Origin':'*'};
+      if (!path) return route.fulfill({headers,json:{...status,stats:{systems:7048}}});
+      if (path==='systems/'+id) return route.fulfill({headers,status:404,json:{}});
+      assert.equal(path,'systems?page=1&limit=20');
+      return route.fulfill({headers,json:{data,meta:{total:7048,page:1,limit:20}}});
+    });
+    await page.goto(home+'spacetraders/map.html?place='+id);
+    await page.getByText(/Read incomplete/).waitFor();
+    await page.getByRole('button',{name:'Zoom out to galaxy'}).click();
+    await page.getByText(/Partial galaxy · 20 of/).waitFor();
+    const before=calls.length;
+    const download=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Save galaxy view'}).click();
+    const buffer=await readFile(await (await download).path());
+    const file=JSON.parse(buffer);
+    assert.equal(file.selected,id); assert.equal(file.stars.length,20);
+    assert.ok(!file.stars.some(row=>row[0]===id));
+    await page.getByLabel('Open reset index').setInputFiles({name:'partial.json',mimeType:'application/json',buffer});
+    await page.getByText('Saved galaxy view restored.').waitFor();
+    await page.getByText(id+' · galactic coordinates unknown').waitFor();
+    assert.equal(calls.length,before);
   } finally { await page.close(); }
 }

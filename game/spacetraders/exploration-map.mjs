@@ -29,9 +29,12 @@ export function explorationMap(host, options) {
       if (wide.camera) wide={...wide,selected:id,trail:[...wide.trail.slice(-23),
         {camera:{...wide.camera},selected:wide.selected}],camera:undefined};
     }
+    // Only a chart visit contributes its checkpoint to the galaxy. Foreground
+    // remounts already have a galaxy snapshot, including any imported evidence.
+    const visited=mode==='chart' && next==='galaxy' ? [[systemReference(place),charts.get(systemReference(place))]] : [];
     mode = next;
     if (destination) place = destination;
-    mount();
+    mount(visited);
     host.querySelector('h2')?.focus({preventScroll:true});
     host.scrollIntoView({block:'start'});
   }
@@ -40,9 +43,9 @@ export function explorationMap(host, options) {
     if (!target) return;
     go('chart',target,true);
   }
-  function mount() {
+  function mount(visited=[]) {
     if (mode === 'galaxy') {
-      child = galaxyView(host,{...options,context,view:wide,place,charts,enter:id=>go('chart',id),
+      child = galaxyView(host,{...options,context,view:wide,place,charts:visited,enter:id=>go('chart',id),
         back:place ? ()=>go('chart',place) : null, ship:context.ship ? ship : null});
     } else {
       const id = systemReference(place);

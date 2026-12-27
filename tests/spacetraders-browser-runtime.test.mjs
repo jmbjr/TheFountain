@@ -1,4 +1,4 @@
-import {exploreStars} from './galaxy-exploration-browser.mjs';
+import {exploreStars,partialSavedView} from './galaxy-exploration-browser.mjs';
 // Runs in the existing conformance job, which provisions Playwright before npm test.
 import {galaxyJourney,partialGalaxy} from './galaxy-browser.mjs';
 import {publicPicker,opportunityFreshness} from './galaxy-review-browser.mjs';
@@ -88,6 +88,7 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   const origin = 'http://127.0.0.1:' + server.address().port;
   const home = origin + prefix;
 
+  await t.test('ST2E partial saved investigation with an unplotted selection',()=>partialSavedView(browser,home));
   for (const touch of [true,false]) await t.test('ST2E five stars · '+(touch?'touch':'desktop'),t=>exploreStars(browser,home,touch,t));
   await t.test('ST2D · partial data, rate hold, failed status, retry and reset on resume',()=>partialGalaxy(browser,home));
   await t.test('ST2D-R1 · native file selection across suspend and reset',()=>publicPicker(browser,home));

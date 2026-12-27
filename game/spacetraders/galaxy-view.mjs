@@ -1,6 +1,6 @@
 import {extent, parseIndex, separation} from './galaxy.mjs';
 import {systemReference, marketplace, maxPage} from './universe.mjs';
-import {saveGalaxy, loadGalaxy, retain, starSources, matchStar, colors, palette} from './galaxy-notebook.mjs';
+import {saveGalaxy, loadGalaxy, validateGalaxyGeometry, retain, starSources, matchStar, colors, palette} from './galaxy-notebook.mjs';
 import {layerControls} from './galaxy-layers.mjs';
 import {roles} from './atlas.mjs';
 
@@ -574,7 +574,6 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   } else if (!indexAt && !page && (!view.attempted || geometryConflict)) void initialIndex();
   if (!passive && deferredStar===selected && deferredStar) { deferredStar=null; void inspect(selected); }
   if (!deferPicker) picker.attach(status.reset,alive,text=>{
-    ++loadId;
     try {
       const file=JSON.parse(text);
       if (file?.format==='spacetraders.galaxy-view.v1') {
@@ -583,7 +582,9 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
           const known=stars.get(id);
           if ((indexAt && !known) || (known && ['x','y','type'].some(k=>row[k]!==known[k]))) throw new Error('Different geometry');
         }
-        client.cancel(); pendingRead=null; errorFor=null;
+        validateGalaxyGeometry(stars,v.records.values(),Boolean(indexAt));
+        ++loadId;
+        client.cancel(); pendingRead=null; deferredStar=null; errorFor=null; recheck=false;
         stars=v.stars; records=v.records; times=v.times; selected=v.selected; camera=v.camera; total=v.total;
         indexAt=v.indexAt; indexSource='Saved view index'; listAt=undefined; page=0; trail=[]; filter=v.filter; box=extent(stars);
         sites.clear(); gates.clear(); leads.clear(); factions.clear();
@@ -597,7 +598,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
         page=Math.max(0,...[...records.values()].filter(r=>r.kind==='systems').map(r=>r.page));
         layers.splice(0,layers.length,...v.layers); controls.render(); invalidate(); nextCheck=Date.now()+fresh;
         message='Saved galaxy view restored.';
-      } else installIndex(file,'Local reset index');
+      } else { installIndex(file,'Local reset index'); ++loadId; }
     }
     catch { message='Index unavailable or invalid saved view · check the reset, population and coordinates.'; }
     draw();
@@ -610,7 +611,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       const link=node('a'); link.href=URL.createObjectURL(blob); link.download='galaxy-view-'+status.reset+'.json';
       link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),30000);
       message='Public galaxy view saved.';
-    } catch { message='Cannot save this view within the supported file limits.'; }
+    } catch { message='Cannot save this view · check observation consistency and file limits.'; }
     draw();
   }
   return {snapshot:()=>({statusReceipt,deferredStar,stars,times,records,layers,prefs,indexAt,indexSource,page,total,listAt,selected,camera:{...camera},trail:[...trail],filter,gates,sites,factions,recheck,attempted:true}),

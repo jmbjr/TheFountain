@@ -4,6 +4,14 @@
 
 The Integration Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) from main `ccd44fee58060b1aa0c65a63e7193e501a981efa`. [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Lead reports deploying that isolated build and opening all 7,048 systems on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242) retains the remaining ST2D walkthrough. The following is the ST2E review candidate. See the draft for exact head, CI, archive digests and release disposition.
 
+### Independent review corrections · saved investigations
+
+The Integration Lead relayed three findings on [#245](https://github.com/jmbjr/TheFountain/pull/245) at `d6d09a831894f230d6b4a0e9b849b5beb3e1a437`. Engineering reproduced all three. In the five-star fixture, a newer chart receipt moved the restored timestamp forward ten seconds during a zero-request resume. Opening a galaxy now consumes a chart checkpoint when the user leaves that chart. Ordinary remounts consume the saved galaxy checkpoint alone. The system chart retains its own navigation history.
+
+A partial file may identify an unplotted public system. To reproduce, let the selected-system GET return 404, load a page of 20 other systems, save and reopen. The same symbol remains selected with unknown coordinates. Export runs the import contract before offering the file. The validator compares type and each available coordinate across plotted stars, system summaries and systems pages. Missing coordinates remain unknown. Contradictory files leave the active investigation intact.
+
+**Re-review.** Repeat the five-star walkthrough below, enter the system chart for a newer receipt, restore the original file, disable both switches and background/resume. Compare receipts and layer counts. Try changing a single saved observation coordinate and confirm the current view survives rejection. The synthetic isolated test also imports during private suspension and checks the restored observation after fleet revalidation. See [PR #245](https://github.com/jmbjr/TheFountain/pull/245) for the corrected SHA, full-suite results and replacement ZIP hashes. The [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) applies throughout.
+
 ### Try it on a phone
 
 1. Open **Explore the galaxy**, or use **My fleet → Locate ship on map → Zoom out to galaxy**. Choose **Open reset index** for the local full galaxy. Tap a star or one of its nearest neighbors. The index position appears immediately. Explicit star selection reads its public summary. Pan and zoom while it loads.

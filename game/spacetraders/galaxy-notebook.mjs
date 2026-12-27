@@ -100,7 +100,7 @@ function timestamp(value,status,now) {
   check(Number.isSafeInteger(value) && value>=Date.parse(status.reset) && value<=now);
   return value;
 }
-export function saveGalaxy(v,status,now=Date.now()) {
+function encodeGalaxy(v,status,now) {
   const {x,y,zoom}=v.camera;
   check([x,y,zoom].every(Number.isFinite) && Math.abs(x)<=1e12 && Math.abs(y)<=1e12 && zoom>=1 && zoom<=4096);
   check(v.selected==null || systemId(v.selected));
@@ -125,6 +125,30 @@ function same(a,b) {
   if (!a || !b || typeof a!=='object' || typeof b!=='object' || Array.isArray(a)!==Array.isArray(b)) return false;
   return Object.keys(a).length===Object.keys(b).length && Object.keys(a).every(k=>Object.hasOwn(b,k) && same(a[k],b[k]));
 }
+// Compare reset geometry from every public source. A missing coordinate is
+// unknown and cannot erase an earlier known value for the same symbol.
+export function validateGalaxyGeometry(stars, observations, complete) {
+  const known=new Map(stars);
+  function compare(row) {
+    const prior=known.get(row.symbol);
+    check(!complete || stars.has(row.symbol));
+    if (!prior) { known.set(row.symbol,row); return; }
+    for (const key of ['type','x','y']) {
+      if (prior[key]!=null && row[key]!=null) check(prior[key]===row[key]);
+    }
+    if (prior.x==null || prior.y==null) known.set(row.symbol,{...prior,x:prior.x??row.x,y:prior.y??row.y});
+  }
+  for (const r of observations) {
+    if (r.kind==='system') compare(r);
+    if (r.kind==='systems') r.rows.forEach(compare);
+  }
+}
+export function saveGalaxy(v,status,now=Date.now()) {
+  const file=encodeGalaxy(v,status,now);
+  // Exercise exactly the import contract before offering a download.
+  loadGalaxy(file,status,now);
+  return file;
+}
 export function loadGalaxy(file,status,now=Date.now()) {
   check(file?.format==='spacetraders.galaxy-view.v1' && file.reset===status.reset && now<status.next);
   check(status.systems==null || file.total==null || file.total===status.systems);
@@ -137,7 +161,9 @@ export function loadGalaxy(file,status,now=Date.now()) {
   const state={stars,times,records,factions,prefs:file.preferences,layers:file.layers,camera:file.camera,selected:file.selected,
     indexAt:file.indexAt,total:file.total,filter:file.filter};
   check(!state.indexAt || stars.size===state.total);
-  check(state.selected==null || stars.has(state.selected));
-  check(same(file,saveGalaxy(state,status,now)));
+  const complete=state.total!=null && stars.size===state.total;
+  check(!complete || state.selected==null || stars.has(state.selected));
+  validateGalaxyGeometry(stars,records.values(),complete);
+  check(same(file,encodeGalaxy(state,status,now)));
   return state;
 }

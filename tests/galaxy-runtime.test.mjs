@@ -67,3 +67,38 @@ test('public typed filters preserve unknown, empty lists, zero, false and partia
   assert.equal(rule('waypoint count',0,'=',[{...summary,waypointsKnown:false,waypoints:[]}]),'unknown');
   assert.equal(rule('waypoint x',0),'match');
 });
+
+import {loadGalaxy,saveGalaxy,retain} from '../game/spacetraders/galaxy-notebook.mjs';
+
+function partialInvestigation() {
+  const rows=syntheticIndex(current.reset,epoch,20).stars.map(([symbol,x,y,type])=>({symbol,x,y,type}));
+  const stars=new Map(rows.map(s=>[s.symbol,s]));
+  const records=new Map();
+  retain(records,observe({kind:'systems',page:1},{data:rows,meta:{limit:20,total:7048,page:1}},epoch,current.reset));
+  return {stars,records,total:7048,times:new Map(rows.map(s=>[s.symbol,epoch])),selected:'X1-UNPLOTTED',
+    camera:{x:0,y:0,zoom:1},layers:[],prefs:{viewing:false,returning:false},filter:'',factions:new Map()};
+}
+test('partial list after an unavailable selected-system read round trips without inventing a position',()=>{
+  const state=partialInvestigation(), file=saveGalaxy(state,current,epoch);
+  const restored=loadGalaxy(JSON.parse(JSON.stringify(file)),current,epoch);
+  assert.equal(restored.selected,state.selected);
+  assert.equal(restored.stars.size,20);
+  assert.equal(restored.stars.has(restored.selected),false);
+  assert.deepEqual(saveGalaxy(restored,current,epoch),file);
+});
+test('summary and systems-page geometry must agree with the plot for every known field',()=>{
+  const state=partialInvestigation(), star=state.stars.get('X1-NEAR');
+  state.selected=star.symbol;
+  retain(state.records,observe({kind:'system',system:star.symbol},{data:{...star,waypoints:[]}},epoch,current.reset));
+  const file=saveGalaxy(state,current,epoch);
+  for (const kind of ['system','systems']) for (const [key,value] of [['type','NEUTRON_STAR'],['x',877],['y',-8]]) {
+    const bad=structuredClone(file),r=bad.observations.find(row=>row.kind===kind);
+    (kind==='system'?r:r.rows.find(s=>s.symbol===star.symbol))[key]=value;
+    assert.throws(()=>loadGalaxy(bad,current,epoch),undefined,kind+' '+key);
+  }
+  const summary=[...state.records.values()].find(r=>r.kind==='system');
+  summary.x=null;
+  assert.doesNotThrow(()=>loadGalaxy(saveGalaxy(state,current,epoch),current,epoch));
+  summary.x=877;
+  assert.throws(()=>saveGalaxy(state,current,epoch));
+});

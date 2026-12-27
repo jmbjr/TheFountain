@@ -6,7 +6,9 @@
 
 **Candidate.** The Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) as the sole active SpaceTraders feature. Branch `engineering/i244-galaxy-exploration` starts at `ccd44fee58060b1aa0c65a63e7193e501a981efa`. It adds a galaxy inspector, per-source cache and refresh, two independent refresh preferences, styled filter layers and local public view files. The [game handoff](../game/spacetraders/HANDOFF.md) records the phone steps, field coverage, fresh-session behavior and [#231 security boundary](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
 
-**Next owner.** Independent reviewer checks the tested draft head and isolated four-file build. The Integration Lead retains integration, release and physical phone decisions. The earlier candidate sections below are historical.
+**Review status.** The Lead relayed a merge hold on [#245](https://github.com/jmbjr/TheFountain/pull/245) at `d6d09a8`. The correction pass covers saved observation ownership, unplotted selections in partial files and contradictory geometry. The game handoff records reproduction and re-review steps.
+
+**Next owner.** Independent reviewer checks the corrected draft head and isolated four-file build. The Integration Lead retains integration, release and physical phone decisions. The earlier candidate sections below are historical.
 
 ## Historical ST2D checkpoint · find my fleet in the galaxy · 26 December 2026
 

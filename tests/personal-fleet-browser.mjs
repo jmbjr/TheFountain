@@ -142,10 +142,18 @@ export async function inspectPersonalFleet(browser) {
     const json=await readFile(await (await saved).path(),'utf8'); expectView=false;
     stage = 'check exported synthetic markers';
     inspect([key,'DAWN-1','DAWN-2','FORGE','Authorization'],[json]);
-    check(JSON.parse(json).stars.length===3500);
+    const restored=JSON.parse(json);
+    check(restored.stars.length===3500);
+    const savedSummary=restored.observations.find(r=>r.kind==='system' && r.symbol===restored.selected);
+    savedSummary.name='Saved fixture observation'; savedSummary.at-=1000;
+    await page.getByLabel('Open reset index').setInputFiles({name:'saved.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(restored))});
+    await see('Saved galaxy view restored.');
+    await see('Name · Saved fixture observation');
     stage = 'explicit fleet revalidation';
     await click('Revalidate fleet');
     await see('▲ DAWN-1 · X1-ARC-A');
+    await see('Name · Saved fixture observation');
     await returning.check();
     stage = 'validated ship and galaxy navigation';
     await click('Zoom to neighborhood');
