@@ -23,6 +23,13 @@ def exercise(browser, directory, touch):
     page.goto((directory / "bench.html").as_uri())
     click = lambda locator: locator.tap() if touch else locator.click()
     click(page.locator("#begin"))
+    click(page.get_by_role("button", name="Advance north"))
+    page.locator("#words").fill("Geometry only")
+    click(page.locator("#preview"))
+    assert page.evaluate("saved.attachments.length") == 0
+    assert "P3\\n2 1" not in page.locator("#payload").text_content()
+    click(page.locator("#cancel"))
+    click(page.locator("#begin"))
     page.locator("#swatch").check()
     for slot in ("north", "south"):
         click(page.get_by_role("button", name="Advance " + slot))
@@ -60,7 +67,7 @@ def exercise(browser, directory, touch):
     assert len(report["observations"]) == 2
     assert report["observations"][1]["marks"][0]["shape"] == "box"
     assert report["observations"][1]["words"] == "Leave room here <please> & keep the label."
-    assert all(m["attachment"] == report["manifest"]["attachment"]["id"] for m in note["marks"])
+    assert all(m["attachment"] == report["attachments"][0]["id"] for m in note["marks"])
     click(page.locator("#cancel"))
     page.locator("#build").select_option(index=1)
     click(page.get_by_role("button", name="Step forward north"))
@@ -83,7 +90,7 @@ def exercise(browser, directory, touch):
     for mutation in [
         "r.version=2", "r.manifest.build='missing'", "r.observations[0].words='Bearer synthetic'",
         "m.target='instance/missing'", "m.attachment='https://invalid.example/pixel'",
-        "m.capture='raw DOM'", "m.path=[[4,4]]", "r.observations.push(r.observations[0])",
+        "r.attachments[0].text='unapproved'", "m.capture='raw DOM'", "m.path=[[4,4]]", "r.observations.push(r.observations[0])",
         "r.manifest.edges.push(r.manifest.edges[0])",
     ]:
         # Mutations are fixed test code and never come from a document.

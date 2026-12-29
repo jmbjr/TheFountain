@@ -19,24 +19,27 @@
 <label>What would you change?<textarea id="words" maxlength="2000"></textarea></label>
 <button id="undo">Undo mark</button><button id="add">Keep note</button><button id="preview">Preview export</button><button id="cancel">Discard draft and resume</button>
 </section>
-<div id="review" hidden><h2>Export preview</h2><label>Inspect a thread node <select id="inspect"></select></label><pre id="edges"></pre><img id="exhibit" alt="Portable callout sheet" style="width:100%"><details><summary>Exact exported document</summary><pre id="payload"></pre></details><button id="save">Save document</button></div>
+<div id="review" hidden><h2>Export preview</h2><label>Inspect original links and synthetic engineering follow-up <select id="inspect"></select></label><pre id="edges"></pre><img id="exhibit" alt="Portable callout sheet" style="width:100%"><details><summary>Exact exported document</summary><pre id="payload"></pre></details><button id="save">Save document</button></div>
 <label>Open a saved document <input type="file" id="file" accept=".svg"></label>
 <p id="status" role="status"></p>
 <script>
 const manifests = /* MANIFESTS */;
+const layouts = /* LAYOUTS */;
+const approvedAssets = /* ASSETS */;
 /* FRAMEWORK */
 /* LEDGER */
 const el = id => document.getElementById(id);
 const board = el('board');
 let manifest = manifests[0], draft, marks = [], saved, drawing;
+let importSequence=0;
 const uid = scope => scope + '/' + crypto.randomUUID();
 function describe(message) { el('status').textContent = message; }
 function invalidate() { el('review').hidden = true; }
 function redraw() {
   board.replaceChildren();
-  for (const slot of manifest.layout.slots) {
+  for (const slot of layouts[manifests.indexOf(manifest)].slots) {
     const button = document.createElement('button');
-    button.textContent = manifest.layout.label + ' ' + slot;
+    button.textContent = layouts[manifests.indexOf(manifest)].label + ' ' + slot;
     button.dataset.target = 'instance/' + slot;
     button.onclick = () => { if (!draft) el('count').value = Number(el('count').value) + 1; };
     board.append(button);
@@ -71,7 +74,7 @@ function point(event) {
 function mark(target,path) {
   marks.push({id:uid('mark'),target,reason:target?null:'layout gap',point:path[0],path,
     frame:[board.offsetWidth,board.offsetHeight],
-    attachment:el('swatch').checked?manifest.attachment.id:null,shape:el('shape').value});
+    attachment:el('swatch').checked?approvedAssets[0].id:null,shape:el('shape').value});
   invalidate(); redraw(); describe(marks.length+' targets for this note');
 }
 board.onpointerdown = e => {
@@ -97,17 +100,22 @@ function mode(active) {
   board.style.touchAction=active?'none':'auto'; el('file').disabled=active;
 }
 el('begin').onclick=()=>{
+  importSequence++;
   draft=startReport('synthetic',manifest,[innerWidth,innerHeight]);
   el('role').value='';marks=[];invalidate();mode(true);redraw();describe('Feedback mode · counter paused');
 };
-el('build').onchange=()=>{manifest=manifests[el('build').selectedIndex];marks=[];redraw();};
+el('build').onchange=()=>{importSequence++;manifest=manifests[el('build').selectedIndex];marks=[];redraw();};
 el('cancel').onclick=()=>{draft=null;marks=[];el('words').value='';invalidate();mode(false);redraw();describe('Draft discarded');};
 el('undo').onclick=()=>{marks.pop();invalidate();redraw();};
 el('words').oninput=invalidate;
 el('role').oninput=()=>{draft.role=el('role').value || null;invalidate();};
 function keep() {
   const note={id:uid('observation'),words:el('words').value,marks};
-  validate({...draft, observations:[...draft.observations,note]},manifests);
+  const observations=[...draft.observations,note];
+  const wanted=new Set(observations.flatMap(n=>n.marks.map(m=>m.attachment)));
+  const attachments=approvedAssets.filter(asset=>wanted.has(asset.id));
+  validate({...draft,observations,attachments},manifests,approvedAssets);
+  draft.attachments=attachments;
   draft.observations.push(note);marks=[];el('words').value='';invalidate();redraw();
 }
 function guarded(fn){return async()=>{try{await fn();}catch(error){describe(error.message);}}}
@@ -133,7 +141,7 @@ function show(report){
 }
 el('preview').onclick=guarded(()=>{
   if(marks.length || el('words').value) keep();
-  const candidate=structuredClone(validate(draft,manifests));show(candidate);saved=candidate;describe('Review the complete file before saving');
+  const candidate=structuredClone(validate(draft,manifests,approvedAssets));show(candidate);saved=candidate;describe('Review the complete file before saving');
 });
 el('save').onclick=()=>{
   const url=URL.createObjectURL(new Blob([documentText(saved)],{type:'image/svg+xml;charset=utf-8'}));
@@ -141,10 +149,13 @@ el('save').onclick=()=>{
   describe('Save requested. Keep the downloaded file before leaving.');
 };
 el('file').onchange=guarded(async()=>{
+  const sequence=++importSequence;
   const file=el('file').files[0]; if(!file)return;
   requireValue(file.size<=1000000,'File exceeds size limit');
-  const report=reopen(await file.text(),manifests);
-  saved=report;manifest=report.manifest;el('build').selectedIndex=manifests.findIndex(m=>m.build===manifest.build);
+  const bytes=await file.text();
+  if(sequence!==importSequence || draft)return;
+  const report=reopen(bytes,manifests,approvedAssets);
+  saved=report;manifest=manifests.find(item=>item.build===report.manifest.build);el('build').selectedIndex=manifests.findIndex(m=>m.build===manifest.build);
   marks=report.observations.flatMap(n=>n.marks);redraw();show(report);describe('Opened original synthetic reconstruction');
 });
 redraw();

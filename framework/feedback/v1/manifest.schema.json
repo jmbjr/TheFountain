@@ -13,49 +13,6 @@
       "type": "string",
       "pattern": "^build/[0-9a-f]{64}$"
     },
-    "layout": {
-      "type": "object",
-      "properties": {
-        "slots": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z0-9/-]{1,100}$"
-          },
-          "minItems": 1,
-          "maxItems": 100
-        },
-        "label": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "slots",
-        "label"
-      ],
-      "additionalProperties": false
-    },
-    "attachment": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^attachment/[0-9a-f]{64}$"
-        },
-        "mime": {
-          "const": "image/x-portable-pixmap"
-        },
-        "text": {
-          "const": "P3\n2 1\n255\n207 228 222 71 104 98\n"
-        }
-      },
-      "required": [
-        "id",
-        "mime",
-        "text"
-      ],
-      "additionalProperties": false
-    },
     "edges": {
       "type": "array",
       "items": {
@@ -80,7 +37,8 @@
       "properties": {
         "path": {
           "type": "string",
-          "pattern": "^framework/feedback/v1/[a-z]+\\.(json|html)$"
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[a-zA-Z0-9_./-]+$",
+          "maxLength": 512
         },
         "blob": {
           "type": "string",
@@ -98,24 +56,33 @@
       "properties": {
         "path": {
           "type": "string",
-          "pattern": "^framework/feedback/v1/[a-z]+\\.(json|html)$"
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[a-zA-Z0-9_./-]+$",
+          "maxLength": 512
         },
         "blob": {
           "type": "string",
           "pattern": "^[0-9a-f]{40}$"
         }
       }
+    },
+    "product": {
+      "type": "string",
+      "pattern": "^[a-z0-9/-]{1,100}$"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
     }
   },
   "required": [
     "version",
     "source",
     "build",
-    "layout",
-    "attachment",
     "edges",
     "definition",
-    "renderer"
+    "renderer",
+    "product",
+    "repository"
   ],
   "additionalProperties": false
 }

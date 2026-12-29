@@ -57,9 +57,15 @@
                   ]
                 },
                 "reason": {
-                  "enum": [
-                    null,
-                    "layout gap"
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
                   ]
                 },
                 "point": {
@@ -154,6 +160,32 @@
           "maxLength": 80
         }
       ]
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^attachment/[0-9a-f]{64}$"
+          },
+          "mime": {
+            "const": "image/x-portable-pixmap"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "id",
+          "mime",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 32
     }
   },
   "required": [
@@ -162,7 +194,8 @@
     "manifest",
     "viewport",
     "observations",
-    "role"
+    "role",
+    "attachments"
   ],
   "additionalProperties": false
 }

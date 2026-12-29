@@ -22,10 +22,10 @@ function canonical(value) {
 }
 function startReport(surface, manifest, viewport) {
   requireValue(surface === 'synthetic', 'Capture blocked on this surface');
-  return {version:1,id:'report/' + crypto.randomUUID(),manifest,viewport,role:null,observations:[]};
+  return {version:1,id:'report/' + crypto.randomUUID(),manifest,viewport,role:null,attachments:[],observations:[]};
 }
-function validate(report, catalog) {
-  fields(report, 'version id manifest viewport observations role');
+function validate(report, catalog, approvedAssets = []) {
+  fields(report, 'version id manifest viewport observations role attachments');
   requireValue(report.version === 1 && /^report\/[a-f0-9-]{36}$/.test(report.id), 'Unsupported report');
   if(report.role !== null) {
     safeWords(report.role);
@@ -35,6 +35,15 @@ function validate(report, catalog) {
   requireValue(known && JSON.stringify(canonical(known)) === JSON.stringify(canonical(report.manifest)), 'Unavailable or altered build');
   requireValue(Array.isArray(report.viewport) && report.viewport.length === 2 &&
     report.viewport.every(x => Number.isInteger(x) && x > 0 && x < 20000), 'Invalid viewport');
+  requireValue(Array.isArray(report.attachments) && report.attachments.length <= 32,'Invalid attachments');
+  const included = new Set();
+  for (const asset of report.attachments) {
+    const approved = approvedAssets.find(a => a.id === asset?.id);
+    requireValue(approved && !included.has(asset.id) &&
+      JSON.stringify(canonical(approved)) === JSON.stringify(canonical(asset)), 'Unapproved attachment');
+    included.add(asset.id);
+  }
+  const referenced = new Set();
   const ids = new Set([report.id]);
   const claim = id => {
     requireValue(typeof id === 'string' && idPattern.test(id) && !ids.has(id), 'Ambiguous identity');
@@ -60,22 +69,26 @@ function validate(report, catalog) {
         JSON.stringify(mark.point) === JSON.stringify(mark.path[0]), 'Invalid annotation');
       requireValue(Array.isArray(mark.frame) && mark.frame.length === 2 &&
         mark.frame.every(x => Number.isFinite(x) && x > 0 && x < 20000), 'Invalid capture frame');
-      requireValue(mark.attachment === null || mark.attachment === known.attachment.id,
+      requireValue(mark.attachment === null || included.has(mark.attachment),
         'Unapproved attachment');
-      if (mark.target === null) requireValue(mark.reason === 'layout gap', 'Explain missing binding');
+      if (mark.attachment !== null) referenced.add(mark.attachment);
+      if (mark.target === null) safeWords(mark.reason);
       else requireValue(mark.reason === null &&
         known.edges.filter(([from, type]) => from === mark.target && type === 'instance-of').length === 1,
         'Missing or ambiguous instance');
     }
   }
+  requireValue(referenced.size === included.size, 'Unreferenced attachment');
   return report;
 }
 function links(report) {
-  const result = [...report.manifest.edges];
+  const result = [...report.manifest.edges, [report.id,'observed-in',report.manifest.build],
+    [report.manifest.build,'built-from','source/'+report.manifest.source]];
   for (const note of report.observations) {
     result.push([report.id, 'contains', note.id]);
     for (const mark of note.marks) {
       result.push([note.id, 'annotates', mark.id]);
+      if (mark.attachment) result.push([mark.id,'illustrated-by',mark.attachment]);
       if (mark.target) result.push([mark.id, 'selects', mark.target]);
     }
   }
@@ -123,7 +136,7 @@ function documentText(report) {
       panels.push(`<polyline points="${path.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#98380c" stroke-width="3"/>`,
         `<circle cx="${x}" cy="${v}" r="5" fill="#98380c"/>`);
       y += h*scale+26;
-      if (mark.attachment) line('Approved palette · RGB(207,228,222) / RGB(71,104,98)', 15);
+      if (mark.attachment) line('Approved visual · ' + mark.attachment, 13);
     }
   }
   line('Declared engineering links',22);
@@ -133,13 +146,13 @@ function documentText(report) {
     '</metadata><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif">' +
     panels.join('\n') + '</g></svg>\n';
 }
-function reopen(text, catalog) {
+function reopen(text, catalog, approvedAssets = []) {
   requireValue(new TextEncoder().encode(text).length <= 1000000, 'File exceeds size limit');
   // Extract only the canonical inert metadata field; never mount or load imported SVG.
   const match = /^<svg [^>]+><title>Feedback document<\/title><metadata>([^<]*)<\/metadata>/.exec(text);
   requireValue(match, 'Invalid document');
   const json = match[1].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
-  const report = validate(JSON.parse(json), catalog);
+  const report = validate(JSON.parse(json), catalog, approvedAssets);
   requireValue(documentText(report) === text, 'Preview differs from data');
   return report;
 }

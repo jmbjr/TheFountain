@@ -32,11 +32,8 @@ def revision(layout, source):
         ["control/advance", "implemented-by", "binding/browser"],
         ["binding/browser", "built-from", f"source/{source}"],
     ]
-    # Fixed, synthetic PPM swatch. No application pixels are read.
-    swatch = "P3\n2 1\n255\n207 228 222 71 104 98\n"
-    attachment = {"id": "attachment/" + hashlib.sha256(swatch.encode()).hexdigest(),
-                  "mime": "image/x-portable-pixmap", "text": swatch}
-    body = {"definition": definition, "renderer": renderer, "attachment": attachment, "version": 1, "layout": catalog, "source": source, "edges": bindings}
+    body = {"version": 1, "product": "bench/counter", "repository": "jmbjr/TheFountain",
+            "definition": definition, "renderer": renderer, "source": source, "edges": bindings}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
     return dict(body, build=f"build/{digest}")
 
@@ -50,6 +47,14 @@ def main():
     source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     manifests = [revision(layout, source) for layout in ("original", "revised")]
     page = (HERE / "view.html").read_text().replace("/* MANIFESTS */", json.dumps(manifests))
+    layouts = [json.loads((HERE / item["definition"]["path"].split("/")[-1]).read_text())
+               for item in manifests]
+    page = page.replace("/* LAYOUTS */", json.dumps(layouts))
+    # Only this explicitly approved synthetic asset can enter a report.
+    swatch = "P3\n2 1\n255\n207 228 222 71 104 98\n"
+    asset = {"id": "attachment/" + hashlib.sha256(swatch.encode()).hexdigest(),
+             "mime": "image/x-portable-pixmap", "text": swatch}
+    page = page.replace("/* ASSETS */", json.dumps([asset]))
     page = page.replace("/* FRAMEWORK */", (HERE / "report.js").read_text())
     page = page.replace("/* LEDGER */", (HERE / "ledger.js").read_text())
     out.write_text(page, encoding="utf-8")
