@@ -71,3 +71,18 @@ class ProjectExamples(unittest.TestCase):
         self.assertIn("Shared project edition 9", (project / "START.md").read_text())
         self.assertIn("1886ca95aa4ca605d23fdd531c6ea27939b60520",
                       (ROOT / "docs/CURRENT_STATE.md").read_text())
+
+    def test_mixed_edition_with_current_start_is_stale(self):
+        import shutil
+        import tempfile
+        from tools.compare_project_sources import differences
+        accepted = ROOT / "docs/project"
+        with tempfile.TemporaryDirectory() as tmp:
+            copied = Path(tmp) / "uploads"
+            shutil.copytree(accepted, copied)
+            self.assertEqual(differences(accepted, copied), [])
+            (copied / "WORK.md").write_text("Earlier guidance")
+            (copied / "BLOCKS.md").unlink()
+            (copied / "draft.md").write_text("Pending proposal")
+            self.assertEqual(differences(accepted, copied),
+                             ["missing: BLOCKS.md", "stale: WORK.md", "extra: draft.md"])

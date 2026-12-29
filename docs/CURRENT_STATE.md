@@ -2,7 +2,7 @@
 
 ## Framework feedback · 28 December 2026
 
-#246 proposes edition 9 and a [synthetic working reference](../framework/feedback/v1/README.md). The Integration Lead commissioned implementation. Independent review and human acceptance remain open. Baseline main 59ad6ce carries edition 8. Drafts #206 and #210 remain independent. Next owner: independent Engineering reviewer, exercise the exact candidate and reconstruct the original callouts after changing build. #247 is downstream.
+[Draft #248](https://github.com/jmbjr/TheFountain/pull/248) for #246 proposes edition 9 and a [synthetic working reference](../framework/feedback/v1/README.md). The Integration Lead commissioned implementation. Independent review and human acceptance remain open. Baseline main 59ad6ce carries edition 8. Drafts #206 and #210 remain independent. Next owner: independent Engineering reviewer, exercise the exact candidate and reconstruct the original callouts after changing build. #247 is downstream. [Candidate CI at c05bb89](https://github.com/jmbjr/TheFountain/actions/runs/52445060582) passed native SVG download and offline reopen at 1100px and 390px touch, plus the two existing DIRPS browser journeys. Local conformance passed three registered scenarios, Python 283 tests and Node 63 with one skip at that revision. The reporting workspace could inspect the exported Blob but its Chromium canceled the disk write. Hosted browser evidence is separate from actual phone, fresh-chat, independent review and human acceptance. Recheck checks at the current PR head before integration.
 
 ## SpaceTraders reconciliation
 

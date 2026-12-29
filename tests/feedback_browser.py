@@ -42,6 +42,13 @@ def exercise(browser, directory, touch):
         click(page.locator("#save"))
     saved = directory / "report.svg"
     download.value.save_as(saved)
+    sheet = context.new_page()
+    sheet.goto(saved.as_uri())
+    assert sheet.locator("svg title").text_content() == "Feedback document"
+    assert sheet.get_by_text("Keep both counters visible.", exact=True).count() == 1
+    assert sheet.locator("svg circle").count() == 4
+    assert sheet.locator("script, foreignObject, image, a").count() == 0
+    sheet.close()
     raw = saved.read_text()
     report = json.loads(ET.fromstring(raw).find("{http://www.w3.org/2000/svg}metadata").text)
     registry = Registry().with_resource("manifest.schema.json", Resource.from_contents(

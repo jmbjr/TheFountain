@@ -77,3 +77,5 @@ Unpack and upload the six files in [docs/project](project/). Paste PROJECT_INSTR
 - Before closing a coordination issue, preserve a lasting choice in the game source or decision record. Use completed for delivered work, and a clear deferral or supersession note for parked work. Link the evidence and name the condition to reopen.
 
 Edition 9 is proposed for #246 above accepted edition 8 and the 6/7 drafts. After merge refresh all six files and paste PROJECT_INSTRUCTIONS.txt from one accepted main SHA. Verify in a fresh chat before retiring the previous copy. [Feedback contract v1](../framework/feedback/v1/README.md)
+
+From a verified clean accepted checkout run `python tools/compare_project_sources.py /path/to/portable-set`. This detects mixed files even when START has the current edition. Compare project settings separately. An absent upload leaves the user-side refresh unverified.
