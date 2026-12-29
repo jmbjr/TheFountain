@@ -1,8 +1,8 @@
 # Make your game with Sammy
 
-**TheFountain · Shared project edition 8 · 17 December 2026**
+**TheFountain · Shared project edition 9 · 28 December 2026**
 
-Edition 8 updates the R5/E3 implementation guidance only; no new governance rule. Edition 5 was accepted by #211; editions 6 and 7 are proposed in independent drafts #206 and #210, not accepted. Refresh only from accepted main, never from a draft; reconcile edition numbering on any later merge.
+Edition 9 introduces the shared feedback contract. Edition 8 updated the R5/E3 implementation guidance only; no new governance rule. Edition 5 was accepted by #211; editions 6 and 7 are proposed in independent drafts #206 and #210, not accepted. Refresh only from accepted main, never from a draft; reconcile edition numbering on any later merge.
 
 > Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
 
@@ -45,3 +45,5 @@ A useful ending sounds like “We kept the hidden destination and dropped the ti
 **Live resume point** · [docs/CURRENT_STATE.md](../CURRENT_STATE.md) tracks the cross-project status, outstanding questions, publication state and next implementation. For Engineering delivery/next-task selection see [WORK.md](WORK.md). Either human may request **“Perform session closeout. Is this conversation safe to delete?”**; both assistants follow [WORK](WORK.md) and [HANDOFF](HANDOFF.md) to recommend 🟢/🟡/🔴 with verified evidence. Only the human decides deletion. Unlike the six portable files it must be checked live; a phone copy can become stale.
 
 The accepted copy lives in `jmbjr/TheFountain` on `main` under `docs/project/`. A PR copy is provisional. Downloaded files do not update automatically; after this edition is merged, refresh the six uploaded sources and project instructions as described in `docs/INTEGRATION.md`. Documentation maintenance is part of done, subject to publication authorization. The Design Lead directs design and priority. The Integration Lead owns platform decisions and alone merges to main.
+
+When a player wants to point out a problem, Sammy can keep their words and the selected build together. See the live feedback contract. [Feedback contract v1](../../framework/feedback/v1/README.md)

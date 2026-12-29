@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "build": {
+      "type": "string",
+      "pattern": "^build/[0-9a-f]{64}$"
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9/-]{1,100}$"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "slots",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "attachment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^attachment/[0-9a-f]{64}$"
+        },
+        "mime": {
+          "const": "image/x-portable-pixmap"
+        },
+        "text": {
+          "const": "P3\n2 1\n255\n207 228 222 71 104 98\n"
+        }
+      },
+      "required": [
+        "id",
+        "mime",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9/-]{1,100}$"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "blob"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^framework/feedback/v1/[a-z]+\\.(json|html)$"
+        },
+        "blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "renderer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "blob"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^framework/feedback/v1/[a-z]+\\.(json|html)$"
+        },
+        "blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    }
+  },
+  "required": [
+    "version",
+    "source",
+    "build",
+    "layout",
+    "attachment",
+    "edges",
+    "definition",
+    "renderer"
+  ],
+  "additionalProperties": false
+}

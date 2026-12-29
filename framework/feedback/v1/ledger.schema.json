@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "report": {
+      "type": "string",
+      "pattern": "^[a-z0-9/-]{1,100}$"
+    },
+    "build": {
+      "type": "string",
+      "pattern": "^[a-z0-9/-]{1,100}$"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9/-]{1,100}$"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^[a-z0-9/-]{1,100}$"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "kind": {
+            "enum": [
+              "interpreted-as",
+              "tracked-by",
+              "dodge-semantic",
+              "addressed-by",
+              "delivered-in",
+              "verified-by",
+              "human-verdict"
+            ]
+          },
+          "state": {
+            "enum": [
+              "declared",
+              "demonstrated",
+              "missing",
+              "unresolved",
+              "inapplicable",
+              "unsupported"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z0-9/-]{1,100}$"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9/-]{1,100}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "revision",
+          "kind",
+          "state",
+          "reason",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "report",
+    "build",
+    "records"
+  ],
+  "additionalProperties": false
+}

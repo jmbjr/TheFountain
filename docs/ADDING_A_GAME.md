@@ -860,3 +860,5 @@ When a new game arrives with only a rules document/GDD and loose direction, foll
 The objective is deterministic implementation progress, not merely a familiar-looking directory tree.
 
 A fresh contributor or ChatGPT session should be able to follow this guide from source material to a defensible DODGE implementation without relying on undocumented knowledge from the Wretched development history.
+
+Register one feedback journey and record uncovered targets, inapplicable semantic references and verification owner. [Feedback contract v1](../framework/feedback/v1/README.md)

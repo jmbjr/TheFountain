@@ -1,14 +1,12 @@
 # TheFountain — current state and fresh-session handoff
 
-## SpaceTraders · inspect and compare stars · 26 December 2026
+## Framework feedback · 28 December 2026
 
-**Accepted.** [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Integration Lead deployed the isolated ST2D build and loaded the complete 7,048-system index on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242), [#240](https://github.com/jmbjr/TheFountain/issues/240), [#234](https://github.com/jmbjr/TheFountain/issues/234) and [#233](https://github.com/jmbjr/TheFountain/issues/233) track their remaining acceptance separately.
+#246 proposes edition 9 and a [synthetic working reference](../framework/feedback/v1/README.md). The Integration Lead commissioned implementation. Independent review and human acceptance remain open. Baseline main 59ad6ce carries edition 8. Drafts #206 and #210 remain independent. Next owner: independent Engineering reviewer, exercise the exact candidate and reconstruct the original callouts after changing build. #247 is downstream.
 
-**Candidate.** The Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) as the sole active SpaceTraders feature. Branch `engineering/i244-galaxy-exploration` starts at `ccd44fee58060b1aa0c65a63e7193e501a981efa`. It adds a galaxy inspector, per-source cache and refresh, two independent refresh preferences, styled filter layers and local public view files. The [game handoff](../game/spacetraders/HANDOFF.md) records the phone steps, field coverage, fresh-session behavior and [#231 security boundary](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline).
+## SpaceTraders reconciliation
 
-**Review status.** The Lead relayed a merge hold on [#245](https://github.com/jmbjr/TheFountain/pull/245) at `d6d09a8`. The correction pass covers saved observation ownership, unplotted selections in partial files and contradictory geometry. The game handoff records reproduction and re-review steps.
-
-**Next owner.** Independent reviewer checks the corrected draft head and isolated four-file build. The Integration Lead retains integration, release and physical phone decisions. The earlier candidate sections below are historical.
+[#245](https://github.com/jmbjr/TheFountain/pull/245) merged on 27 December at 1886ca95aa4ca605d23fdd531c6ea27939b60520 from head 0e9181711851a9859d95071aab25dca44791df2b. The earlier hold applied to d6d09a8. The [game handoff](../game/spacetraders/HANDOFF.md) retains the reproduction and security boundary. Merge evidence alone leaves isolated deployment and device acceptance unverified.
 
 ## Historical ST2D checkpoint · find my fleet in the galaxy · 26 December 2026
 

@@ -341,3 +341,5 @@ When the revised Wretched design becomes Scenario 2, start here rather than copy
 Before adding a new game, create `game/<game-id>/game.json` and keep that game's canonical sources, sidecars, scenarios, and target contracts inside its namespace. Shared tooling discovers descriptors through `tools/game_registry.py`; do not add repository-wide `if game == ...` discovery logic merely to make a new game visible.
 
 Within a game, preserve scenarios as siblings when retaining the older implementation is useful for replay, comparison, or DODGE conformance. A target remains a projection of one resolved scenario and does not become a source directory under `game/`.
+
+During playtest triage preserve the original report. Link decisions, changes, verification and human acceptance to its exact revision. [Feedback contract v1](framework/feedback/v1/README.md)

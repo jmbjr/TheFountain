@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; form-action 'none'; base-uri 'none'">
+<title>Counter bench · feedback exercise</title>
+<style>
+*{box-sizing:border-box}body{max-width:52rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#192f31;background:#f5f4ee}button,input,textarea,select{font:inherit}button,select{min-height:44px;padding:.45rem .8rem;border:1px solid #506867;border-radius:.45rem;background:white;color:inherit}button:focus-visible{outline:3px solid #ad4b0d}#board{height:16rem;position:relative;background:#cfe4de;border:2px solid #476862;border-radius:1rem;display:flex;align-items:center;justify-content:space-around;margin:1rem 0}#board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}textarea,pre{display:block;width:100%;padding:.6rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto;background:white}p{margin:.6rem 0}#status{min-height:1.5rem}label{display:block}button{margin:.15rem} [hidden]{display:none!important}
+</style>
+<h1>Counter bench</h1>
+<label>Fixture build <select id="build"><option>Original</option><option>Revised</option></select></label>
+<p>Steps taken <output id="count">0</output></p>
+<div id="board" tabindex="0" aria-label="Counter board. Press Enter here to mark the central gap."></div>
+<p>Unsaved feedback stays in this tab until you discard it or leave.</p>
+<button id="begin">Give feedback</button>
+<section id="editor" hidden>
+<details><summary>Optional reporter credit</summary><label>Local role or pseudonym <input id="role" maxlength="80"></label></details>
+<label>Mark <select id="shape"><option>pin</option><option>box</option><option>arrow</option><option>freehand</option></select></label>
+<p>Tap a control or empty space. Drag to draw. Keyboard users can focus a control or the board and press Enter.</p>
+<label><input type="checkbox" id="swatch"> Attach approved synthetic palette to new marks</label>
+<label>What would you change?<textarea id="words" maxlength="2000"></textarea></label>
+<button id="undo">Undo mark</button><button id="add">Keep note</button><button id="preview">Preview export</button><button id="cancel">Discard draft and resume</button>
+</section>
+<div id="review" hidden><h2>Export preview</h2><label>Inspect a thread node <select id="inspect"></select></label><pre id="edges"></pre><img id="exhibit" alt="Portable callout sheet" style="width:100%"><details><summary>Exact exported document</summary><pre id="payload"></pre></details><button id="save">Save document</button></div>
+<label>Open a saved document <input type="file" id="file" accept=".svg"></label>
+<p id="status" role="status"></p>
+<script>
+const manifests = /* MANIFESTS */;
+/* FRAMEWORK */
+/* LEDGER */
+const el = id => document.getElementById(id);
+const board = el('board');
+let manifest = manifests[0], draft, marks = [], saved, drawing;
+const uid = scope => scope + '/' + crypto.randomUUID();
+function describe(message) { el('status').textContent = message; }
+function invalidate() { el('review').hidden = true; }
+function redraw() {
+  board.replaceChildren();
+  for (const slot of manifest.layout.slots) {
+    const button = document.createElement('button');
+    button.textContent = manifest.layout.label + ' ' + slot;
+    button.dataset.target = 'instance/' + slot;
+    button.onclick = () => { if (!draft) el('count').value = Number(el('count').value) + 1; };
+    board.append(button);
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 1000 1000'); svg.setAttribute('preserveAspectRatio','none');
+  const all = [...(draft?.observations || []).flatMap(n => n.marks), ...marks];
+  for (const [index,m] of all.entries()) {
+    const points = m.path.map(p => p.map(x => x*1000));
+    const [x,y] = points[0], [u,v] = points.at(-1);
+    const node = name => document.createElementNS(svg.namespaceURI,name);
+    const stroke = node('polyline');
+    let outline = points;
+    if (m.shape === 'box') outline = [[x,y],[u,y],[u,v],[x,v],[x,y]];
+    if (m.shape === 'arrow') {
+      const angle = Math.atan2(v-y,u-x);
+      outline = [[x,y],[u,v],[u-28*Math.cos(angle-.5),v-28*Math.sin(angle-.5)],[u,v],
+        [u-28*Math.cos(angle+.5),v-28*Math.sin(angle+.5)]];
+    }
+    stroke.setAttribute('points',outline.map(p=>p.join(',')).join(' '));
+    stroke.setAttribute('stroke','#933300'); stroke.setAttribute('stroke-width','6'); stroke.setAttribute('fill','none');
+    const label=node('text'); label.setAttribute('x',Math.min(x,900)); label.setAttribute('y',Math.max(y,55));
+    label.setAttribute('font-size','60'); label.textContent='#'+(index+1);
+    svg.append(stroke,label);
+  }
+  board.append(svg);
+}
+function point(event) {
+  const rect = board.getBoundingClientRect();
+  return [(event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height].map(x=>Math.max(0,Math.min(1,x)));
+}
+function mark(target,path) {
+  marks.push({id:uid('mark'),target,reason:target?null:'layout gap',point:path[0],path,
+    frame:[board.offsetWidth,board.offsetHeight],
+    attachment:el('swatch').checked?manifest.attachment.id:null,shape:el('shape').value});
+  invalidate(); redraw(); describe(marks.length+' targets for this note');
+}
+board.onpointerdown = e => {
+  if (!draft) return;
+  e.preventDefault(); board.setPointerCapture(e.pointerId);
+  drawing={target:e.target.dataset.target || null,path:[point(e)]};
+};
+board.onpointermove = e => { if(drawing && drawing.path.length<255) drawing.path.push(point(e)); };
+board.onpointercancel = () => { drawing=null; };
+board.onpointerup = e => {
+  if (!drawing) return;
+  drawing.path.push(point(e)); mark(drawing.target,drawing.path); drawing=null;
+};
+board.addEventListener('click', e => { if(draft){e.preventDefault();e.stopImmediatePropagation();} },true);
+board.onkeydown = e => {
+  if (!draft || !['Enter',' '].includes(e.key)) return;
+  e.preventDefault(); const r=e.target.getBoundingClientRect();
+  mark(e.target.dataset.target || null,[point({clientX:r.x+r.width/2,clientY:r.y+r.height/2})]);
+  (board.querySelector('[data-target="'+(e.target.dataset.target || '')+'"]') || board).focus();
+};
+function mode(active) {
+  el('build').disabled=active; el('begin').hidden=active; el('editor').hidden=!active;
+  board.style.touchAction=active?'none':'auto'; el('file').disabled=active;
+}
+el('begin').onclick=()=>{
+  draft=startReport('synthetic',manifest,[innerWidth,innerHeight]);
+  el('role').value='';marks=[];invalidate();mode(true);redraw();describe('Feedback mode · counter paused');
+};
+el('build').onchange=()=>{manifest=manifests[el('build').selectedIndex];marks=[];redraw();};
+el('cancel').onclick=()=>{draft=null;marks=[];el('words').value='';invalidate();mode(false);redraw();describe('Draft discarded');};
+el('undo').onclick=()=>{marks.pop();invalidate();redraw();};
+el('words').oninput=invalidate;
+el('role').oninput=()=>{draft.role=el('role').value || null;invalidate();};
+function keep() {
+  const note={id:uid('observation'),words:el('words').value,marks};
+  validate({...draft, observations:[...draft.observations,note]},manifests);
+  draft.observations.push(note);marks=[];el('words').value='';invalidate();redraw();
+}
+function guarded(fn){return async()=>{try{await fn();}catch(error){describe(error.message);}}}
+el('add').onclick=guarded(()=>{keep();describe('Note kept in this draft');});
+function show(report){
+  const rendered=documentText(report);
+  requireValue(new TextEncoder().encode(rendered).length<=1000000,'Report exceeds export size limit');
+  el('payload').textContent=rendered;
+  const img=el('exhibit');if(img.src)URL.revokeObjectURL(img.src);
+  img.src=URL.createObjectURL(new Blob([rendered],{type:'image/svg+xml'}));
+  el('review').hidden=false;
+  const graph=links(report);
+  const ledger=exampleLedger(report,manifests);
+  for (const entry of ledger.records)
+    graph.push([entry.from,entry.kind+' ('+entry.state+')',entry.to || entry.reason]);
+  const select=el('inspect');select.replaceChildren();
+  for(const id of new Set(graph.flatMap(([a,,b])=>[a,b]))){
+    const option=document.createElement('option');option.textContent=id;select.append(option);
+  }
+  select.onchange=()=>{el('edges').textContent=[...adjacent(graph,select.value,true),...adjacent(graph,select.value)]
+    .map(edge=>edge.join(' → ')).join('\n');};
+  select.onchange();
+}
+el('preview').onclick=guarded(()=>{
+  if(marks.length || el('words').value) keep();
+  const candidate=structuredClone(validate(draft,manifests));show(candidate);saved=candidate;describe('Review the complete file before saving');
+});
+el('save').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([documentText(saved)],{type:'image/svg+xml;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='feedback.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  describe('Save requested. Keep the downloaded file before leaving.');
+};
+el('file').onchange=guarded(async()=>{
+  const file=el('file').files[0]; if(!file)return;
+  requireValue(file.size<=1000000,'File exceeds size limit');
+  const report=reopen(await file.text(),manifests);
+  saved=report;manifest=report.manifest;el('build').selectedIndex=manifests.findIndex(m=>m.build===manifest.build);
+  marks=report.observations.flatMap(n=>n.marks);redraw();show(report);describe('Opened original synthetic reconstruction');
+});
+redraw();
+</script></html>
