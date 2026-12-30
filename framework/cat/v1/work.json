@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "project": "windpost",
+  "unmet": [{"key": "sound/main/1", "criterion": "Offer an audible cue as a separate option."}],
+  "assignment": {
+    "key": "interval/main/1", "need": "wait/main/1",
+    "deliverable": "Supply an editable signal interval.",
+    "alternatives": ["compose", "import"]
+  },
+  "contributor": {"id": "sample-author", "skills": ["modeling"], "familiar": ["archive"]},
+  "routes": [
+    {"id": "compose", "capability": "archive-reopen", "skills": ["modeling"], "tool": "archive", "inputs": "ready"},
+    {"id": "import", "capability": "legacy-import", "skills": ["conversion"], "tool": "reader", "inputs": "unknown"}
+  ],
+  "tools": [
+    {"id": "archive", "version": "1", "capability": "archive-reopen", "state": "verified", "evidence": "test_receipt_and_create_only_storage"},
+    {"id": "reader", "version": null, "capability": "legacy-import", "state": "unverified", "evidence": null}
+  ],
+  "proposal": {
+    "variant": "rest/base/1", "work": "interval/main/1", "contributor": "sample-author",
+    "route": "compose", "license": null
+  },
+  "review": {
+    "need": "wait/main/1", "variant": "rest/base/1", "target": "ring/demo/1",
+    "role": "synthetic-reviewer", "decision": "changes-requested",
+    "reason": "Check legibility on the circular display."
+  }
+}

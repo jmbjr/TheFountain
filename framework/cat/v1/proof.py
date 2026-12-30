@@ -9,6 +9,7 @@ from .domain import available, policy, resolve, revise
 from .surfaces import observe, surfaces
 from .targets import impact, plan, select
 from .thread import compose, walk
+from .work import crosswalk
 
 HERO, ITEM = "keeper/base/1", "bell/bronze/1"
 EDITOR = "compact/base/1"
@@ -36,6 +37,9 @@ def exercise(out):
     write(out / "selection.json", {"version": 1, "selection": selection,
                                    "archive": saved, "review": "unreviewed", "build": first})
 
+    work = crosswalk(read(HERE / "work.json"), before, first, destinations[1])
+    require(not work["reviewApplies"] and work["selection"] == selection, "review leaked across targets")
+    write(out / "work.json", work)
     key = first["manifest"]["selected"][0]
     after, changed = revise(before, key, 4)
     successor = save(out / "revised.json", after, policy)
@@ -44,6 +48,8 @@ def exercise(out):
     require(select(history["build"], after) == history["selection"] == selection
             and encode(reopen(archive, history["archive"], policy)) == original == encode(before),
             "selection or archive drift")
+    require(crosswalk(read(out / "work.json")["work"], after, history["build"], destinations[1])
+            == work, "work history changed")
     changes = impact(before, after, changed, [HERO, ITEM], destinations)
     plans, intervals = [], {}
     for root in (HERO, ITEM, changed[HERO], changed[ITEM]):
@@ -79,6 +85,8 @@ def exercise(out):
         lines.append(f'{old} | {row["destination"]} | {intervals[old]} -> {intervals[new]} turns'
                      f' | {row["previous"]} -> {row["status"]} | {output}'
                      f' | rerun {", ".join(row["rerun"])}')
+    lines.append("Unmet | " + work["work"]["unmet"][0]["key"] +
+                 " | ring review separate from strip selection")
     lines.append("Gap | " + gap["manifest"]["checks"][1]["evidence"] + " | no clipping")
     for role, path in graph["roles"].items():
         lines.append(f'{role} | {path["capability"].split("/capability/")[-1]} -> {graph["fact"]}'

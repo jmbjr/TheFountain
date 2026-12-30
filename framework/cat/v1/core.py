@@ -1,12 +1,12 @@
 """CAT v1 archive ports. Domain policies are supplied by the caller."""
 from copy import deepcopy
+from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
-from functools import lru_cache
 
 HERE = Path(__file__).resolve().parent
 

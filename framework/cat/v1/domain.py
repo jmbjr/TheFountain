@@ -88,11 +88,12 @@ def revise(document, key, turns):
     """Explicit opt-in derivation. Never retarget old consumers or a build."""
     entries = validate(document, policy)
     require(key in entries and entries[key]["kind"] == "cooldown", "edit the definition")
-    require(not any(n["for"] in closure(entries, [key], reverse=True)
+    affected = closure(entries, [key], reverse=True)
+    require(not any(n["for"] in affected
                     and n["disposition"] == "unknown" for n in document["sidecar"]),
             "resolve unknown intake before derivation")
     changed, additions = {}, []
-    for old in reversed(closure(entries, [key], reverse=True)):
+    for old in reversed(affected):
         row = deepcopy(entries[old])
         base, rev = old.rsplit("/", 1)
         changed[old] = row["key"] = f"{base}/{int(rev)+1}"

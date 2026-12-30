@@ -12,6 +12,7 @@ from framework.cat.v1.proof import EDITOR, HERO, ITEM, exercise
 from framework.cat.v1.surfaces import observe, surfaces
 from framework.cat.v1.targets import impact, plan, render, select
 from framework.cat.v1.thread import compose, walk
+from framework.cat.v1.work import crosswalk
 
 REST, PULSE = "rest/base/1", "pulse/base/1"
 
@@ -149,6 +150,27 @@ class Contracts(unittest.TestCase):
         with self.assertRaises(ValidationError):
             check(dict(chosen["manifest"], version=2), "manifest")
 
+    def test_separate_work_review_and_selection(self):
+        work = read(HERE / "work.json")
+        chosen = plan(self.doc, HERO, self.strip)
+        result = crosswalk(work, self.doc, chosen, self.ring)
+        self.assertFalse(result["reviewApplies"])
+        self.assertEqual(result["routes"]["compose"]["undeclaredSkills"], [])
+        self.assertEqual(result["routes"]["import"]["support"], "unverified")
+        self.assertEqual(result["routes"]["import"]["inputs"], "unknown")
+        self.assertTrue(hasattr(self, work["tools"][0]["evidence"]))
+        work["contributor"]["skills"].append("conversion")
+        reassessed = crosswalk(work, self.doc, chosen, self.ring)
+        self.assertEqual(reassessed["routes"]["import"]["undeclaredSkills"], [])
+        self.assertEqual(reassessed["routes"]["import"]["support"], "unverified")
+        self.assertEqual(reassessed["selection"], result["selection"])
+        work["tools"][1]["state"] = "verified"
+        with self.assertRaisesRegex(ValueError, "missing tool evidence"):
+            crosswalk(work, self.doc, chosen, self.ring)
+        work["review"]["variant"] = "rest/base/2"
+        with self.assertRaisesRegex(ValueError, "wrong review"):
+            crosswalk(work, self.doc, chosen, self.ring)
+
     def test_impacts_and_boundary(self):
         after, changed = revise(self.doc, REST, 4)
         self.assertEqual(set(changed), {REST, PULSE, HERO, ITEM})
@@ -163,11 +185,11 @@ class Contracts(unittest.TestCase):
             if row["status"] == "blocked":
                 self.assertEqual(row["rerun"], ["reject-incompatible"])
                 self.assertIsNone(row["newOutput"])
-                self.assertIsNone(row["pinned"])
+                self.assertIsNone(row["verifiedCandidate"])
             else:
                 self.assertNotEqual(row["oldOutput"], row["newOutput"])
                 self.assertIn("reuse-boundary", row["rerun"])
-                self.assertTrue(row["pinned"])
+                self.assertTrue(row["verifiedCandidate"])
 
 
 class Evidence(unittest.TestCase):
@@ -205,6 +227,15 @@ class Evidence(unittest.TestCase):
                 compose(self.doc, self.build, EDITOR, self.inputs, packets, self.gap)
         with self.assertRaisesRegex(ValueError, "incompatible CAT bridge"):
             compose(self.doc, self.build, "panel/base/1", self.inputs, self.packets, self.gap)
+
+    def test_tampered_join_does_not_inherit_trust(self):
+        for mutate in (lambda p: p["report"]["observations"][0].update(words="changed"),
+                       lambda p: p["ledger"]["records"][-2].update(state="demonstrated"),
+                       lambda p: p["edges"].pop()):
+            packets = deepcopy(self.packets)
+            mutate(packets[0])
+            with self.assertRaisesRegex(ValueError, "altered observation"):
+                compose(self.doc, self.build, EDITOR, self.inputs, packets, self.gap)
 
     def test_repeatable_disk_evidence_and_historical_links(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:

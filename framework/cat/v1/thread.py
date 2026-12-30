@@ -1,7 +1,8 @@
 """Read-only composition of generated CAT and validated feedback v2 evidence."""
-from .core import digest, require, validate
+from .core import digest, encode, require, validate
+from .surfaces import observe, surfaces
 from .domain import inspect_editor, policy
-from .targets import select
+from .targets import plan, select
 
 
 def walk(edges, start, reverse=False):
@@ -53,7 +54,8 @@ def compose(document, projection, editor, inputs, packets, blocked):
     connect(projected, "projects", asset(manifest["root"]), "demonstrated", manifest["output"])
     connect(projected, "tested-by", project + "verification/" + pin,
             "demonstrated", "exact artifact read-back")
-    require(blocked["status"] == "blocked" and blocked["input"] == manifest["input"]
+    require(blocked == plan(document, manifest["root"], blocked["destination"])["manifest"]
+            and blocked["status"] == "blocked" and blocked["input"] == manifest["input"]
             and blocked["selected"] == manifest["selected"], "unrelated gap")
     connect(project + "plan/" + digest(blocked), "cannot-project", fact, "unsupported",
             next(c["evidence"] for c in blocked["checks"] if not c["met"]))
@@ -107,5 +109,9 @@ def compose(document, projection, editor, inputs, packets, blocked):
                          "implementation": qualify("blob/" + build["renderer"]["blob"]),
                          "issue": qualify("issue/" + role), "verdict": qualify("verdict/pending")}
     require(set(by_role) == {"editor", "runtime"}, "incomplete observation pair")
+    # Reject a packet edited between validation and composition, even with the same IDs.
+    trusted = surfaces(document, projection, editor)
+    require(encode(inputs) == encode(trusted) and encode(packets) == encode(observe(trusted)),
+            "altered observation or bindings")
     return {"version": 1, "edges": edges, "roles": by_role, "fact": fact,
             "intent": intent, "projection": projected}

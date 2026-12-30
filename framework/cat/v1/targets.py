@@ -52,6 +52,7 @@ def verify(output, model, target):
 
 def plan(document, root, target, adapter=render):
     check(target, "destination")
+    require(type(target["capacity"]) is int, "expected integral slot count")
     model = resolve(document, root)
     checks = assess(model, target)
     ready = not model["unresolved"] and all(c["met"] and c["support"] in {"exact", "conditional"}
@@ -95,5 +96,5 @@ def impact(before, after, changed, roots, destinations):
                             "oldOutput": a["output"], "newOutput": b["output"],
                             "previous": a["status"], "status": b["status"],
                             "rerun": b["tests"] if a != b else [],
-                            "pinned": select(previous, after) if a["output"] else None})
+                            "verifiedCandidate": select(previous, after) if a["output"] else None})
     return changes
