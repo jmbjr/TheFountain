@@ -1,5 +1,6 @@
 """Offline acceptance. Run with python tests/feedback_browser.py."""
 import xml.etree.ElementTree as ET
+from feedback_transitions import historical_builds, reporter_history
 from feedback_corrections import limits_and_revisions, visual_evidence
 import json
 import os
@@ -130,4 +131,7 @@ if __name__ == "__main__":
         visual_evidence(browser, directory / "bench.html", output)
         limits_and_revisions(browser, directory / "bench.html")
         print("PASS rendered geometry, revision traversal, typed relationships and size recovery")
+        historical_builds(browser, directory / "bench.html", directory)
+        reporter_history(browser, directory / "bench.html", directory)
+        print("PASS historical build continuation and reporter attribution recovery")
         browser.close()

@@ -113,7 +113,15 @@ board.onkeydown = e => {
   mark(e.target.dataset.target || null,[point({clientX:r.x+r.width/2,clientY:r.y+r.height/2})]);
   (board.querySelector('[data-target="'+(e.target.dataset.target || '')+'"]') || board).focus();
 };
+function displayBuild(build) {
+  const index=manifests.findIndex(item=>item.build===build);
+  requireValue(index>=0,'Original implementation unavailable');
+  drawing=null;
+  manifest=manifests[index];
+  el('build').selectedIndex=index;
+}
 function mode(active) {
+  drawing=null;
   el('build').disabled=active; el('begin').hidden=active; el('editor').hidden=!active;
   board.style.touchAction=active?'none':'auto'; el('file').disabled=active;
 }
@@ -122,7 +130,7 @@ el('begin').onclick=()=>{
   previous=null; editing=null; draft=startReport('synthetic',manifest,[innerWidth,innerHeight]);
   el('role').value='';marks=[];refreshNotes();invalidate();mode(true);redraw();describe('Feedback mode · counter paused');
 };
-el('build').onchange=()=>{importSequence++;manifest=manifests[el('build').selectedIndex];marks=[];redraw();};
+el('build').onchange=()=>{importSequence++;displayBuild(manifests[el('build').selectedIndex].build);marks=[];redraw();};
 el('cancel').onclick=()=>{draft=null;marks=[];el('words').value='';invalidate();mode(false);redraw();describe('Draft discarded');};
 el('undo').onclick=()=>{marks.pop();invalidate();redraw();};
 el('words').oninput=invalidate;
@@ -138,9 +146,11 @@ function refreshNotes(bytes=0){
     ' bytes'+(bytes>=byteLimit*.8?' · near the limit; save this investigation before starting another.':'');
 }
 function resetPending(){
-  editing=null;marks=[];el('words').value='';el('role').value=draft.role || '';invalidate();redraw();
+  drawing=null;editing=null;marks=[];el('words').value='';el('role').value=draft.role || '';invalidate();redraw();
 }
 function checked(observations){
+  requireValue(draft.manifest.build===manifest.build && manifests[el('build').selectedIndex]===manifest,
+    'The displayed implementation differs from this investigation');
   const wanted=new Set(observations.flatMap(n=>n.marks.map(m=>m.attachment)));
   const attachments=approvedAssets.filter(asset=>wanted.has(asset.id));
   const candidate=prepareRevision({...draft,observations,attachments,role:el('role').value || null},previous);
@@ -194,7 +204,7 @@ el('preview').onclick=guarded(async()=>{
   const snapshot=structuredClone(candidate);
   snapshot.revision=await digestRevision(snapshot);
   if(sequence!==editSequence || !draft)return;
-  show(snapshot);saved=snapshot;refreshNotes(bytes);describe('Review the complete file before saving');
+  show(snapshot);saved=snapshot;draft=structuredClone(snapshot);refreshNotes(bytes);describe('Review the complete file before saving');
 });
 el('save').onclick=()=>{
   const url=URL.createObjectURL(new Blob([documentText(saved)],{type:'image/svg+xml;charset=utf-8'}));
@@ -204,19 +214,21 @@ el('save').onclick=()=>{
   describe('Save requested. Keep this revision before editing further.');
 };
 el('continue').onclick=()=>{
-  importSequence++;previous=structuredClone(saved);draft=structuredClone(saved);
+  importSequence++;displayBuild(saved.manifest.build);
+  previous=structuredClone(saved);draft=structuredClone(saved);
   mode(true);resetPending();refreshNotes(measured(draft));
   describe('Editing a successor. The opened revision remains intact.');
 };
 el('file').onchange=guarded(async()=>{
   const sequence=++importSequence;
   const file=el('file').files[0]; if(!file)return;
+  el('file').value='';
   requireValue(file.size<=1000000,'File exceeds size limit');
   const bytes=await file.text();
   if(sequence!==importSequence || draft)return;
   const report=await reopen(bytes,manifests,approvedAssets);
   if(sequence!==importSequence || draft)return;
-  saved=report;manifest=manifests.find(item=>item.build===report.manifest.build);el('build').selectedIndex=manifests.findIndex(m=>m.build===manifest.build);
+  displayBuild(report.manifest.build);saved=report;
   marks=report.observations.flatMap(n=>n.marks);redraw();show(report);describe('Opened original synthetic reconstruction');
 });
 new ResizeObserver(()=>{drawing=null;redraw();}).observe(board);
