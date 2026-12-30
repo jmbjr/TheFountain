@@ -107,7 +107,7 @@ class ProjectExamples(unittest.TestCase):
         import fnmatch
         import re
         ci = (ROOT / ".github/workflows/dodge-conformance.yml").read_text()
-        events = ci.split("on:\\n", 1)[1].split("  workflow_dispatch:", 1)[0]
+        events = ci.split("on:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
         pr, push = events.split("  push:")
         self.assertIn("  pull_request:", pr)
         self.assertIn("branches: [main]", push)
@@ -116,7 +116,7 @@ class ProjectExamples(unittest.TestCase):
             self.assertIn("framework/cat/**", paths)
             isolated = ["framework/cat/v1/domain.py"]
             self.assertTrue(any(fnmatch.fnmatchcase(file, path) for path in paths for file in isolated))
-        self.assertIn("          python -m framework.cat.v1.proof\\n", ci)
+        self.assertIn("          python -m framework.cat.v1.proof\n", ci)
         self.assertIn("python -m unittest discover -s framework/cat/v1 -p 'test_*.py' -v", ci)
 
     def test_mixed_edition_with_current_start_is_stale(self):
