@@ -8,6 +8,7 @@ on:
       - "tests/**"
       - "src/**"
       - "framework/feedback/**"
+      - "framework/cat/**"
       - "dirps/**"
       - "index.html"
       - "style.css"
@@ -21,6 +22,7 @@ on:
       - "tests/**"
       - "src/**"
       - "framework/feedback/**"
+      - "framework/cat/**"
       - "dirps/**"
       - "index.html"
       - "style.css"
@@ -56,6 +58,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "jsonschema>=4.23,<5" reportlab pillow pypdf
+      - name: Verify CAT archive, projections and feedback thread
+        working-directory: the-fountain
+        run: |
+          python -m framework.cat.v1.proof
+          python -m unittest discover -s framework/cat/v1 -p 'test_*.py' -v
       - name: Install Phase I browser smoke dependencies
         working-directory: the-fountain
         run: |
