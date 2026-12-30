@@ -1,0 +1,5 @@
+{
+  "key": "bell/bronze/1", "kind": "item", "name": "Signal bell",
+  "parent": null, "origin": "wait/main/1",
+  "links": [{"relation": "grants", "to": "pulse/base/1"}], "data": {}
+}

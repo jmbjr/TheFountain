@@ -1,0 +1,9 @@
+{
+  "key": "ring/demo/1",
+  "platform": "bench",
+  "platformVersion": 1,
+  "format": "ring",
+  "formatVersion": 1,
+  "adapter": "markers/1",
+  "capacity": 6
+}
