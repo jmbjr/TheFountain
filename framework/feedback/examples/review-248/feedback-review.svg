@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:840px;width:100%;height:auto" width="840" height="1639" viewBox="0 0 840 1639"><title>Feedback document</title><metadata>{
+  "attachments": [],
+  "id": "report/0ed6745a-9c98-4941-b51b-72aead62b1c9",
+  "manifest": {
+    "build": "build/5f9b570d8a03d9aa2e4fbf64e6d79b75e13995a3af8e91c7e4666fd891601db2",
+    "definition": {
+      "blob": "6f73c2d64c0400c21b851c207fcb53c8acdc1411",
+      "path": "framework/feedback/v2/original.json"
+    },
+    "edges": [
+      [
+        "instance/north",
+        "instance-of",
+        "control/advance"
+      ],
+      [
+        "instance/south",
+        "instance-of",
+        "control/advance"
+      ],
+      [
+        "control/advance",
+        "part-of",
+        "feature/counter-bench"
+      ],
+      [
+        "feature/counter-bench",
+        "offers",
+        "capability/advance"
+      ],
+      [
+        "definition/counter",
+        "defined-in",
+        "blob/6f73c2d64c0400c21b851c207fcb53c8acdc1411"
+      ],
+      [
+        "binding/browser",
+        "implemented-in",
+        "blob/9c0653245ab1c4e9a8a8858e239021c19b2ce644"
+      ],
+      [
+        "control/advance",
+        "expresses",
+        "capability/advance"
+      ],
+      [
+        "capability/advance",
+        "satisfies",
+        "requirement/one-step"
+      ],
+      [
+        "capability/advance",
+        "defined-by",
+        "definition/counter"
+      ],
+      [
+        "control/advance",
+        "implemented-by",
+        "binding/browser"
+      ],
+      [
+        "binding/browser",
+        "built-from",
+        "source/4fa01296ace02ce3886df17a9b17abce28bf3b5f"
+      ]
+    ],
+    "nodes": [
+      {
+        "id": "instance/north",
+        "type": "instance"
+      },
+      {
+        "id": "instance/south",
+        "type": "instance"
+      },
+      {
+        "id": "control/advance",
+        "type": "control"
+      },
+      {
+        "id": "feature/counter-bench",
+        "type": "feature"
+      },
+      {
+        "id": "capability/advance",
+        "type": "capability"
+      },
+      {
+        "id": "definition/counter",
+        "type": "definition"
+      },
+      {
+        "id": "binding/browser",
+        "type": "binding"
+      },
+      {
+        "id": "requirement/one-step",
+        "type": "requirement"
+      },
+      {
+        "id": "blob/6f73c2d64c0400c21b851c207fcb53c8acdc1411",
+        "type": "blob"
+      },
+      {
+        "id": "blob/9c0653245ab1c4e9a8a8858e239021c19b2ce644",
+        "type": "blob"
+      },
+      {
+        "id": "source/4fa01296ace02ce3886df17a9b17abce28bf3b5f",
+        "type": "source"
+      }
+    ],
+    "presentation": [
+      {
+        "label": "Advance north",
+        "target": "instance/north"
+      },
+      {
+        "label": "Advance south",
+        "target": "instance/south"
+      }
+    ],
+    "product": "bench/counter",
+    "renderer": {
+      "blob": "9c0653245ab1c4e9a8a8858e239021c19b2ce644",
+      "path": "framework/feedback/v2/view.html"
+    },
+    "repository": "jmbjr/TheFountain",
+    "source": "4fa01296ace02ce3886df17a9b17abce28bf3b5f",
+    "version": 2
+  },
+  "observations": [
+    {
+      "id": "observation/2b40d19c-86fa-420d-bb12-3e5f7fb90ee8",
+      "marks": [
+        {
+          "attachment": null,
+          "context": [
+            {
+              "box": [
+                0.060186801675977654,
+                0.4140625,
+                0.38368540502793297,
+                0.171875
+              ],
+              "target": "instance/north"
+            },
+            {
+              "box": [
+                0.5531162709497207,
+                0.4140625,
+                0.386653282122905,
+                0.171875
+              ],
+              "target": "instance/south"
+            }
+          ],
+          "frame": [
+            358,
+            256
+          ],
+          "id": "mark/dc2aef00-4674-4be6-97a6-b27dc11c7f67",
+          "path": [
+            [
+              0.2520111765941428,
+              0.4999657869338989
+            ],
+            [
+              0.2520111765941428,
+              0.4999657869338989
+            ]
+          ],
+          "point": [
+            0.2520111765941428,
+            0.4999657869338989
+          ],
+          "reason": null,
+          "shape": "pin",
+          "target": "instance/north"
+        }
+      ],
+      "words": "This button needs more room."
+    },
+    {
+      "id": "observation/0d18f710-37b8-4c6c-94c1-f5b438f3b382",
+      "marks": [
+        {
+          "attachment": null,
+          "context": [
+            {
+              "box": [
+                0.16505859375,
+                0.4140625,
+                0.17169921875,
+                0.171875
+              ],
+              "target": "instance/north"
+            },
+            {
+              "box": [
+                0.66189453125,
+                0.4140625,
+                0.17302734375,
+                0.171875
+              ],
+              "target": "instance/south"
+            }
+          ],
+          "frame": [
+            800,
+            256
+          ],
+          "id": "mark/59d57ca0-d574-4316-a0c2-b3a6ae97aa0e",
+          "path": [
+            [
+              0.5,
+              0.5
+            ]
+          ],
+          "point": [
+            0.5,
+            0.5
+          ],
+          "reason": "layout gap",
+          "shape": "pin",
+          "target": null
+        }
+      ],
+      "words": "Keep this gap between the two controls."
+    }
+  ],
+  "predecessor": null,
+  "revision": "revision/d9110c9f04e0b327dc12f418d18bf44d06256e95e8093e6cd654f6cc6a56f068",
+  "role": null,
+  "version": 2,
+  "viewport": [
+    390,
+    810
+  ]
+}</metadata><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif"><text x="20" y="36" font-size="25" textLength="373.75" lengthAdjust="spacingAndGlyphs">TheFountain feedback v2</text>
+<text x="20" y="69" font-size="17" textLength="475.15000000000003" lengthAdjust="spacingAndGlyphs">report/0ed6745a-9c98-4941-b51b-72aead62b1c9</text>
+<text x="20" y="94" font-size="14" textLength="664.3" lengthAdjust="spacingAndGlyphs">revision/d9110c9f04e0b327dc12f418d18bf44d06256e95e8093e6cd654f6cc6a56f068</text>
+<text x="20" y="116" font-size="15" textLength="682.5" lengthAdjust="spacingAndGlyphs">build/5f9b570d8a03d9aa2e4fbf64e6d79b75e13995a3af8e91c7e4666fd891601db2</text>
+<text x="20" y="139" font-size="17" textLength="519.35" lengthAdjust="spacingAndGlyphs">Source 4fa01296ace02ce3886df17a9b17abce28bf3b5f</text>
+<text x="20" y="164" font-size="12" textLength="694.2" lengthAdjust="spacingAndGlyphs">Definition framework/feedback/v2/original.json @ 6f73c2d64c0400c21b851c207fcb53c8acdc1411</text>
+<text x="20" y="184" font-size="12" textLength="647.4000000000001" lengthAdjust="spacingAndGlyphs">Renderer framework/feedback/v2/view.html @ 9c0653245ab1c4e9a8a8858e239021c19b2ce644</text>
+<text x="20" y="204" font-size="17" textLength="585.6500000000001" lengthAdjust="spacingAndGlyphs">Synthetic reconstruction · original board coordinates</text>
+<text x="20" y="229" font-size="21" textLength="177.45000000000002" lengthAdjust="spacingAndGlyphs">Observation 1</text>
+<text x="20" y="258" font-size="17" textLength="309.40000000000003" lengthAdjust="spacingAndGlyphs">This button needs more room.</text>
+<text x="20" y="283" font-size="17" textLength="486.20000000000005" lengthAdjust="spacingAndGlyphs">#1 · instance/north · pin · 358 × 256 CSS px</text>
+<text x="20" y="308" font-size="14" textLength="418.59999999999997" lengthAdjust="spacingAndGlyphs">Synthetic reconstruction · registered controls</text>
+<rect x="18" y="330" width="461.484375" height="330" fill="#cfe4de"/>
+<rect x="45.7752685546875" y="466.640625" width="177.0648193359375" height="56.71875" rx="5" fill="white" stroke="#476862"/>
+<text x="134.30767822265625" y="495" dominant-baseline="middle" text-anchor="middle" font-size="20.625" textLength="136.33991088867188" lengthAdjust="spacingAndGlyphs">Advance north</text>
+<rect x="273.2545166015625" y="466.640625" width="178.4344482421875" height="56.71875" rx="5" fill="white" stroke="#476862"/>
+<text x="362.47174072265625" y="495" dominant-baseline="middle" text-anchor="middle" font-size="20.625" textLength="137.39452514648437" lengthAdjust="spacingAndGlyphs">Advance south</text>
+<polyline points="134.29922032356262,494.98870968818665 134.29922032356262,494.98870968818665" fill="none" stroke="#98380c" stroke-width="3"/>
+<circle cx="134.29922032356262" cy="494.98870968818665" r="5" fill="#98380c"/>
+<path d="M134.29922032356262 494.98870968818665 L159.29922032356262 469.98870968818665" stroke="#98380c" fill="none"/>
+<rect x="144.29922032356262" y="458.98870968818665" width="30" height="22" rx="7" fill="#873408"/>
+<text x="159.29922032356262" y="474.98870968818665" fill="white" font-size="14" text-anchor="middle">1</text>
+<text x="20" y="686" font-size="21" textLength="177.45000000000002" lengthAdjust="spacingAndGlyphs">Observation 2</text>
+<text x="20" y="715" font-size="17" textLength="430.95000000000005" lengthAdjust="spacingAndGlyphs">Keep this gap between the two controls.</text>
+<text x="20" y="740" font-size="17" textLength="442" lengthAdjust="spacingAndGlyphs">#2 · layout gap · pin · 800 × 256 CSS px</text>
+<text x="20" y="765" font-size="14" textLength="418.59999999999997" lengthAdjust="spacingAndGlyphs">Synthetic reconstruction · registered controls</text>
+<rect x="18" y="787" width="780" height="249.6" fill="#cfe4de"/>
+<rect x="146.745703125" y="890.35" width="133.925390625" height="42.9" rx="5" fill="white" stroke="#476862"/>
+<text x="213.70839843750002" y="911.8000000000001" dominant-baseline="middle" text-anchor="middle" font-size="15.6" textLength="103.12255078125001" lengthAdjust="spacingAndGlyphs">Advance north</text>
+<rect x="534.277734375" y="890.35" width="134.961328125" height="42.9" rx="5" fill="white" stroke="#476862"/>
+<text x="601.7583984375" y="911.8000000000001" dominant-baseline="middle" text-anchor="middle" font-size="15.6" textLength="103.92022265625" lengthAdjust="spacingAndGlyphs">Advance south</text>
+<polyline points="408,911.8" fill="none" stroke="#98380c" stroke-width="3"/>
+<circle cx="408" cy="911.8" r="5" fill="#98380c"/>
+<path d="M408 911.8 L433 886.8" stroke="#98380c" fill="none"/>
+<rect x="418" y="875.8" width="30" height="22" rx="7" fill="#873408"/>
+<text x="433" y="891.8" fill="white" font-size="14" text-anchor="middle">2</text>
+<text x="20" y="1062.6" font-size="22" textLength="371.8" lengthAdjust="spacingAndGlyphs">Declared engineering links</text>
+<text x="20" y="1092.6" font-size="13" textLength="388.70000000000005" lengthAdjust="spacingAndGlyphs">instance/north → instance-of → control/advance</text>
+<text x="20" y="1113.6" font-size="13" textLength="388.70000000000005" lengthAdjust="spacingAndGlyphs">instance/south → instance-of → control/advance</text>
+<text x="20" y="1134.6" font-size="13" textLength="414.05000000000007" lengthAdjust="spacingAndGlyphs">control/advance → part-of → feature/counter-bench</text>
+<text x="20" y="1155.6" font-size="13" textLength="430.95000000000005" lengthAdjust="spacingAndGlyphs">feature/counter-bench → offers → capability/advance</text>
+<text x="20" y="1176.6" font-size="13" textLength="667.5500000000001" lengthAdjust="spacingAndGlyphs">definition/counter → defined-in → blob/6f73c2d64c0400c21b851c207fcb53c8acdc1411</text>
+<text x="20" y="1197.6" font-size="13" textLength="676.0000000000001" lengthAdjust="spacingAndGlyphs">binding/browser → implemented-in → blob/9c0653245ab1c4e9a8a8858e239021c19b2ce644</text>
+<text x="20" y="1218.6" font-size="13" textLength="405.6" lengthAdjust="spacingAndGlyphs">control/advance → expresses → capability/advance</text>
+<text x="20" y="1239.6" font-size="13" textLength="447.8500000000001" lengthAdjust="spacingAndGlyphs">capability/advance → satisfies → requirement/one-step</text>
+<text x="20" y="1260.6" font-size="13" textLength="439.40000000000003" lengthAdjust="spacingAndGlyphs">capability/advance → defined-by → definition/counter</text>
+<text x="20" y="1281.6" font-size="13" textLength="422.50000000000006" lengthAdjust="spacingAndGlyphs">control/advance → implemented-by → binding/browser</text>
+<text x="20" y="1302.6" font-size="13" textLength="659.1000000000001" lengthAdjust="spacingAndGlyphs">binding/browser → built-from → source/4fa01296ace02ce3886df17a9b17abce28bf3b5f</text>
+<text x="20" y="1323.6" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">report/0ed6745a-9c98-4941-b51b-72aead62b1c9 → has-revision → revision/d9110c9f04e0b327dc12f418</text>
+<text x="20" y="1344.6" font-size="13" textLength="338.00000000000006" lengthAdjust="spacingAndGlyphs">d18bf44d06256e95e8093e6cd654f6cc6a56f068</text>
+<text x="20" y="1365.6" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">revision/d9110c9f04e0b327dc12f418d18bf44d06256e95e8093e6cd654f6cc6a56f068 → observed-in → buil</text>
+<text x="20" y="1386.6" font-size="13" textLength="557.7" lengthAdjust="spacingAndGlyphs">d/5f9b570d8a03d9aa2e4fbf64e6d79b75e13995a3af8e91c7e4666fd891601db2</text>
+<text x="20" y="1407.6" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">build/5f9b570d8a03d9aa2e4fbf64e6d79b75e13995a3af8e91c7e4666fd891601db2 → built-from → source/4</text>
+<text x="20" y="1428.6" font-size="13" textLength="329.55000000000007" lengthAdjust="spacingAndGlyphs">fa01296ace02ce3886df17a9b17abce28bf3b5f</text>
+<text x="20" y="1449.6" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">revision/d9110c9f04e0b327dc12f418d18bf44d06256e95e8093e6cd654f6cc6a56f068 → contains → observa</text>
+<text x="20" y="1470.6" font-size="13" textLength="346.45000000000005" lengthAdjust="spacingAndGlyphs">tion/2b40d19c-86fa-420d-bb12-3e5f7fb90ee8</text>
+<text x="20" y="1491.6" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">observation/2b40d19c-86fa-420d-bb12-3e5f7fb90ee8 → annotates → mark/dc2aef00-4674-4be6-97a6-b2</text>
+<text x="20" y="1512.6" font-size="13" textLength="84.50000000000001" lengthAdjust="spacingAndGlyphs">7dc11c7f67</text>
+<text x="20" y="1533.6" font-size="13" textLength="574.6" lengthAdjust="spacingAndGlyphs">mark/dc2aef00-4674-4be6-97a6-b27dc11c7f67 → selects → instance/north</text>
+<text x="20" y="1554.6" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">revision/d9110c9f04e0b327dc12f418d18bf44d06256e95e8093e6cd654f6cc6a56f068 → contains → observa</text>
+<text x="20" y="1575.6" font-size="13" textLength="346.45000000000005" lengthAdjust="spacingAndGlyphs">tion/0d18f710-37b8-4c6c-94c1-f5b438f3b382</text>
+<text x="20" y="1596.6" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">observation/0d18f710-37b8-4c6c-94c1-f5b438f3b382 → annotates → mark/59d57ca0-d574-4316-a0c2-b3</text>
+<text x="20" y="1617.6" font-size="13" textLength="84.50000000000001" lengthAdjust="spacingAndGlyphs">a6ae97aa0e</text></g></svg>
