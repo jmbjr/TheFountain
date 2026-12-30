@@ -36,9 +36,9 @@ For **#203**, both assistants answer the exact **“Perform session closeout. Is
 
 **Cross-work dependency example at verified baseline `760b7eaa`:** R7/#202 is merged; #201 optional Sammy offer, #203/#204 governance and #205 Beta gate are open; there was **no open PR nor verifiable published E1 implementation**. The report of an E1 private candidate is not proof of public delivery. E1 **source draft/validation** can proceed independently of this documentation, subject to specific E1 direction. [#205](https://github.com/jmbjr/TheFountain/issues/205) is a **hard prerequisite to E1 production protection, publication cutover and collaborator write access**, **not** to draft work. E1-first versus E2 rollout is preferred order; E3 validator work is separately schedulable. Re-query live issues, PRs and rulesets before treating the example as current.
 
-**Portable refresh for #203/#204 and #209:** merged #207 advanced edition 3 to **4** (START, WORK, HANDOFF, DECISIONS and PROJECT_INSTRUCTIONS changed; BLOCKS unchanged). At the 16 December checkpoint, the supplied edition 3 uploads/settings were stale. The #209 status-only correction changes START and DECISIONS, making the resulting portable edition **5**, with the same accepted R1–R9 policy. This uses the next unused edition before draft #206's proposed 6 and #210's proposed 7; neither proposal is accepted by this correction. After human merge, export all six files at the **new accepted main SHA**, replace stale Project uploads without duplicates, and paste the merged `docs/project/PROJECT_INSTRUCTIONS.txt` into Project Instructions (unchanged from edition 4, but not edition 3). Do not refresh from any draft. Open a new chat to verify edition/content, authority split, current queue and closeout; user-side refresh is unverified until confirmed. A later main merge can trigger the legacy Beta build; no production deployment or E1 acceptance is implied.
+**Portable history.** #207 advanced Edition 3 to 4. #211 accepted the Edition 5 status correction. Neither changed the prior distinction between a merged implementation, issue closure and human evidence.
 
-**E3 portable refresh:** edition 5 was accepted through #211, and #204's closure comment confirms download. The E3 implementation changes BLOCKS and DECISIONS status guidance; use edition 8 to avoid reusing the proposed 6/7 in untouched drafts #206/#210. Refresh all six files and paste accepted PROJECT_INSTRUCTIONS only after human merge. Later proposals must reconcile their edition and E3 status against then-current main; no R10–R12 policy is accepted here.
+**Edition reconciliation.** E3 (#212) advanced to Edition 8. #248 merged Edition 9 and R13 for #246. #249 proposes Edition 10 and R14 for #247. Independent drafts #206 (6, R10–R11) and #210 (7, R12) remain outside this change. Before any later integration reconcile all six files and numbering with actual main. Preserve newer decisions and reissue a changed set under the next unused edition.
 
 ## Routing and audit
 
@@ -48,14 +48,14 @@ Use `state:offered`, `state:active`, `state:held`, `state:blocked`, `state:desig
 
 ## Refresh the six phone files
 
-Use the accepted revision. From a clean checkout after updating main, record the output of the first command next to the upload. After a merged update to the six portable sources, increase START.md's edition and refresh the copies and project settings (edition 4 accepted by #207; edition 5 for #209 only after Integration merge); older uploads must be identified as stale.
+Use a clean accepted main checkout. Record the first command's output with the six sources. Use the edition in the merged START. Never refresh from a draft.
 
 ```sh
 git rev-parse HEAD
 git archive --format=zip --output=TheFountain-Project.zip HEAD:docs/project
 ```
 
-Unpack and upload the six files in [docs/project](project/). Paste PROJECT_INSTRUCTIONS.txt into project settings. START.md is the index. Keep one set, removing stale duplicates. Keep historical exports out of the active shared context. Increment the edition in START.md for a changed set. After replacing a set, open a fresh chat and ask for the edition, authority split and current queue status. If offline, expect “queue unverified”. No old private conversation is required.
+Unpack and upload the six files in [docs/project](project/). Paste PROJECT_INSTRUCTIONS.txt into project settings. START.md is the index. Keep one set, removing stale duplicates. Keep historical exports out of the active shared context. Increment START.md in the reviewed change whenever the set changes. After replacing a set, open a fresh chat and ask for the edition, authority split and current queue status. If offline, expect “queue unverified”. No old private conversation is required.
 
 ## Exercise the workflow before relying on it
 
@@ -76,6 +76,6 @@ Unpack and upload the six files in [docs/project](project/). Paste PROJECT_INSTR
 - Check the bases of all PRs. Keep sandbox merges in the sandbox. Check who made the design decision, whether delegated or relayed, its limits and the revision. A separate GitHub comment from the human is optional. The Integration Lead authorizes and performs upstream integration. Record deployment separately.
 - Before closing a coordination issue, preserve a lasting choice in the game source or decision record. Use completed for delivered work, and a clear deferral or supersession note for parked work. Link the evidence and name the condition to reopen.
 
-Edition 9 is proposed for #246 above accepted edition 8 and the 6/7 drafts. After merge refresh all six files and paste PROJECT_INSTRUCTIONS.txt from one accepted main SHA. Verify in a fresh chat before retiring the previous copy. [Feedback contract v2](../framework/feedback/v2/README.md)
+At startup, scope change and pre-integration follow [Feedback contract v2](../framework/feedback/v2/README.md) and [CAT contract v1](../framework/cat/v1/README.md). Verify exact source, build selections, affected tests, compatibility and human decisions. Check both AGENTS and portable START → WORK → DECISIONS. Test stale copies, blocked targets and historical feedback. After acceptance refresh all six files and paste PROJECT_INSTRUCTIONS.txt from one accepted main SHA. Confirm both routes, edition, queue and authority in a fresh chat. Static tests alone cannot verify settings, phone behavior or user acceptance.
 
 From a verified clean accepted checkout run `python tools/compare_project_sources.py /path/to/portable-set`. This detects mixed files even when START has the current edition. Compare project settings separately. An absent upload leaves the user-side refresh unverified.

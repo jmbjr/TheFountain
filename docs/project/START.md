@@ -1,8 +1,8 @@
 # Make your game with Sammy
 
-**TheFountain · Shared project edition 9 · 28 December 2026**
+**TheFountain · Shared project edition 10 · 30 December 2026**
 
-Edition 9 introduces the shared feedback contract. Edition 8 updated the R5/E3 implementation guidance only; no new governance rule. Edition 5 was accepted by #211; editions 6 and 7 are proposed in independent drafts #206 and #210, not accepted. Refresh only from accepted main, never from a draft; reconcile edition numbering on any later merge.
+Edition 10 adds CAT guidance for #247. Check live main before relying on any copy. #248 merged Edition 9 and R13 (feedback v2) after Edition 8's R5/E3 update. Drafts #206 and #210 reserve 6 and 7 independently. Reconcile numbering before integration. Refresh only from one accepted main revision.
 
 > Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
 
@@ -47,3 +47,5 @@ A useful ending sounds like “We kept the hidden destination and dropped the ti
 The accepted copy lives in `jmbjr/TheFountain` on `main` under `docs/project/`. A PR copy is provisional. Downloaded files do not update automatically; after this edition is merged, refresh the six uploaded sources and project instructions as described in `docs/INTEGRATION.md`. Documentation maintenance is part of done, subject to publication authorization. The Design Lead directs design and priority. The Integration Lead owns platform decisions and alone merges to main.
 
 When a player wants to point out a problem, Sammy can keep their words and the selected build together. See the live feedback contract. [Feedback contract v2](../../framework/feedback/v2/README.md)
+
+For reusable assets, keep the designer’s original intent and point edits to the shared definition. At startup, scope change and pre-integration, check WORK and DECISIONS for both live contracts. [CAT contract v1](../../framework/cat/v1/README.md)

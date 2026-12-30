@@ -68,9 +68,56 @@ class ProjectExamples(unittest.TestCase):
                 target = re.search(r"\[Feedback contract v2\]\(([^)]+)\)", source.read_text())
                 self.assertIsNotNone(target, source)
                 self.assertEqual((source.parent / target[1]).resolve(), contract)
-        self.assertIn("Shared project edition 9", (project / "START.md").read_text())
+        self.assertIn("Shared project edition 10", (project / "START.md").read_text())
         self.assertIn("1886ca95aa4ca605d23fdd531c6ea27939b60520",
                       (ROOT / "docs/CURRENT_STATE.md").read_text())
+
+    def test_cat_and_feedback_routes(self):
+        import re
+        project = ROOT / "docs/project"
+        cat = ROOT / "framework/cat/v1/README.md"
+        feedback = ROOT / "framework/feedback/v2/README.md"
+        for source in [ROOT / name for name in (
+                "AGENTS.md", "TECHNICAL.md", "PROCESSES.md", "docs/ADDING_A_GAME.md",
+                "ROADMAP.md", "docs/CURRENT_STATE.md", "docs/INTEGRATION.md",
+                "framework/feedback/v2/README.md")] + list(project.iterdir()):
+            with self.subTest(source=source):
+                contents = source.read_text(encoding="utf-8")
+                if source.suffix == ".txt":
+                    self.assertIn(cat.relative_to(ROOT).as_posix(), contents)
+                else:
+                    link = re.search(r"\[CAT contract v1\]\(([^)]+)\)", contents)
+                    self.assertIsNotNone(link, source)
+                    self.assertEqual((source.parent / link[1]).resolve(strict=True), cat)
+        for route in (ROOT / "AGENTS.md", project / "START.md", project / "WORK.md",
+                      project / "PROJECT_INSTRUCTIONS.txt", ROOT / "docs/INTEGRATION.md"):
+            contents = route.read_text(encoding="utf-8")
+            for checkpoint in ("startup", "scope change", "pre-integration"):
+                self.assertIn(checkpoint, contents.lower())
+            for contract in cat, feedback:
+                self.assertIn(contract.relative_to(ROOT).as_posix(), contents)
+        decisions = (project / "DECISIONS.md").read_text()
+        self.assertIn("R13 · Build-pinned feedback · merged in #248", decisions)
+        self.assertIn("R14 · Reusable asset authoring", decisions)
+        self.assertIn("015e6d6baead4d04155e85ed0d41503566606a12",
+                      (ROOT / "docs/CURRENT_STATE.md").read_text())
+
+    def test_cat_only_path_in_both_conformance_triggers(self):
+        # Static simulation of the simple positive path lists plus a real proof step.
+        import fnmatch
+        import re
+        ci = (ROOT / ".github/workflows/dodge-conformance.yml").read_text()
+        events = ci.split("on:\\n", 1)[1].split("  workflow_dispatch:", 1)[0]
+        pr, push = events.split("  push:")
+        self.assertIn("  pull_request:", pr)
+        self.assertIn("branches: [main]", push)
+        for event in (pr, push):
+            paths = re.findall(r'^      - "([^"]+)"$', event.split("paths:")[1], re.M)
+            self.assertIn("framework/cat/**", paths)
+            isolated = ["framework/cat/v1/domain.py"]
+            self.assertTrue(any(fnmatch.fnmatchcase(file, path) for path in paths for file in isolated))
+        self.assertIn("          python -m framework.cat.v1.proof\\n", ci)
+        self.assertIn("python -m unittest discover -s framework/cat/v1 -p 'test_*.py' -v", ci)
 
     def test_mixed_edition_with_current_start_is_stale(self):
         import shutil

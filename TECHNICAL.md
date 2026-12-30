@@ -771,3 +771,7 @@ PR #188 was independently accepted and merged at head `a0e39d13ade9c26457dbb2d36
 The first G7 candidate run also exposed a semantic-validation lifecycle invariant: advancing canonical maturity must not disable executable sidecar validation. `validate_resolved_semantics()` previously re-ran `_validate_g5_proto_semantics()` only for canonical statuses beginning `g5-` or `g6-`; the G7 status therefore bypassed checks that existing Phase C/F/G/H drift tests expected. The guard now includes `g7-`. This is a validation-boundary correction only; runtime and sidecar semantics are unchanged.
 
 The framework owns build-scoped GUI bindings and portable reports. [Feedback contract v2](framework/feedback/v2/README.md)
+
+## Custom Asset Tool
+
+The [CAT contract v1](framework/cat/v1/README.md) owns the authoring and target interfaces, executable proof and extension procedure. Keep designer facts canonical, compose constraints before resolution and bind controls and projections to R13 evidence. This partial-asset exercise adds no registered scenario or release target.
