@@ -342,4 +342,4 @@ Before adding a new game, create `game/<game-id>/game.json` and keep that game's
 
 Within a game, preserve scenarios as siblings when retaining the older implementation is useful for replay, comparison, or DODGE conformance. A target remains a projection of one resolved scenario and does not become a source directory under `game/`.
 
-During playtest triage preserve the original report. Link decisions, changes, verification and human acceptance to its exact revision. [Feedback contract v1](framework/feedback/v1/README.md)
+During playtest triage preserve the original report. Link decisions, changes, verification and human acceptance to its exact revision. [Feedback contract v2](framework/feedback/v2/README.md)

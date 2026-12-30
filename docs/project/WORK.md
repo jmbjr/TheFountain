@@ -106,4 +106,4 @@ Begin issues, PRs, substantive comments and reviews with **Voice**, **Human spon
 
 Example · Voice · Sammy | Human sponsor · Design Lead | Kind · Delegated design decision | Scope · Ferry paper v2. The designer delegated testing the ticket cost. I kept one ticket because both routes remained viable in simulation. Human playtest pending.
 
-On startup, scope change and pre-integration, reconcile the feedback contract, target coverage and exact reviewed builds. Record unavailable sources as queue unverified. [Feedback contract v1](../../framework/feedback/v1/README.md)
+On startup, scope change and pre-integration, reconcile the feedback contract, target coverage and exact reviewed builds. Record unavailable sources as queue unverified. [Feedback contract v2](../../framework/feedback/v2/README.md)

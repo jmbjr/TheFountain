@@ -770,4 +770,4 @@ PR #188 was independently accepted and merged at head `a0e39d13ade9c26457dbb2d36
 
 The first G7 candidate run also exposed a semantic-validation lifecycle invariant: advancing canonical maturity must not disable executable sidecar validation. `validate_resolved_semantics()` previously re-ran `_validate_g5_proto_semantics()` only for canonical statuses beginning `g5-` or `g6-`; the G7 status therefore bypassed checks that existing Phase C/F/G/H drift tests expected. The guard now includes `g7-`. This is a validation-boundary correction only; runtime and sidecar semantics are unchanged.
 
-The framework owns build-scoped GUI bindings and portable reports. [Feedback contract v1](framework/feedback/v1/README.md)
+The framework owns build-scoped GUI bindings and portable reports. [Feedback contract v2](framework/feedback/v2/README.md)

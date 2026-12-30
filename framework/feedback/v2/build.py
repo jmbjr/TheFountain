@@ -32,7 +32,14 @@ def revision(layout, source):
         ["control/advance", "implemented-by", "binding/browser"],
         ["binding/browser", "built-from", f"source/{source}"],
     ]
-    body = {"version": 1, "product": "bench/counter", "repository": "jmbjr/TheFountain",
+    nodes = [{"id": "instance/" + slot, "type": "instance"} for slot in catalog["slots"]]
+    nodes.extend({"id": kind + "/" + key, "type": kind} for kind, key in [
+        ("control", "advance"), ("feature", "counter-bench"), ("capability", "advance"),
+        ("definition", "counter"), ("binding", "browser"), ("requirement", "one-step"),
+        ("blob", definition["blob"]), ("blob", renderer["blob"]), ("source", source)])
+    presentation = [{"target": "instance/" + slot, "label": catalog["label"] + " " + slot}
+                    for slot in catalog["slots"]]
+    body = {"presentation": presentation, "nodes": nodes, "version": 2, "product": "bench/counter", "repository": "jmbjr/TheFountain",
             "definition": definition, "renderer": renderer, "source": source, "edges": bindings}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
     return dict(body, build=f"build/{digest}")
@@ -56,6 +63,8 @@ def main():
              "mime": "image/x-portable-pixmap", "text": swatch}
     page = page.replace("/* ASSETS */", json.dumps([asset]))
     page = page.replace("/* FRAMEWORK */", (HERE / "report.js").read_text())
+    graph = (HERE / "graph.js").read_text().replace("/* RELATIONS */", (HERE / "relations.json").read_text())
+    page = page.replace("/* GRAPH */", graph)
     page = page.replace("/* LEDGER */", (HERE / "ledger.js").read_text())
     out.write_text(page, encoding="utf-8")
 

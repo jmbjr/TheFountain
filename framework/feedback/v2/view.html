@@ -15,11 +15,14 @@
 <details><summary>Optional reporter credit</summary><label>Local role or pseudonym <input id="role" maxlength="80"></label></details>
 <label>Mark <select id="shape"><option>pin</option><option>box</option><option>arrow</option><option>freehand</option></select></label>
 <p>Tap a control or empty space. Drag to draw. Keyboard users can focus a control or the board and press Enter.</p>
+<label><input type="checkbox" id="context" checked> Include approved synthetic control layout</label>
 <label><input type="checkbox" id="swatch"> Attach approved synthetic palette to new marks</label>
 <label>What would you change?<textarea id="words" maxlength="2000"></textarea></label>
-<button id="undo">Undo mark</button><button id="add">Keep note</button><button id="preview">Preview export</button><button id="cancel">Discard draft and resume</button>
+<p id="budget"></p><label>Kept observations <select id="notes"></select></label>
+<button id="edit">Edit selected note</button><button id="remove">Remove selected note</button>
+<button id="discard">Discard pending edits</button><button id="undo">Undo mark</button><button id="add">Keep note</button><button id="preview">Preview export</button><button id="cancel">Discard draft and resume</button>
 </section>
-<div id="review" hidden><h2>Export preview</h2><label>Inspect original links and synthetic engineering follow-up <select id="inspect"></select></label><pre id="edges"></pre><img id="exhibit" alt="Portable callout sheet" style="width:100%"><details><summary>Exact exported document</summary><pre id="payload"></pre></details><button id="save">Save document</button></div>
+<div id="review" hidden><h2>Export preview</h2><label>Inspect original links and synthetic engineering follow-up <select id="inspect"></select></label><pre id="edges"></pre><img id="exhibit" alt="Portable callout sheet" style="width:100%"><details><summary>Exact exported document</summary><pre id="payload"></pre></details><button id="save">Save document</button><button id="continue" hidden>Continue from this revision</button></div>
 <label>Open a saved document <input type="file" id="file" accept=".svg"></label>
 <p id="status" role="status"></p>
 <script>
@@ -27,14 +30,15 @@ const manifests = /* MANIFESTS */;
 const layouts = /* LAYOUTS */;
 const approvedAssets = /* ASSETS */;
 /* FRAMEWORK */
+/* GRAPH */
 /* LEDGER */
 const el = id => document.getElementById(id);
 const board = el('board');
 let manifest = manifests[0], draft, marks = [], saved, drawing;
-let importSequence=0;
+let importSequence=0, editSequence=0, editing=null, previous=null;
 const uid = scope => scope + '/' + crypto.randomUUID();
 function describe(message) { el('status').textContent = message; }
-function invalidate() { el('review').hidden = true; }
+function invalidate() { editSequence++; el('review').hidden = true; }
 function redraw() {
   board.replaceChildren();
   for (const slot of layouts[manifests.indexOf(manifest)].slots) {
@@ -42,12 +46,15 @@ function redraw() {
     button.textContent = layouts[manifests.indexOf(manifest)].label + ' ' + slot;
     button.dataset.target = 'instance/' + slot;
     button.onclick = () => { if (!draft) el('count').value = Number(el('count').value) + 1; };
-    board.append(button);
+    buttons.set(button.dataset.target,button);board.append(button);
   }
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 1000 1000'); svg.setAttribute('preserveAspectRatio','none');
-  const all = [...(draft?.observations || []).flatMap(n => n.marks), ...marks];
+  const all = [...(draft?.observations || []).filter(n=>n.id!==editing).flatMap(n=>n.marks), ...marks];
   for (const [index,m] of all.entries()) {
+    // Archive panels retain the original board even when the live layout changes.
+    const rect=board.getBoundingClientRect();
+    if(m.frame[0]!==rect.width || m.frame[1]!==rect.height)continue;
     const points = m.path.map(p => p.map(x => x*1000));
     const [x,y] = points[0], [u,v] = points.at(-1);
     const node = name => document.createElementNS(svg.namespaceURI,name);
@@ -71,22 +78,33 @@ function point(event) {
   const rect = board.getBoundingClientRect();
   return [(event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height].map(x=>Math.max(0,Math.min(1,x)));
 }
-function mark(target,path) {
+const buttons=new Map();
+function captureFrame(){
+  const rect=board.getBoundingClientRect();
+  // Only adapter-owned button references and fixed catalog labels are eligible.
+  const context=el('context').checked ? manifest.presentation.map(({target})=>{
+    const b=buttons.get(target).getBoundingClientRect();
+    return {target,box:[(b.left-rect.left)/rect.width,(b.top-rect.top)/rect.height,
+      b.width/rect.width,b.height/rect.height]};
+  }) : null;
+  return {frame:[rect.width,rect.height],context};
+}
+function mark(target,path,capture=captureFrame()) {
   marks.push({id:uid('mark'),target,reason:target?null:'layout gap',point:path[0],path,
-    frame:[board.offsetWidth,board.offsetHeight],
+    ...capture,
     attachment:el('swatch').checked?approvedAssets[0].id:null,shape:el('shape').value});
   invalidate(); redraw(); describe(marks.length+' targets for this note');
 }
 board.onpointerdown = e => {
   if (!draft) return;
   e.preventDefault(); board.setPointerCapture(e.pointerId);
-  drawing={target:e.target.dataset.target || null,path:[point(e)]};
+  drawing={target:e.target.dataset.target || null,path:[point(e)],capture:captureFrame()};
 };
 board.onpointermove = e => { if(drawing && drawing.path.length<255) drawing.path.push(point(e)); };
 board.onpointercancel = () => { drawing=null; };
 board.onpointerup = e => {
   if (!drawing) return;
-  drawing.path.push(point(e)); mark(drawing.target,drawing.path); drawing=null;
+  drawing.path.push(point(e)); mark(drawing.target,drawing.path,drawing.capture); drawing=null;
 };
 board.addEventListener('click', e => { if(draft){e.preventDefault();e.stopImmediatePropagation();} },true);
 board.onkeydown = e => {
@@ -101,23 +119,53 @@ function mode(active) {
 }
 el('begin').onclick=()=>{
   importSequence++;
-  draft=startReport('synthetic',manifest,[innerWidth,innerHeight]);
-  el('role').value='';marks=[];invalidate();mode(true);redraw();describe('Feedback mode · counter paused');
+  previous=null; editing=null; draft=startReport('synthetic',manifest,[innerWidth,innerHeight]);
+  el('role').value='';marks=[];refreshNotes();invalidate();mode(true);redraw();describe('Feedback mode · counter paused');
 };
 el('build').onchange=()=>{importSequence++;manifest=manifests[el('build').selectedIndex];marks=[];redraw();};
 el('cancel').onclick=()=>{draft=null;marks=[];el('words').value='';invalidate();mode(false);redraw();describe('Draft discarded');};
 el('undo').onclick=()=>{marks.pop();invalidate();redraw();};
 el('words').oninput=invalidate;
-el('role').oninput=()=>{draft.role=el('role').value || null;invalidate();};
-function keep() {
-  const note={id:uid('observation'),words:el('words').value,marks};
-  const observations=[...draft.observations,note];
+el('role').oninput=invalidate;
+function refreshNotes(bytes=0){
+  const select=el('notes'); select.replaceChildren();
+  for(const [i,n] of draft.observations.entries()){
+    const option=document.createElement('option');
+    option.value=n.id;option.textContent=(i+1)+'. '+n.words.slice(0,50);select.append(option);
+  }
+  el('edit').disabled=!select.length;el('remove').disabled=select.length<2;
+  el('budget').textContent=bytes.toLocaleString()+' / '+byteLimit.toLocaleString()+
+    ' bytes'+(bytes>=byteLimit*.8?' · near the limit; save this investigation before starting another.':'');
+}
+function resetPending(){
+  editing=null;marks=[];el('words').value='';el('role').value=draft.role || '';invalidate();redraw();
+}
+function checked(observations){
   const wanted=new Set(observations.flatMap(n=>n.marks.map(m=>m.attachment)));
   const attachments=approvedAssets.filter(asset=>wanted.has(asset.id));
-  validate({...draft,observations,attachments},manifests,approvedAssets);
-  draft.attachments=attachments;
-  draft.observations.push(note);marks=[];el('words').value='';invalidate();redraw();
+  const candidate=prepareRevision({...draft,observations,attachments,role:el('role').value || null},previous);
+  validate(candidate,manifests,approvedAssets);
+  const bytes=measured(candidate);
+  return {candidate,bytes};
 }
+function commitNotes(observations){
+  const {candidate,bytes}=checked(observations); // Includes the entire rendered envelope.
+  draft=candidate;resetPending();refreshNotes(bytes);
+}
+function keep(){
+  const note={id:editing || uid('observation'),words:el('words').value,marks};
+  commitNotes(editing?draft.observations.map(n=>n.id===editing?note:n):[...draft.observations,note]);
+}
+el('edit').onclick=guarded(()=>{
+  requireValue(!marks.length && !el('words').value,'Keep or discard pending edits first');
+  const note=draft.observations.find(n=>n.id===el('notes').value);
+  editing=note.id;marks=structuredClone(note.marks);el('words').value=note.words;invalidate();redraw();
+});
+el('remove').onclick=guarded(()=>{
+  requireValue(!marks.length && !el('words').value,'Keep or discard pending edits first');
+  commitNotes(draft.observations.filter(n=>n.id!==el('notes').value));
+});
+el('discard').onclick=()=>{resetPending();describe('Kept observations restored');};
 function guarded(fn){return async()=>{try{await fn();}catch(error){describe(error.message);}}}
 el('add').onclick=guarded(()=>{keep();describe('Note kept in this draft');});
 function show(report){
@@ -126,11 +174,11 @@ function show(report){
   el('payload').textContent=rendered;
   const img=el('exhibit');if(img.src)URL.revokeObjectURL(img.src);
   img.src=URL.createObjectURL(new Blob([rendered],{type:'image/svg+xml'}));
-  el('review').hidden=false;
+  el('review').hidden=false;el('continue').hidden=!!draft;
   const graph=links(report);
   const ledger=exampleLedger(report,manifests);
-  for (const entry of ledger.records)
-    graph.push([entry.from,entry.kind+' ('+entry.state+')',entry.to || entry.reason]);
+  for (const entry of ledger.records) if(entry.to!==null)
+    graph.push([entry.from,entry.kind+' ('+entry.state+')',entry.to]);
   const select=el('inspect');select.replaceChildren();
   for(const id of new Set(graph.flatMap(([a,,b])=>[a,b]))){
     const option=document.createElement('option');option.textContent=id;select.append(option);
@@ -139,14 +187,26 @@ function show(report){
     .map(edge=>edge.join(' → ')).join('\n');};
   select.onchange();
 }
-el('preview').onclick=guarded(()=>{
+el('preview').onclick=guarded(async()=>{
   if(marks.length || el('words').value) keep();
-  const candidate=structuredClone(validate(draft,manifests,approvedAssets));show(candidate);saved=candidate;describe('Review the complete file before saving');
+  const {candidate,bytes}=checked(draft.observations);
+  const sequence=++editSequence;
+  const snapshot=structuredClone(candidate);
+  snapshot.revision=await digestRevision(snapshot);
+  if(sequence!==editSequence || !draft)return;
+  show(snapshot);saved=snapshot;refreshNotes(bytes);describe('Review the complete file before saving');
 });
 el('save').onclick=()=>{
   const url=URL.createObjectURL(new Blob([documentText(saved)],{type:'image/svg+xml;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='feedback.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  describe('Save requested. Keep the downloaded file before leaving.');
+  const a=document.createElement('a');a.href=url;a.download='feedback-'+saved.revision.slice(-16)+'.svg';
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(draft)previous=structuredClone(saved);
+  describe('Save requested. Keep this revision before editing further.');
+};
+el('continue').onclick=()=>{
+  importSequence++;previous=structuredClone(saved);draft=structuredClone(saved);
+  mode(true);resetPending();refreshNotes(measured(draft));
+  describe('Editing a successor. The opened revision remains intact.');
 };
 el('file').onchange=guarded(async()=>{
   const sequence=++importSequence;
@@ -154,9 +214,11 @@ el('file').onchange=guarded(async()=>{
   requireValue(file.size<=1000000,'File exceeds size limit');
   const bytes=await file.text();
   if(sequence!==importSequence || draft)return;
-  const report=reopen(bytes,manifests,approvedAssets);
+  const report=await reopen(bytes,manifests,approvedAssets);
+  if(sequence!==importSequence || draft)return;
   saved=report;manifest=manifests.find(item=>item.build===report.manifest.build);el('build').selectedIndex=manifests.findIndex(m=>m.build===manifest.build);
   marks=report.observations.flatMap(n=>n.marks);redraw();show(report);describe('Opened original synthetic reconstruction');
 });
+new ResizeObserver(()=>{drawing=null;redraw();}).observe(board);
 redraw();
 </script></html>

@@ -1,17 +1,18 @@
 """Offline acceptance. Run with python tests/feedback_browser.py."""
 import xml.etree.ElementTree as ET
+from feedback_corrections import limits_and_revisions, visual_evidence
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT = ROOT / "framework/feedback/v1"
+CONTRACT = ROOT / "framework/feedback/v2"
 
 
 def exercise(browser, directory, touch):
@@ -24,12 +25,19 @@ def exercise(browser, directory, touch):
     click = lambda locator: locator.tap() if touch else locator.click()
     click(page.locator("#begin"))
     click(page.get_by_role("button", name="Advance north"))
+    page.locator("#context").uncheck()
+    # The context option is sampled at selection, so replace the pending mark.
+    click(page.locator("#undo"))
+    click(page.get_by_role("button", name="Advance north"))
     page.locator("#words").fill("Geometry only")
     click(page.locator("#preview"))
     assert page.evaluate("saved.attachments.length") == 0
+    assert page.evaluate("saved.observations[0].marks[0].context===null")
+    assert "Geometry only · original controls and labels unavailable" in page.locator("#payload").text_content()
     assert "P3\\n2 1" not in page.locator("#payload").text_content()
     click(page.locator("#cancel"))
     click(page.locator("#begin"))
+    page.locator("#context").check()
     page.locator("#swatch").check()
     for slot in ("north", "south"):
         click(page.get_by_role("button", name="Advance " + slot))
@@ -62,6 +70,11 @@ def exercise(browser, directory, touch):
         json.loads((CONTRACT / "manifest.schema.json").read_text())))
     Draft202012Validator(json.loads((CONTRACT / "report.schema.json").read_text()),
                          registry=registry).validate(report)
+    from copy import deepcopy
+    invalid_identity = deepcopy(report)
+    invalid_identity["observations"][0]["id"] = "control/advance"
+    assert not Draft202012Validator(json.loads((CONTRACT / "report.schema.json").read_text()),
+                                    registry=registry).is_valid(invalid_identity)
     note = report["observations"][0]
     assert [m["target"] for m in note["marks"]] == ["instance/north", "instance/south", None]
     assert len(report["observations"]) == 2
@@ -88,7 +101,7 @@ def exercise(browser, directory, touch):
       catch (e) {return e.message.includes('blocked')}
     }""")
     for mutation in [
-        "r.version=2", "r.manifest.build='missing'", "r.observations[0].words='Bearer synthetic'",
+        "r.version=99", "r.manifest.build='missing'", "r.observations[0].words='Bearer synthetic'",
         "m.target='instance/missing'", "m.attachment='https://invalid.example/pixel'",
         "r.attachments[0].text='unapproved'", "m.capture='raw DOM'", "m.path=[[4,4]]", "r.observations.push(r.observations[0])",
         "r.manifest.edges.push(r.manifest.edges[0])",
@@ -99,7 +112,7 @@ def exercise(browser, directory, touch):
         page.evaluate("describe('Waiting for validation')")
         page.locator("#file").set_input_files(dict(name="broken.svg", mimeType="image/svg+xml",
                                                    buffer=invalid.encode()))
-        page.wait_for_function("document.querySelector('#status').textContent !== 'Waiting for validation'")
+        expect(page.locator("#status")).not_to_have_text("Waiting for validation")
         assert page.locator("#payload").text_content() == raw
     assert not external, external
     context.close()
@@ -113,4 +126,8 @@ if __name__ == "__main__":
         for touch in (False, True):
             exercise(browser, directory, touch)
             print("PASS", "390px touch" if touch else "1100px desktop")
+        output = Path(os.getenv("FEEDBACK_EVIDENCE_DIR", str(directory)))
+        visual_evidence(browser, directory / "bench.html", output)
+        limits_and_revisions(browser, directory / "bench.html")
+        print("PASS rendered geometry, revision traversal, typed relationships and size recovery")
         browser.close()

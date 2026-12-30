@@ -68,4 +68,4 @@ When a game registers a Python semantic validator, it must expose exact string `
 
 For onboarding, follow `docs/ADDING_A_GAME.md`. A paper idea or standalone script has no maturity automatically. G0 is a scaffold with source and audit. G1 verifies schema, G2 generic core checks, G3 game semantics, G4 the resolved model, G5 bounded execution, G6 a consuming target and G7 the whole stated reference scope. Carry evidence for this game at each claim.
 
-The synthetic counter bench demonstrates local feedback on repeated controls and unbound regions. Game and native adapter coverage needs separate evidence. [Feedback contract v1](../../framework/feedback/v1/README.md)
+The synthetic counter bench demonstrates local feedback on repeated controls and unbound regions. Game and native adapter coverage needs separate evidence. [Feedback contract v2](../../framework/feedback/v2/README.md)

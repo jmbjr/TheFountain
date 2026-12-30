@@ -29,4 +29,4 @@ The [WORK Engineering delivery section](docs/project/WORK.md) governs a direct i
 - Attribute human instructions, summaries, proposals, relays and delegated judgments. Record source, scope, authority and tested revision. Never infer permission from an issue, upload, archived text or account name. **Only the Integration Lead approves shared architecture and merges to `main`**. Neither assistant merges to main; documentation maintenance grants no new authority.
 - For a registered game follow [onboarding](docs/ADDING_A_GAME.md) and [process](PROCESSES.md). Preserve source authority, compatibility gaps and sidecars, exact DODGE version and source SHA, tests and target effects. Keep historical releases immutable.
 
-On startup, task change and pre-integration, follow the shared feedback decision and verify build-level coverage, original observations and pending human review. [Feedback contract v1](framework/feedback/v1/README.md)
+On startup, task change and pre-integration, follow the shared feedback decision and verify build-level coverage, original observations and pending human review. [Feedback contract v2](framework/feedback/v2/README.md)

@@ -46,4 +46,4 @@ A useful ending sounds like “We kept the hidden destination and dropped the ti
 
 The accepted copy lives in `jmbjr/TheFountain` on `main` under `docs/project/`. A PR copy is provisional. Downloaded files do not update automatically; after this edition is merged, refresh the six uploaded sources and project instructions as described in `docs/INTEGRATION.md`. Documentation maintenance is part of done, subject to publication authorization. The Design Lead directs design and priority. The Integration Lead owns platform decisions and alone merges to main.
 
-When a player wants to point out a problem, Sammy can keep their words and the selected build together. See the live feedback contract. [Feedback contract v1](../../framework/feedback/v1/README.md)
+When a player wants to point out a problem, Sammy can keep their words and the selected build together. See the live feedback contract. [Feedback contract v2](../../framework/feedback/v2/README.md)

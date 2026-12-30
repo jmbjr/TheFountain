@@ -3,7 +3,7 @@
   "type": "object",
   "properties": {
     "version": {
-      "const": 1
+      "const": 2
     },
     "id": {
       "type": "string",
@@ -29,7 +29,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-z0-9/-]{1,100}$"
+            "pattern": "^observation/[a-z0-9/-]+$",
+            "maxLength": 100
           },
           "words": {
             "type": "string",
@@ -43,13 +44,15 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "pattern": "^[a-z0-9/-]{1,100}$"
+                  "pattern": "^mark/[a-z0-9/-]+$",
+                  "maxLength": 100
                 },
                 "target": {
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[a-z0-9/-]{1,100}$"
+                      "pattern": "^instance/[a-z0-9/-]+$",
+                      "maxLength": 100
                     },
                     {
                       "type": "null"
@@ -121,6 +124,41 @@
                       "type": "null"
                     }
                   ]
+                },
+                "context": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "target",
+                          "box"
+                        ],
+                        "properties": {
+                          "target": {
+                            "type": "string",
+                            "pattern": "^instance/[a-z0-9/-]+$",
+                            "maxLength": 100
+                          },
+                          "box": {
+                            "type": "array",
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "items": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -131,7 +169,8 @@
                 "path",
                 "shape",
                 "frame",
-                "attachment"
+                "attachment",
+                "context"
               ],
               "additionalProperties": false
             },
@@ -186,6 +225,21 @@
         "additionalProperties": false
       },
       "maxItems": 32
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^revision/[0-9a-f]{64}$"
+    },
+    "predecessor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^revision/[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -195,7 +249,9 @@
     "viewport",
     "observations",
     "role",
-    "attachments"
+    "attachments",
+    "revision",
+    "predecessor"
   ],
   "additionalProperties": false
 }

@@ -59,13 +59,13 @@ class ProjectExamples(unittest.TestCase):
     def test_feedback_contract_discovery(self):
         import re
         project = ROOT / "docs/project"
-        contract = ROOT / "framework/feedback/v1/README.md"
+        contract = ROOT / "framework/feedback/v2/README.md"
         for source in [ROOT / "AGENTS.md", ROOT / "TECHNICAL.md", ROOT / "PROCESSES.md",
                        ROOT / "docs/ADDING_A_GAME.md", *project.iterdir()]:
             if source.suffix == ".txt":
                 self.assertIn(contract.relative_to(ROOT).as_posix(), source.read_text())
             else:
-                target = re.search(r"\[Feedback contract v1\]\(([^)]+)\)", source.read_text())
+                target = re.search(r"\[Feedback contract v2\]\(([^)]+)\)", source.read_text())
                 self.assertIsNotNone(target, source)
                 self.assertEqual((source.parent / target[1]).resolve(), contract)
         self.assertIn("Shared project edition 9", (project / "START.md").read_text())
