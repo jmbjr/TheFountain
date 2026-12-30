@@ -75,3 +75,7 @@ Unpack and upload the six files in [docs/project](project/). Paste PROJECT_INSTR
 - Run `python3 -m unittest discover -s tests -p 'test_*.py'` and `npm test` for relevant regression coverage. Exercise the two commands in [BLOCKS](project/BLOCKS.md). For conformance use the workflow's pinned revision, discovery, browser tests and export checks. A green test for a different game proves nothing about this candidate.
 - Check the bases of all PRs. Keep sandbox merges in the sandbox. Check who made the design decision, whether delegated or relayed, its limits and the revision. A separate GitHub comment from the human is optional. The Integration Lead authorizes and performs upstream integration. Record deployment separately.
 - Before closing a coordination issue, preserve a lasting choice in the game source or decision record. Use completed for delivered work, and a clear deferral or supersession note for parked work. Link the evidence and name the condition to reopen.
+
+Edition 9 is proposed for #246 above accepted edition 8 and the 6/7 drafts. After merge refresh all six files and paste PROJECT_INSTRUCTIONS.txt from one accepted main SHA. Verify in a fresh chat before retiring the previous copy. [Feedback contract v2](../framework/feedback/v2/README.md)
+
+From a verified clean accepted checkout run `python tools/compare_project_sources.py /path/to/portable-set`. This detects mixed files even when START has the current edition. Compare project settings separately. An absent upload leaves the user-side refresh unverified.

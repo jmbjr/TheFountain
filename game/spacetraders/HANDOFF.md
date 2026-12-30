@@ -2,7 +2,7 @@
 
 ## Resume · ST2E galaxy investigation
 
-The Integration Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) from main `ccd44fee58060b1aa0c65a63e7193e501a981efa`. [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Lead reports deploying that isolated build and opening all 7,048 systems on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242) retains the remaining ST2D walkthrough. The following is the ST2E review candidate. See the draft for exact head, CI, archive digests and release disposition.
+The Integration Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) from main `ccd44fee58060b1aa0c65a63e7193e501a981efa`. [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Lead reports deploying that isolated build and opening all 7,048 systems on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242) retains the remaining ST2D walkthrough. The review record below is historical. #245 merged on 27 December from 0e91817 at 1886ca9. Check #244 for subsequent device and isolated deployment evidence.
 
 ### Independent review corrections · saved investigations
 

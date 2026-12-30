@@ -1,0 +1,21 @@
+{
+  "manifest": {
+    "instance-of":["instance","control"], "part-of":["control","feature"],
+    "offers":["feature","capability"], "defined-in":["definition","blob"],
+    "implemented-in":["binding","blob"], "expresses":["control","capability"],
+    "satisfies":["capability","requirement"], "defined-by":["capability","definition"],
+    "implemented-by":["control","binding"], "built-from":["binding","source"]
+  },
+  "report": {
+    "has-revision":["report","revision"], "supersedes":["revision","revision"],
+    "observed-in":["revision","build"], "contains":["revision","observation"],
+    "annotates":["observation","mark"], "illustrated-by":["mark","attachment"],
+    "selects":["mark","instance"], "built-from":["build","source"]
+  },
+  "ledger": {
+    "interpreted-as":["observation","triage"], "tracked-by":["triage","issue"],
+    "dodge-semantic":["control","semantic"], "addressed-by":["issue","change"],
+    "delivered-in":["change","build"], "verified-by":["change","verification"],
+    "human-verdict":["verification","verdict"]
+  }
+}

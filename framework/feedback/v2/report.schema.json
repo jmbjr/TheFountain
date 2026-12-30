@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^report/[a-f0-9-]{36}$"
+    },
+    "manifest": {
+      "$ref": "manifest.schema.json"
+    },
+    "viewport": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 19999
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^observation/[a-z0-9/-]+$",
+            "maxLength": 100
+          },
+          "words": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^mark/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^instance/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  ]
+                },
+                "point": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "path": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 1,
+                  "maxItems": 256
+                },
+                "shape": {
+                  "enum": [
+                    "pin",
+                    "box",
+                    "arrow",
+                    "freehand"
+                  ]
+                },
+                "frame": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 20000
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "attachment": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^attachment/[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "context": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "target",
+                          "box"
+                        ],
+                        "properties": {
+                          "target": {
+                            "type": "string",
+                            "pattern": "^instance/[a-z0-9/-]+$",
+                            "maxLength": 100
+                          },
+                          "box": {
+                            "type": "array",
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "items": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "target",
+                "reason",
+                "point",
+                "path",
+                "shape",
+                "frame",
+                "attachment",
+                "context"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "id",
+          "words",
+          "marks"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "role": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      ]
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^attachment/[0-9a-f]{64}$"
+          },
+          "mime": {
+            "const": "image/x-portable-pixmap"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "id",
+          "mime",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 32
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^revision/[0-9a-f]{64}$"
+    },
+    "predecessor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^revision/[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "manifest",
+    "viewport",
+    "observations",
+    "role",
+    "attachments",
+    "revision",
+    "predecessor"
+  ],
+  "additionalProperties": false
+}

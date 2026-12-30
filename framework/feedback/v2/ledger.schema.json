@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "report": {
+      "type": "string",
+      "pattern": "^report/[a-z0-9/-]+$",
+      "maxLength": 100
+    },
+    "build": {
+      "type": "string",
+      "pattern": "^[a-z0-9/-]{1,100}$"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^entry/[a-z0-9/-]+$",
+            "maxLength": 100
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^role/[a-z0-9/-]+$",
+            "maxLength": 100
+          },
+          "kind": {
+            "enum": [
+              "interpreted-as",
+              "tracked-by",
+              "dodge-semantic",
+              "addressed-by",
+              "delivered-in",
+              "verified-by",
+              "human-verdict"
+            ]
+          },
+          "state": {
+            "enum": [
+              "declared",
+              "demonstrated",
+              "missing",
+              "unresolved",
+              "inapplicable",
+              "unsupported"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z0-9/-]{1,100}$"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9/-]{1,100}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "kind",
+          "state",
+          "reason",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "interpreted-as"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^observation/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^triage/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "tracked-by"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^triage/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^issue/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "dodge-semantic"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^control/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^semantic/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "addressed-by"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^issue/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^change/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "delivered-in"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^change/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^build/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "verified-by"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^change/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^verification/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "human-verdict"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^verification/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^verdict/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^revision/[0-9a-f]{64}$"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^change/[a-z0-9/-]+$",
+                "maxLength": 100
+              },
+              "type": {
+                "const": "change"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^issue/[a-z0-9/-]+$",
+                "maxLength": 100
+              },
+              "type": {
+                "const": "issue"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^role/[a-z0-9/-]+$",
+                "maxLength": 100
+              },
+              "type": {
+                "const": "role"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^semantic/[a-z0-9/-]+$",
+                "maxLength": 100
+              },
+              "type": {
+                "const": "semantic"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^triage/[a-z0-9/-]+$",
+                "maxLength": 100
+              },
+              "type": {
+                "const": "triage"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^verdict/[a-z0-9/-]+$",
+                "maxLength": 100
+              },
+              "type": {
+                "const": "verdict"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^verification/[a-z0-9/-]+$",
+                "maxLength": 100
+              },
+              "type": {
+                "const": "verification"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "report",
+    "build",
+    "records",
+    "nodes",
+    "revision"
+  ],
+  "additionalProperties": false
+}

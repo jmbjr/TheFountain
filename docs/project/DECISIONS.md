@@ -57,3 +57,9 @@ Say “We began with ___, learned ___, and could now ___ at a cost of ___.” As
 For a lasting change add an ID, date, owner, attribution and source, affected scope, old approach, decision, reason, downstream cost, evidence and trigger to reconsider. Use **proposed**, **accepted**, **rejected**, **deferred**, **superseded** or **abandoned** precisely. Distinguish a failed test from a change of objective. A later entry supersedes an earlier one by ID. Keep the earlier rationale.
 
 Record game decisions beside that game's design source. Update this small shared record only for cross-game rules or guidance that a new assistant needs.
+
+## R13 · Build-pinned feedback · proposed under #246
+
+The Integration Lead commissioned #246 on 28 December 2026. Proposed shared decision: games and authoring tools preserve stable build-pinned links from rendered selections through capabilities to definitions and verification. Keep human words immutable and later interpretations separate. Local portable evidence and an explicit coverage gap are required. Private surfaces require a capture block. Exceptions, new capture types and shared architecture acceptance belong to the Integration Lead; game design remains with its Design Lead. Stable IDs survive localization and layout changes. Pixel-only or inferred links lose that property. Product adoption requires separately scoped work. [Feedback contract v2](../../framework/feedback/v2/README.md)
+
+R13 correction proposal (#246/#248): scope an observation by immutable report revision and type-check both ends of every relationship. Local save admission includes the complete rendered document. Preserve the original synthetic control geometry or label the missing context. The shared contract governs future games and authoring/CAT proposals. Edition 9 remains pending.

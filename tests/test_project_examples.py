@@ -55,3 +55,34 @@ class ProjectExamples(unittest.TestCase):
         self.assertEqual(prefix, "[Sammy] ")
         self.assertIn("repo:jmbjr/TheFountain is:issue is:open in:title Sammy", guide)
         self.assertIn(prefix, guide)
+
+    def test_feedback_contract_discovery(self):
+        import re
+        project = ROOT / "docs/project"
+        contract = ROOT / "framework/feedback/v2/README.md"
+        for source in [ROOT / "AGENTS.md", ROOT / "TECHNICAL.md", ROOT / "PROCESSES.md",
+                       ROOT / "docs/ADDING_A_GAME.md", *project.iterdir()]:
+            if source.suffix == ".txt":
+                self.assertIn(contract.relative_to(ROOT).as_posix(), source.read_text())
+            else:
+                target = re.search(r"\[Feedback contract v2\]\(([^)]+)\)", source.read_text())
+                self.assertIsNotNone(target, source)
+                self.assertEqual((source.parent / target[1]).resolve(), contract)
+        self.assertIn("Shared project edition 9", (project / "START.md").read_text())
+        self.assertIn("1886ca95aa4ca605d23fdd531c6ea27939b60520",
+                      (ROOT / "docs/CURRENT_STATE.md").read_text())
+
+    def test_mixed_edition_with_current_start_is_stale(self):
+        import shutil
+        import tempfile
+        from tools.compare_project_sources import differences
+        accepted = ROOT / "docs/project"
+        with tempfile.TemporaryDirectory() as tmp:
+            copied = Path(tmp) / "uploads"
+            shutil.copytree(accepted, copied)
+            self.assertEqual(differences(accepted, copied), [])
+            (copied / "WORK.md").write_text("Earlier guidance")
+            (copied / "BLOCKS.md").unlink()
+            (copied / "draft.md").write_text("Pending proposal")
+            self.assertEqual(differences(accepted, copied),
+                             ["missing: BLOCKS.md", "stale: WORK.md", "extra: draft.md"])

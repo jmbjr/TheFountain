@@ -7,6 +7,7 @@ on:
       - "tools/**"
       - "tests/**"
       - "src/**"
+      - "framework/feedback/**"
       - "dirps/**"
       - "index.html"
       - "style.css"
@@ -19,6 +20,7 @@ on:
       - "tools/**"
       - "tests/**"
       - "src/**"
+      - "framework/feedback/**"
       - "dirps/**"
       - "index.html"
       - "style.css"
@@ -59,6 +61,11 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.64.1
           npx playwright install --with-deps chromium
+      - name: Verify local feedback on desktop and touch
+        working-directory: the-fountain
+        run: |
+          python -m pip install playwright==1.62.0
+          CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")" python tests/feedback_browser.py
       - name: Run DIRPS browser/Pyodide smoke
         working-directory: the-fountain
         run: npm run test:dirps-web-smoke
