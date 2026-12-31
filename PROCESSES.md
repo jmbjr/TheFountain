@@ -343,3 +343,7 @@ Before adding a new game, create `game/<game-id>/game.json` and keep that game's
 Within a game, preserve scenarios as siblings when retaining the older implementation is useful for replay, comparison, or DODGE conformance. A target remains a projection of one resolved scenario and does not become a source directory under `game/`.
 
 During playtest triage preserve the original report. Link decisions, changes, verification and human acceptance to its exact revision. [Feedback contract v2](framework/feedback/v2/README.md)
+
+## Reusable asset changes
+
+At intake retain the authorized original and unknowns. Follow the [CAT contract v1](framework/cat/v1/README.md) to map each fact to its owner in the compatibility audit. Record variants, exact profile and selection changes, blocked targets and revised checks. Preserve historical evidence. Require Design Lead review of a behavioral compromise and Integration review of shared interfaces before adoption.

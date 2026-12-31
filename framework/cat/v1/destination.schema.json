@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}/[a-z][a-z0-9-]{0,15}/[1-9][0-9]{0,5}$"
+    },
+    "platform": {
+      "const": "bench"
+    },
+    "platformVersion": {
+      "const": 1
+    },
+    "format": {
+      "enum": ["strip", "ring"]
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "adapter": {
+      "const": "markers/1"
+    },
+    "capacity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    }
+  },
+  "required": ["key", "platform", "platformVersion", "format", "formatVersion", "adapter", "capacity"],
+  "additionalProperties": false
+}

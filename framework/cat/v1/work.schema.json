@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "project": {
+      "$ref": "#/$defs/id"
+    },
+    "unmet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "criterion": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "key",
+          "criterion"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "assignment": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "need": {
+          "$ref": "#/$defs/key"
+        },
+        "deliverable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "key",
+        "need",
+        "deliverable",
+        "alternatives"
+      ],
+      "additionalProperties": false
+    },
+    "contributor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "familiar": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "skills",
+        "familiar"
+      ],
+      "additionalProperties": false
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "capability": {
+            "$ref": "#/$defs/id"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "tool": {
+            "$ref": "#/$defs/id"
+          },
+          "inputs": {
+            "enum": [
+              "ready",
+              "unknown",
+              "missing"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "capability",
+          "skills",
+          "tool",
+          "inputs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capability": {
+            "$ref": "#/$defs/id"
+          },
+          "state": {
+            "enum": [
+              "verified",
+              "unverified"
+            ]
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "capability",
+          "state",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "proposal": {
+      "type": "object",
+      "properties": {
+        "variant": {
+          "$ref": "#/$defs/key"
+        },
+        "work": {
+          "$ref": "#/$defs/key"
+        },
+        "contributor": {
+          "$ref": "#/$defs/id"
+        },
+        "route": {
+          "$ref": "#/$defs/id"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "variant",
+        "work",
+        "contributor",
+        "route",
+        "license"
+      ],
+      "additionalProperties": false
+    },
+    "reviewEvidence": {
+      "type": "object",
+      "properties": {
+        "implementation": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "archive": {
+          "$ref": "archive.schema.json"
+        },
+        "candidate": {
+          "type": "object",
+          "properties": {
+            "manifest": {
+              "$ref": "manifest.schema.json"
+            },
+            "artifact": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "manifest",
+            "artifact"
+          ],
+          "additionalProperties": false
+        },
+        "decision": {
+          "$ref": "#/$defs/decision"
+        },
+        "proposal": {
+          "$ref": "#/properties/proposal"
+        },
+        "selection": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "implementation",
+        "archive",
+        "candidate",
+        "selection",
+        "decision",
+        "proposal"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/decision/properties/need"
+        },
+        "variant": {
+          "$ref": "#/$defs/decision/properties/variant"
+        },
+        "target": {
+          "$ref": "#/$defs/decision/properties/target"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "role": {
+          "$ref": "#/$defs/decision/properties/role"
+        },
+        "decision": {
+          "$ref": "#/$defs/decision/properties/decision"
+        },
+        "reason": {
+          "$ref": "#/$defs/decision/properties/reason"
+        },
+        "id": {
+          "$ref": "#/$defs/decision/properties/id"
+        },
+        "observedAt": {
+          "$ref": "#/$defs/decision/properties/observedAt"
+        }
+      },
+      "required": [
+        "need",
+        "variant",
+        "target",
+        "scope",
+        "role",
+        "decision",
+        "reason",
+        "id",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "project",
+    "unmet",
+    "assignment",
+    "contributor",
+    "routes",
+    "tools",
+    "proposal",
+    "review",
+    "reviewEvidence"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}/[a-z][a-z0-9-]{0,15}/[1-9][0-9]{0,5}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/key"
+        },
+        "variant": {
+          "$ref": "#/$defs/key"
+        },
+        "target": {
+          "$ref": "#/$defs/key"
+        },
+        "role": {
+          "$ref": "#/$defs/id"
+        },
+        "decision": {
+          "enum": [
+            "changes-requested",
+            "provisional",
+            "accepted"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "observedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        }
+      },
+      "required": [
+        "need",
+        "variant",
+        "target",
+        "role",
+        "decision",
+        "reason",
+        "id",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+    },
+    "root": {
+      "$ref": "#/$defs/key"
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/key"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/key"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "input": {
+      "$ref": "#/$defs/hash"
+    },
+    "destination": {
+      "$ref": "destination.schema.json"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "enum": [
+              "identity",
+              "cooldown"
+            ]
+          },
+          "support": {
+            "enum": [
+              "exact",
+              "conditional",
+              "approximate",
+              "unsupported",
+              "unverified"
+            ]
+          },
+          "prerequisite": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "consequence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "met": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "capability",
+          "support",
+          "prerequisite",
+          "evidence",
+          "consequence",
+          "met"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "contains": {"properties": {"capability": {"const": "cooldown"}}},
+      "minContains": 1,
+      "maxContains": 1,
+      "uniqueItems": true
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": [
+        "blocked",
+        "projected"
+      ]
+    },
+    "output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hash"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "project",
+    "root",
+    "selected",
+    "profiles",
+    "input",
+    "destination",
+    "checks",
+    "unresolved",
+    "status",
+    "output",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "if": {"properties": {"status": {"const": "projected"}}},
+  "then": {
+    "properties": {
+      "output": {"$ref": "#/$defs/hash"},
+      "unresolved": {"maxItems": 0},
+      "checks": {
+        "items": {
+          "properties": {
+            "support": {"enum": ["exact", "conditional"]},
+            "met": {"const": true}
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {"output": {"type": "null"}},
+    "anyOf": [
+      {"properties": {"unresolved": {"minItems": 1}}},
+      {"properties": {"checks": {"contains": {"properties": {"met": {"const": false}}}}}}
+    ]
+  },
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}/[a-z][a-z0-9-]{0,15}/[1-9][0-9]{0,5}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

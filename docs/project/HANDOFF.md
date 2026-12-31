@@ -69,3 +69,5 @@ For each new rule, give its authoritative source, the nearest DODGE or DIRPS pat
 Record a direct design verdict, an authorized relay or Sammy’s decision within explicitly delegated scope for the specific revision. Name which one. Give the next session one action to try before any wider planning. Capture the human’s approval to share before posting a quote. Record design acceptance separately from Integration's technical review. If the outcome is a pause, preserve the reason and restart condition. Keep a versioned copy of any lasting change. A new collaborator should be able to repeat the example without opening the original conversation.
 
 Feedback checkpoints retain the immutable report, build, binding gaps, subsequent issue/change, test and human verdict. Record who owns the next verification. [Feedback contract v2](../../framework/feedback/v2/README.md)
+
+For CAT work record intent, definition and property, variant/revision, consumer links, exact editor, profiles and build, compatibility gaps and changed tests. Connect the original observations and human verdict separately. [CAT contract v1](../../framework/cat/v1/README.md)

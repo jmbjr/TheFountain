@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "$ref": "#/$defs/id"
+    },
+    "intent": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "words": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["key", "words", "source"],
+      "additionalProperties": false
+    },
+    "requirement": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "intent": {
+          "$ref": "#/$defs/key"
+        },
+        "criterion": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["key", "intent", "criterion"],
+      "additionalProperties": false
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "layer": {
+            "enum": ["ruleset", "game"]
+          },
+          "minimum": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "maximum": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["key", "layer", "minimum", "maximum"],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/key"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "relation": {
+                  "$ref": "#/$defs/id"
+                },
+                "to": {
+                  "$ref": "#/$defs/key"
+                }
+              },
+              "required": ["relation", "to"],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": ["key", "parent", "kind", "name", "origin", "links", "data"],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "sidecar": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "for": {
+            "$ref": "#/$defs/key"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "raw": {
+            "type": "string",
+            "minLength": 1
+          },
+          "disposition": {
+            "enum": ["unknown", "informational"]
+          }
+        },
+        "required": ["for", "source", "raw", "disposition"],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": ["version", "project", "intent", "requirement", "profiles", "revisions", "sidecar"],
+  "additionalProperties": false,
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}/[a-z][a-z0-9-]{0,15}/[1-9][0-9]{0,5}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+    }
+  }
+}

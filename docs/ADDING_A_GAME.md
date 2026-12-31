@@ -44,6 +44,8 @@ Do not skip a gate because another game in the repository already passes it.
 
 ## 1. Before writing code
 
+For reusable assets follow the [CAT contract v1](../framework/cat/v1/README.md). Inventory unmet needs and supported editors before adding a type, profile or adapter. Record target limitations and sidecar ownership in the game’s compatibility audit. Pin an example selection, perturb its authority and test old builds and both feedback directions. The synthetic exercise grants no game maturity gate.
+
 Read these first:
 
 1. the exact DODGE version you intend to target;

@@ -58,8 +58,18 @@ For a lasting change add an ID, date, owner, attribution and source, affected sc
 
 Record game decisions beside that game's design source. Update this small shared record only for cross-game rules or guidance that a new assistant needs.
 
-## R13 · Build-pinned feedback · proposed under #246
+## R13 · Build-pinned feedback · merged in #248 for #246
 
-The Integration Lead commissioned #246 on 28 December 2026. Proposed shared decision: games and authoring tools preserve stable build-pinned links from rendered selections through capabilities to definitions and verification. Keep human words immutable and later interpretations separate. Local portable evidence and an explicit coverage gap are required. Private surfaces require a capture block. Exceptions, new capture types and shared architecture acceptance belong to the Integration Lead; game design remains with its Design Lead. Stable IDs survive localization and layout changes. Pixel-only or inferred links lose that property. Product adoption requires separately scoped work. [Feedback contract v2](../../framework/feedback/v2/README.md)
+The Integration Lead commissioned #246 on 28 December 2026. Shared decision on main at `015e6d6baead4d04155e85ed0d41503566606a12`. Games and authoring tools preserve stable build-pinned links from rendered selections through capabilities to definitions and verification. Keep human words immutable and later interpretations separate. Local portable evidence and an explicit coverage gap are required. Private surfaces require a capture block. Exceptions, new capture types and shared architecture acceptance belong to the Integration Lead; game design remains with its Design Lead. Stable IDs survive localization and layout changes. Pixel-only or inferred links lose that property. Product adoption requires separately scoped work. [Feedback contract v2](../../framework/feedback/v2/README.md)
 
-R13 correction proposal (#246/#248): scope an observation by immutable report revision and type-check both ends of every relationship. Local save admission includes the complete rendered document. Preserve the original synthetic control geometry or label the missing context. The shared contract governs future games and authoring/CAT proposals. Edition 9 remains pending.
+Edition 9 includes immutable report revisions, typed endpoints, complete rendered-byte admission and registered synthetic geometry or explicit missing context. Continuing restores the original build. Preview and discard preserve explicit anonymity. Physical device tests, adoption and human verdicts require their own evidence.
+
+## R14 · Reusable asset authoring · #247 · 30 December 2026
+
+**Owner and status** · The Integration Lead commissioned implementation following #248. Engineering AI proposes the [CAT contract v1](../../framework/cat/v1/README.md) for shared use in Edition 10. Only Integration can approve it. The Design Lead owns creative constraints and choices. Check live merge status before applying a draft.
+
+**Decision proposed** · Keep exact asset revisions, typed composition and provenance in one archive. Apply independent semantic constraints to canonical facts. Bind versioned editor data and R13 observations to those facts. Require validated neutral inputs, explicit compatibility and loss checks at target ports. A designer can change a shared ability once and inspect consequences without editing engineering records.
+
+**Alternatives and cost** · A chain of per-genre converters makes rule order significant and risks narrowing the source. A universal editor schema would mix display and rules. Separate adapters cost verification per real format. Preserve prior selections and budget for explicit review and derivation. Revisit self-hosting after a second real editor demonstrates reuse and a safe bootstrap. Revisit export only with format-specific evidence and separate direction. R10–R12 remain reserved by independent #206/#210.
+
+R14 review requires immutable evidence for each decision, editor closure and affected consumer transition. Use the [CAT evidence contract](../../framework/cat/v1/README.md#immutable-evidence-and-architectural-review) during scope change and pre-integration. The Integration Lead retains the Edition 10 approval.

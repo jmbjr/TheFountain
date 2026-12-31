@@ -39,6 +39,10 @@ R5 implementation is in `tools/validate_registered_dodge.py`: compare the loaded
 
 **Done when** matching profiles pass and missing identity, wrong ID and wrong version fail before hooks run, with negative fixtures and updated [onboarding evidence](docs/ADDING_A_GAME.md). No language-specific rule is added to DODGE. Hashing remains deferred.
 
+### Feedback and reusable assets
+
+[#248](https://github.com/jmbjr/TheFountain/pull/248) merged Edition 9, R13 and [Feedback contract v2](framework/feedback/v2/README.md). Physical-phone usability, human acceptance and per-product adoption remain separate. [#247](https://github.com/jmbjr/TheFountain/issues/247) evaluates the [CAT contract v1](framework/cat/v1/README.md) with original synthetic fixtures. Review exact revisions, blocked targets and both observation paths first. Any graphical authoring, actual exporter, upstream change or deployment needs separate scope. See [current state](docs/CURRENT_STATE.md) for owner and evidence.
+
 ## What we will learn
 
 Can the designer demonstrate one meaningful choice and leave the next test clear enough that a different session can reproduce it? Track hidden assumptions and any work Integration had to reconstruct. Keep [parked projects](docs/archive/RESUME.md) off the queue unless deliberately resumed.

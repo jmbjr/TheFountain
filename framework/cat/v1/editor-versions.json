@@ -1,0 +1,30 @@
+[
+  {
+    "key": "compact/base/2",
+    "kind": "editor",
+    "name": "Pocket interval inspector",
+    "parent": "compact/base/1",
+    "origin": "wait/main/1",
+    "links": [
+      {
+        "relation": "includes",
+        "to": "panel/base/1"
+      }
+    ],
+    "data": {}
+  },
+  {
+    "key": "nested/base/1",
+    "kind": "editor",
+    "name": "Nested inspector",
+    "parent": null,
+    "origin": "wait/main/1",
+    "links": [
+      {
+        "relation": "includes",
+        "to": "compact/base/2"
+      }
+    ],
+    "data": {}
+  }
+]

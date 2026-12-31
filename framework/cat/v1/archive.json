@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "project": "windpost",
+  "intent": {
+    "key": "spacing/main/1",
+    "words": "Make waiting after a signal predictable.",
+    "source": "Synthetic design brief, exercise 1"
+  },
+  "requirement": {
+    "key": "wait/main/1",
+    "intent": "spacing/main/1",
+    "criterion": "Show the authored interval and block reuse for that many complete turns."
+  },
+  "profiles": [
+    {"key": "turns/core/1", "layer": "ruleset", "minimum": 1, "maximum": 12},
+    {"key": "windpost/demo/1", "layer": "game", "minimum": 2, "maximum": 6}
+  ],
+  "revisions": [
+    {
+      "key": "rest/base/1", "kind": "cooldown", "name": "Signal interval",
+      "parent": null, "origin": "wait/main/1", "links": [], "data": {"turns": 3}
+    },
+    {
+      "key": "pulse/base/1", "kind": "ability", "name": "Lantern pulse",
+      "parent": null, "origin": "wait/main/1",
+      "links": [{"relation": "cooldown", "to": "rest/base/1"}], "data": {}
+    },
+    {
+      "key": "keeper/base/1", "kind": "character", "name": "Beacon keeper",
+      "parent": null, "origin": "wait/main/1",
+      "links": [{"relation": "learns", "to": "pulse/base/1"}], "data": {}
+    },
+    {
+      "key": "panel/base/1", "kind": "editor", "name": "Interval inspector",
+      "parent": null, "origin": "wait/main/1", "links": [],
+      "data": {"control": "turn-field", "capability": "edit-turns", "property": "turns"}
+    },
+    {
+      "key": "compact/base/1", "kind": "editor", "name": "Small inspector",
+      "parent": null, "origin": "wait/main/1",
+      "links": [{"relation": "includes", "to": "panel/base/1"}], "data": {}
+    }
+  ],
+  "sidecar": [
+    {"for": "keeper/base/1", "source": "synthetic-brief", "raw": "Ink name unknown", "disposition": "informational"}
+  ]
+}
