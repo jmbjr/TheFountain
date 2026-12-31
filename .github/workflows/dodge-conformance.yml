@@ -85,7 +85,7 @@ jobs:
           python tools/validate_registered_dodge.py --dodge-root ../dodge
           python -m py_compile tools/validate_registered_dodge.py tools/game_registry.py tools/resolve_wretched_dodge.py tools/wretched_semantic_validation.py tools/export_wretched_beta_pnp.py tools/verify_wretched_beta_pnp.py tools/export_wretched_beta_tts.py tools/verify_wretched_beta_tts.py tools/dirps_web_target.py
           python -m unittest discover -s tests -p 'test_*.py'
-          npm test
+          GALAXY_EVIDENCE_DIR="$RUNNER_TEMP/galaxy-review" npm test
           python tools/resolve_wretched_dodge.py --export-contract game/wretched-demesne/scenarios/scenario-01/export-contracts/pnp.dodge-export.json --out /tmp/wretched-resolved.json --manifest-out /tmp/wretched-pnp-manifest.json
           python - <<'PY'
           import json
@@ -156,3 +156,13 @@ jobs:
             --manifest "wretched-demesne/beta/downloads/wretched-demesne-scenario-01-beta-tts-manifest-${SHORT_SHA}.json" \
             --asset-dir "wretched-demesne/beta/tts/assets/${SHORT_SHA}" \
             --git-sha "$GITHUB_SHA"
+      - name: Retain verified anonymous synthetic Galaxy feedback
+        if: success() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: galaxy-review
+          path: |
+            ${{ runner.temp }}/galaxy-review/galaxy.svg
+            ${{ runner.temp }}/galaxy-review/galaxy.png
+          if-no-files-found: error
+          retention-days: 14
