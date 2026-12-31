@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from .core import HERE, append, digest, encode, read, reopen, require, save
 from .domain import available, policy, resolve, revise
 from .surfaces import observe, surfaces
-from .targets import impact, plan, select
+from .targets import impact, plan, project_all, select
 from .thread import compose, walk
 from .work import crosswalk
 
@@ -50,23 +50,31 @@ def exercise(out):
             "selection or archive drift")
     require(crosswalk(read(out / "work.json")["work"], after, history["build"], destinations[1])
             == work, "work history changed")
-    changes = impact(before, after, changed, [HERO, ITEM], destinations)
-    plans, intervals = [], {}
-    for root in (HERO, ITEM, changed[HERO], changed[ITEM]):
+    changes = impact(before, after, changed, None, destinations)
+    plans, intervals = project_all(after, destinations), {}
+    for root in sorted({p["manifest"]["root"] for p in plans}):
         model = resolve(after, root)
         turns = model["records"][0]["data"]["turns"]
         require(not available(model, turns - 1) and available(model, turns), "reuse boundary")
         intervals[root] = turns
-        plans.extend(plan(after, root, t) for t in destinations)
     write(out / "plans.json", plans)
     write(out / "impact.json", {"version": 1, "derived": changed, "comparisons": changes,
                                 "turns": intervals, "pinned": selection, "revised": successor})
 
     inputs = surfaces(before, first, EDITOR)
     packets = observe(inputs)
-    graph = compose(after, first, EDITOR, inputs, packets, gap["manifest"])
+    graph = compose(after, first, EDITOR, inputs, packets, gap["manifest"], destinations=destinations)
     write(out / "thread.json", graph)
     reverse = walk(graph["edges"], graph["fact"], reverse=True)
+    for candidate in plans:
+        result = candidate["manifest"]
+        expected = result["selected"][0] == key
+        prefix = "cat/" + result["project"] + "/"
+        require((prefix + "plan/" + digest(result) in reverse) == expected,
+                "wrong plan scope in reverse traversal")
+        if candidate["artifact"] is not None:
+            require((prefix + "projection/" + digest(candidate) in reverse) == expected,
+                    "wrong projection scope in reverse traversal")
     for packet in packets:
         role = packet["report"]["role"]
         (out / (role + ".svg")).write_text(packet["svg"], encoding="utf-8")
@@ -92,6 +100,7 @@ def exercise(out):
         lines.append(f'{role} | {path["capability"].split("/capability/")[-1]} -> {graph["fact"]}'
                      ' | synthetic issue, verdict pending')
     lines.append("Reverse | both observations found at the original property")
+    lines.append(f"Trace | {len(plans)} plans checked across original and successor revisions")
     report = "\n".join(lines) + "\n"
     (out / "report.txt").write_text(report, encoding="utf-8")
     return report

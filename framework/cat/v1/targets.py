@@ -1,8 +1,8 @@
 """Planning and loss checks for two synthetic views of a validated model."""
 from copy import deepcopy
 
-from .core import check, digest, encode, require
-from .domain import resolve
+from .core import check, closure, digest, encode, index, require, validate
+from .domain import consumers, policy, resolve
 
 
 def assess(model, target):
@@ -10,7 +10,8 @@ def assess(model, target):
     fits = turns <= target["capacity"]
     return [
         {"capability": "identity", "support": "exact", "met": True,
-         "prerequisite": "v1 records", "evidence": "ordered closure compared after projection",
+         "prerequisite": "v1 records", "evidence": "ordered closure compared after projection"
+         if fits and not model["unresolved"] else "input closure only, generation blocked",
          "consequence": "retain keys, provenance and typed links"},
         {"capability": "cooldown", "support": "conditional" if fits else "unsupported",
          "met": fits, "prerequisite": "one marker per turn",
@@ -82,14 +83,39 @@ def select(candidate, document):
     return digest(candidate)
 
 
+def project_all(document, destinations):
+    """One plan per exact consumer revision and exact destination."""
+    entries = validate(document, policy)
+    profiles = index(destinations)
+    require(profiles, "no destination profiles")
+    return [plan(document, root, profiles[key])
+            for root in consumers(entries) for key in sorted(profiles)]
+
+
 def impact(before, after, changed, roots, destinations):
     """Compare exact selections, independently of file names and display labels."""
+    prior, current = validate(before, policy), validate(after, policy)
+    require(destinations, "no destination profiles")
+    index(destinations)
+    require(all(key in prior and new in current and new not in prior
+                and current[new]["parent"] == key for key, new in changed.items()),
+            "invalid successor mapping")
+    require(all(current.get(k) == row for k, row in prior.items()), "historical drift")
+    derived = {k for k, row in current.items() if k not in prior and row["parent"] in prior}
+    affected = set(closure(prior, (current[k]["parent"] for k in derived), reverse=True))
+    require(set(changed) == affected and set(changed.values()) == derived, "incomplete successor mapping")
+    required = affected.intersection(consumers(prior))
+    if roots is None:
+        roots = sorted(required)
+    require(required <= set(roots) and len(set(roots)) == len(roots), "incomplete or repeated consumers")
     changes = []
     for root in roots:
         for target in destinations:
             previous = plan(before, root, target)
-            current = plan(after, changed.get(root, root), target)
-            a, b = previous["manifest"], current["manifest"]
+            successor = plan(after, changed.get(root, root), target)
+            a, b = previous["manifest"], successor["manifest"]
+            require(b["selected"] == [changed.get(key, key) for key in a["selected"]],
+                    "inconsistent successor dependencies")
             require(encode(previous) == encode(plan(after, root, target)), "historical drift")
             changes.append({"before": root, "after": b["root"], "destination": target["key"],
                             "oldManifest": digest(a), "newManifest": digest(b),

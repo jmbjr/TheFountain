@@ -2,11 +2,11 @@
 from .core import digest, encode, require, validate
 from .surfaces import observe, surfaces
 from .domain import inspect_editor, policy
-from .targets import plan, select
+from .targets import project_all, select
 
 
-def walk(edges, start, reverse=False):
-    """Transitive traversal retains identities. Inspect edges separately for evidence state."""
+def walk(edges, start, reverse=False, *, history=False):
+    """Keep ancestry out of exact-use queries unless explicitly requested."""
     found, todo = set(), [start]
     while todo:
         node = todo.pop()
@@ -14,6 +14,8 @@ def walk(edges, start, reverse=False):
             continue
         found.add(node)
         for edge in edges:
+            if not history and edge["kind"] in {"derived-from", "supersedes"}:
+                continue
             a, b = edge["from"], edge["to"]
             if reverse:
                 a, b = b, a
@@ -22,7 +24,7 @@ def walk(edges, start, reverse=False):
     return found
 
 
-def compose(document, projection, editor, inputs, packets, blocked):
+def compose(document, projection, editor, inputs, packets, blocked, *, destinations=None):
     """Internal join only. observe() supplies already reopened reports and checked ledgers."""
     entries = validate(document, policy)
     pin = select(projection, document)
@@ -43,22 +45,42 @@ def compose(document, projection, editor, inputs, packets, blocked):
         return project + "asset/" + key
 
     connect(requirement, "motivated-by", intent)
-    connect(fact, "property-of", asset(manifest["selected"][0]))
-    connect(fact, "specified-by", requirement)
     for key, row in entries.items():
         connect(asset(key), "revision-of", project + "variant/" + key.rsplit("/", 1)[0])
+        if row["kind"] == "cooldown":
+            field = project + "property/" + key + "/turns"
+            connect(asset(key), "defines", field)
+            connect(field, "specified-by", requirement)
         if row["parent"]:
             connect(asset(key), "derived-from", asset(row["parent"]))
         for link in row["links"]:
             connect(asset(key), link["relation"], asset(link["to"]))
-    connect(projected, "projects", asset(manifest["root"]), "demonstrated", manifest["output"])
-    connect(projected, "tested-by", project + "verification/" + pin,
-            "demonstrated", "exact artifact read-back")
-    require(blocked == plan(document, manifest["root"], blocked["destination"])["manifest"]
-            and blocked["status"] == "blocked" and blocked["input"] == manifest["input"]
-            and blocked["selected"] == manifest["selected"], "unrelated gap")
-    connect(project + "plan/" + digest(blocked), "cannot-project", fact, "unsupported",
-            next(c["evidence"] for c in blocked["checks"] if not c["met"]))
+
+    if destinations is None:
+        destinations = [manifest["destination"], blocked["destination"]]
+    plans = project_all(document, destinations)
+    require(projection in plans and blocked["status"] == "blocked"
+            and blocked["input"] == manifest["input"]
+            and any(p["manifest"] == blocked for p in plans), "unrelated gap")
+    for candidate in plans:
+        result = candidate["manifest"]
+        plan_id = project + "plan/" + digest(result)
+        root = asset(result["root"])
+        connect(plan_id, "targets", project + "destination/" + result["destination"]["key"])
+        if result["status"] == "projected":
+            output = project + "projection/" + digest(candidate)
+            connect(output, "produced-by", plan_id, "demonstrated", result["output"])
+            connect(plan_id, "projects", root, "demonstrated", result["output"])
+            connect(project + "verification/" + digest(result), "verified", output,
+                    "demonstrated", "exact artifact read-back")
+        else:
+            for check in result["checks"]:
+                if not check["met"]:
+                    connect(plan_id, "cannot-project", root, "unsupported", check["evidence"])
+            for key in result["unresolved"]:
+                connect(plan_id, "requires-clarification", asset(key), "unresolved", "unknown intake")
+        for test in result["tests"]:
+            connect(plan_id, "requires-test", project + "test/" + test)
 
     by_role = {}
     for expected, packet in zip(inputs, packets, strict=True):

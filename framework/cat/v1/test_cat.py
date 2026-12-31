@@ -6,7 +6,7 @@ import unittest
 
 from jsonschema import ValidationError
 
-from framework.cat.v1.core import HERE, append, check, closure, encode, read, reopen, save, validate
+from framework.cat.v1.core import HERE, append, check, closure, digest, encode, read, reopen, save, validate
 from framework.cat.v1.domain import available, discover, inspect_editor, policy, resolve, revise
 from framework.cat.v1.proof import EDITOR, HERO, ITEM, exercise
 from framework.cat.v1.surfaces import observe, surfaces
@@ -116,6 +116,17 @@ class Contracts(unittest.TestCase):
             select(blocked, self.doc)
         self.assertEqual(encode(self.doc), original)
 
+    def test_distinct_unknown_notes_on_one_revision(self):
+        note = self.doc["sidecar"][0]
+        note["disposition"] = "unknown"
+        first = plan(self.doc, HERO, self.strip)["manifest"]
+        self.doc["sidecar"].append(dict(note, raw="Check intended units"))
+        second = plan(self.doc, HERO, self.strip)["manifest"]
+        self.assertEqual(second["status"], "blocked")
+        self.assertEqual(second["unresolved"], [HERO])
+        self.assertNotEqual(first["input"], second["input"])
+        self.assertEqual(len(self.doc["sidecar"]), 2)
+
     def test_loss_and_unintended_input_mutation(self):
         original = encode(self.doc)
 
@@ -150,6 +161,15 @@ class Contracts(unittest.TestCase):
         with self.assertRaises(ValidationError):
             check(dict(chosen["manifest"], version=2), "manifest")
 
+    def test_schema_rejects_inconsistent_plan_evidence(self):
+        valid = plan(self.doc, HERO, self.strip)["manifest"]
+        gap = plan(self.doc, HERO, self.gap)["manifest"]
+        for invalid in (dict(valid, output=None), dict(gap, output=valid["output"]),
+                        dict(valid, checks=gap["checks"]), dict(valid, unresolved=[REST]),
+                        dict(valid, checks=[valid["checks"][0], dict(valid["checks"][0], evidence="other")])):
+            with self.subTest(status=invalid["status"]), self.assertRaises(ValidationError):
+                check(invalid, "manifest")
+
     def test_separate_work_review_and_selection(self):
         work = read(HERE / "work.json")
         chosen = plan(self.doc, HERO, self.strip)
@@ -170,6 +190,44 @@ class Contracts(unittest.TestCase):
         work["review"]["variant"] = "rest/base/2"
         with self.assertRaisesRegex(ValueError, "wrong review"):
             crosswalk(work, self.doc, chosen, self.ring)
+
+    def test_wrong_operation_or_revision_cannot_claim_support(self):
+        work = read(HERE / "work.json")
+        chosen = plan(self.doc, HERO, self.strip)
+        for fake in ("no-such-test", work["tools"][0]["evidence"]):
+            work["tools"][1].update(state="verified", version="1", evidence=fake)
+            with self.assertRaisesRegex(ValueError, "unregistered tool evidence"):
+                crosswalk(work, self.doc, chosen, self.ring)
+        work = read(HERE / "work.json")
+        work["tools"][0]["version"] = "2"
+        with self.assertRaisesRegex(ValueError, "unregistered tool evidence"):
+            crosswalk(work, self.doc, chosen, self.ring)
+
+    def test_review_rejects_same_keys_with_changed_content(self):
+        work = read(HERE / "work.json")
+        chosen = plan(self.doc, HERO, self.strip)
+        with self.assertRaisesRegex(ValueError, "wrong review scope"):
+            crosswalk(work, self.doc, chosen, dict(self.ring, capacity=2))
+        altered = plan(self.doc, HERO, dict(self.ring, capacity=5))
+        with self.assertRaisesRegex(ValueError, "ambiguous destination"):
+            crosswalk(work, self.doc, altered, self.ring)
+        self.rows[REST]["data"]["turns"] = 4
+        with self.assertRaisesRegex(ValueError, "wrong review scope"):
+            crosswalk(work, self.doc, plan(self.doc, HERO, self.strip), self.ring)
+
+    def test_impact_discovers_competing_variant_and_rejects_omissions(self):
+        variant = dict(self.rows[ITEM], parent=ITEM, key="bell/iron/1", name="Iron bell")
+        before = append(self.doc, [variant], policy)
+        after, changed = revise(before, REST, 4)
+        rows = impact(before, after, changed, None, [self.ring])
+        self.assertEqual({row["before"] for row in rows}, {HERO, ITEM, variant["key"]})
+        with self.assertRaisesRegex(ValueError, "incomplete or repeated"):
+            impact(before, after, changed, [HERO, ITEM], [self.ring])
+        with self.assertRaisesRegex(ValueError, "ambiguous revision"):
+            impact(before, after, changed, None, [self.ring, dict(self.ring, capacity=2)])
+        del changed[variant["key"]]
+        with self.assertRaisesRegex(ValueError, "incomplete successor"):
+            impact(before, after, changed, None, [self.ring])
 
     def test_impacts_and_boundary(self):
         after, changed = revise(self.doc, REST, 4)
@@ -236,6 +294,39 @@ class Evidence(unittest.TestCase):
             mutate(packets[0])
             with self.assertRaisesRegex(ValueError, "altered observation"):
                 compose(self.doc, self.build, EDITOR, self.inputs, packets, self.gap)
+
+    def test_editor_definition_order_and_identity(self):
+        doc = deepcopy(self.doc)
+        doc["revisions"].reverse()
+        self.assertEqual(self.inputs, surfaces(doc, self.build, EDITOR))
+        validate(doc, policy)[EDITOR]["name"] = "Different inspector"
+        with self.assertRaisesRegex(ValueError, "outside registered fixture"):
+            surfaces(doc, self.build, EDITOR)
+
+    def test_reverse_impact_keeps_revisions_separate(self):
+        before = append(self.doc, [read(HERE / "item.json")], policy)
+        after, changed = revise(before, REST, 4)
+        targets = [read(HERE / (n + ".json")) for n in ("strip", "ring", "limited")]
+        graph = compose(after, self.build, EDITOR, self.inputs, self.packets, self.gap,
+                        destinations=targets)
+        edges, prefix = graph["edges"], "cat/windpost/"
+        old = walk(edges, graph["fact"], reverse=True)
+        new = walk(edges, prefix + "property/" + changed[REST] + "/turns", reverse=True)
+        for nodes, roots in ((old, [HERO, ITEM]), (new, [changed[HERO], changed[ITEM]])):
+            for name, total in (("projection", 4), ("plan", 6), ("verification", 4)):
+                self.assertEqual(sum(n.startswith(prefix + name + "/") for n in nodes), total)
+            for root in roots:
+                self.assertIn(prefix + "asset/" + root, nodes)
+                for target in targets:
+                    candidate = plan(after, root, target)
+                    self.assertIn(prefix + "plan/" + digest(candidate["manifest"]), nodes)
+        self.assertTrue(old.isdisjoint(new))
+        self.assertIn(graph["projection"], old)
+        self.assertIn(prefix + "asset/" + changed[HERO],
+                      walk(edges, graph["fact"], reverse=True, history=True))
+        for role in graph["roles"].values():
+            self.assertIn(role["report"], old)
+            self.assertNotIn(role["report"], new)
 
     def test_repeatable_disk_evidence_and_historical_links(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:

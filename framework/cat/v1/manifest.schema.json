@@ -81,6 +81,10 @@
         "additionalProperties": false
       },
       "minItems": 2,
+      "maxItems": 2,
+      "contains": {"properties": {"capability": {"const": "cooldown"}}},
+      "minContains": 1,
+      "maxContains": 1,
       "uniqueItems": true
     },
     "unresolved": {
@@ -133,6 +137,28 @@
     "tests"
   ],
   "additionalProperties": false,
+  "if": {"properties": {"status": {"const": "projected"}}},
+  "then": {
+    "properties": {
+      "output": {"$ref": "#/$defs/hash"},
+      "unresolved": {"maxItems": 0},
+      "checks": {
+        "items": {
+          "properties": {
+            "support": {"enum": ["exact", "conditional"]},
+            "met": {"const": true}
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {"output": {"type": "null"}},
+    "anyOf": [
+      {"properties": {"unresolved": {"minItems": 1}}},
+      {"properties": {"checks": {"contains": {"properties": {"met": {"const": false}}}}}}
+    ]
+  },
   "$defs": {
     "key": {
       "type": "string",

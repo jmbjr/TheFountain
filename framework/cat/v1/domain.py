@@ -49,7 +49,21 @@ def inspect_editor(document, editor):
     entries = validate(document, policy)
     require(editor in entries and entries[editor]["kind"] == "editor", "expected editor")
     chain = closure(entries, [editor])
-    return {"chain": chain, "field": deepcopy(entries[chain[0]]["data"])}
+    definitions = [entries[k] for k in chain]
+    notes = [n for n in document["sidecar"] if n["for"] in chain]
+    require(all(n["disposition"] == "informational" for n in notes), "unresolved editor intake")
+    return {"chain": chain, "field": deepcopy(definitions[0]["data"]),
+            "input": digest([definitions, notes])}
+
+
+def consumers(entries):
+    """Discover every supported root, including earlier and alternate revisions."""
+    return sorted(k for k, row in entries.items() if row["kind"] in {"character", "item"})
+
+
+def unresolved(notes):
+    # Several distinct raw notes can concern the same revision. Preserve each in the source.
+    return sorted({n["for"] for n in notes if n["disposition"] == "unknown"})
 
 
 def resolve(document, root):
@@ -65,13 +79,16 @@ def resolve(document, root):
                                                  key=lambda p: p["key"]), sidecar=notes)
     model = {"project": document["project"], "root": root, "input": digest(sources),
              "selected": selected, "profiles": [p["key"] for p in sources["profiles"]],
-             "records": rows, "unresolved": [n["for"] for n in notes if n["disposition"] == "unknown"]}
+             "records": rows, "unresolved": unresolved(notes)}
     validate_model(model, sources)
     return model
 
 
 def validate_model(model, sources):
-    require(model["input"] == digest(sources) and model["records"] == sources["revisions"],
+    require(model["input"] == digest(sources) and model["records"] == sources["revisions"]
+            and model["project"] == sources["project"]
+            and model["profiles"] == [p["key"] for p in sources["profiles"]]
+            and model["unresolved"] == unresolved(sources["sidecar"]),
             "source mismatch")
     rows = model["records"]
     require(len(rows) == 3 and [r["key"] for r in rows] == model["selected"]

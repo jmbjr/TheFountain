@@ -26,10 +26,14 @@ from framework.cat.v1.thread import walk
 
 graph = read(Path("cat-evidence/thread.json"))
 edges = graph["edges"]
+uses = walk(edges, graph["fact"], reverse=True)
+assert graph["projection"] in uses
+for kind, count in (("plan", 6), ("projection", 4), ("verification", 4)):
+    assert sum(key.startswith("cat/windpost/" + kind + "/") for key in uses) == count
 for role, ids in graph["roles"].items():
     forward = walk(edges, ids["observation"])
     assert {graph["fact"], graph["intent"], ids["issue"], ids["binding"]} <= forward
-    assert ids["report"] in walk(edges, graph["fact"], reverse=True)
+    assert ids["report"] in uses
     assert ids["observation"] in walk(edges, ids["verdict"], reverse=True)
     print(role, ids["capability"], graph["fact"])
 ```
@@ -62,6 +66,7 @@ The v1 [archive schema](archive.schema.json), [destination schema](destination.s
 | Save / reopen | Valid archive → new UTF-8 JSON file and SHA-256 receipt. Original bytes + expected receipt → fresh validated archive | Create only. Reject altered bytes, duplicate JSON members, incompatible versions and unknown executable fields. Keep old file and trusted receipt separately. A receipt identifies bytes. Attribution needs separate evidence |
 | Resolve | Archive + consumer revision → scoped, validated neutral model | One ability and one cooldown per selected consumer in this pack. Check ordered endpoint identities, bounds, source closure and provenance. Invalid input stops before generation |
 | Plan / select | Consumer + destination → manifest with artifact or explicit block. Exact pair + archive → verified selection digest | Validate independently decoded output against every selected record. Reject mutation, clipping, extra payloads, missing origin and substitutions. No selection for blocked input |
+| Compare | Prior and revised archives, one shared edit's successor map, optional consumer list and destination profiles → old and new plan and output digests with checks to repeat | Discover affected roots from reverse dependencies. Reject omitted consumers, duplicate destination keys, incomplete successor maps and historical drift |
 | Observe / query | Registered builds + synthetic reports → validated v2 evidence and scoped edges. Seed + direction → reachable nodes | Reject wrong build or ledger revision. A traversal shows connections. Inspect state, reason, owner and evidence before drawing conclusions |
 
 **Identity.** The reference implementation uses Python sorted-key JSON with compact separators, ASCII escapes, no BOM or trailing whitespace, UTF-8 encoding and SHA-256 for CAT receipts. The separate feedback manifest uses the exact v2 serialization. Within a project, `asset/variant/revision` identifies a snapshot. The first two components survive rename. The last is a positive integer. Later revisions pin their immediate parent. A competing variant can name its exact base in another variant. An instance binds a specific consumer role in a build. Display text, filename, position and current head never resolve identity. The selection digest covers the complete manifest and artifact. The input digest covers the selected closure, profiles, intent, requirement, project, version and associated sidecars. Unrelated consumers can be added without invalidating a selection. Use the retained archive to recover earlier source, dependencies and notes.
@@ -88,6 +93,10 @@ Use the [pinned draft](https://github.com/jmbjr/DODGE/tree/978700d8c2887f65a6093
 The archive can represent a partial asset without a playable game. It has no DODGE scene, invocation binding, complete game validation or maturity claim. For game adoption preserve the original source first, resolve the exact catalog binding, validate the pinned DODGE schema and core references, then load every required semantic validator at its declared ID, version and stage. Resolve once, validate the exact resolved game with all required profiles and only then generate targets. Missing validators and unsupported required semantics stop production. Validate actual DODGE export contracts and manifests separately. CAT manifests here are framework records. A passing schema or an existing scenario's CI cannot prove new runtime semantics.
 
 ## Compatibility, review and impact
+
+The reference checks every root in the archive against every destination in the supplied set. Both a new profile revision and a competing asset variant enter the comparison under their own key. For a shared edit, pass `None` as the roots argument to `impact` for automatic discovery. An explicit list can add unaffected controls. Multiple unresolved notes on one asset remain distinct in storage and the input digest. A blocked manifest lists the unresolved revision once.
+
+**Reading the graph.** A projection points to its plan, the plan to a consumer, and the consumer through the ability and its cooldown to the precise property. A reverse lookup from that property finds consumers, plans, verified projections and the two scoped reports. Each plan ID uses the digest of its manifest. Each projection ID uses the digest of the manifest and artifact pair. Every read-back verification points at the projection it checked. Required tests are declarations. A blocked plan has no projection. In this example there are six plans per interval revision, four outputs and two explicit gaps. The reports stay on revision 1. Traversal omits `derived-from` and `supersedes` links by default. Pass `history=True` to include ancestry without assigning old observations to new builds.
 
 | Support | Required evidence and consequence |
 | --- | --- |
@@ -119,7 +128,9 @@ The [authoring workflow](https://github.com/jmbjr/rpgtk_godot/blob/54a8445da5976
 | W06 selection | Explicit requirement-to-variant and dependency bindings for one build and target, gaps and provisional limits. An accepted variant can remain unused |
 | W07 reopen | Recover originals, outputs, missing references, history and prior review in the proper scope. Preserve unknown fields and unmapped bytes with provenance |
 
-The [synthetic work record](work.json) and its [schema](work.schema.json) exercise a narrow crosswalk. The two routes are alternatives. The proof joins one proposal to the exact stored cooldown, leaves an unrelated need unmet and retains one simulated ring review separately from the selected strip. Read the generated `work.json`. Changing a declared skill does not verify a tool or change a build. The proof checks references and evidence presence. It does not authenticate contributors, implement the full workflow above or validate arbitrary legacy tool claims.
+The [synthetic work record](work.json) and its [schema](work.schema.json) exercise a narrow crosswalk. The two routes are alternatives. The proof joins one proposal to the exact stored cooldown, leaves an unrelated need unmet and retains one simulated ring review separately from the selected strip. Read the generated `work.json`. Changing a declared skill does not verify a tool or change a build.
+
+The [crosswalk](work.py) accepts a verified claim only for the registered combination of tool, version, operation and named test. The CI result for that exact producer provides the execution evidence. No input string is executed. The review's `scope` is the CAT digest of an object with `need`, `variant` and `target` holding the complete requirement, proposed revision and destination records. Reusing a key after changing its contents fails review validation. Earlier #249 work fixtures without this field remain reviewable at their producing commit. Never infer a review for them. This exercise does not authenticate contributors or implement a review service.
 
 A future adapter could read authorized project facts into lossless source records, reference canonical catalog facts through DODGE and resolve through TheFountain, then plan a particular legacy format/version. First obtain approved synthetic byte fixtures and independently characterize decoding and preview. Test editing separately. Require a writer with a versioned mapping for every field, preserved indices, opaque bytes and explicit loss diagnostics. Reopen with an independent reader, compare known values and unknown byte regions, then test the actual target runtime with named builds and expected behavior. Any required loss blocks selection. Read, preview, author, write, reopen and runtime are six separate claims. No legacy file, Toolkit or Godot exporter, round trip or engine parity is supplied here.
 

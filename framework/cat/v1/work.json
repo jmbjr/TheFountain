@@ -22,6 +22,7 @@
   },
   "review": {
     "need": "wait/main/1", "variant": "rest/base/1", "target": "ring/demo/1",
+    "scope": "c9b4687792a8426c7e95d191d4c6e3d12420f9b2de59be971b39a19a4b8ac37c",
     "role": "synthetic-reviewer", "decision": "changes-requested",
     "reason": "Check legibility on the circular display."
   }
