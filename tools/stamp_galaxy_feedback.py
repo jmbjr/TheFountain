@@ -18,6 +18,16 @@ GROUPS = {
     'save': (244, 'save:Save galaxy view|open:Open saved view'),
 }
 
+# Producers are independent of product taxonomy. Canvas objects are painted
+# in the view and resolved to individual stars or groups by the adapter.
+PRODUCERS = {
+    'galaxy-view': set(('map star group out in whole center back chart enter near neighbor position overlap '
+                        'details heading coverage visited summary sites highlight counts derive '
+                        'age source viewing returning refresh status reload page read save open').split()),
+    'galaxy-layers': set('filters layer visibility edit add name field operator value color shape unknown done delete'.split()),
+    'feedback': {'star', 'group'},
+}
+
 
 def blob(path):
     data = (ROOT / path).read_bytes()
@@ -34,13 +44,13 @@ def stamp(source):
     inputs = {p.relative_to(ROOT).as_posix(): blob(p) for p in sorted(files)}
     definition = 'tools/stamp_galaxy_feedback.py'
     renderer = 'game/spacetraders/galaxy-view.mjs'
-    layers = 'game/spacetraders/galaxy-layers.mjs'
+    producers = {name: f'game/spacetraders/{name}.mjs' for name in PRODUCERS}
     def ref(path):
         return {'path': path, 'blob': inputs[path]}
     labels, edges = {}, []
     def edge(a, kind, b):
         edges.append([a, kind, b])
-    for path, name in [(renderer, 'galaxy-view'), (layers, 'galaxy-layers')]:
+    for name, path in producers.items():
         edge('binding/'+name, 'implemented-in', 'blob/'+inputs[path])
         edge('binding/'+name, 'built-from', 'source/'+source)
     edge('definition/galaxy-controls', 'defined-in', 'blob/'+inputs[definition])
@@ -54,10 +64,14 @@ def stamp(source):
             control = 'control/'+key
             edge(control, 'part-of', feature)
             edge(control, 'expresses', capability)
-            edge(control, 'implemented-by', 'binding/galaxy-'+('layers' if group == 'layers' else 'view'))
+            for name, keys in PRODUCERS.items():
+                if key in keys:
+                    edge(control, 'implemented-by', 'binding/'+name)
+    if set(labels) != set.union(*PRODUCERS.values()):
+        raise ValueError('Galaxy controls and implementation producers disagree')
     nodes = [{'id': ident, 'type': ident.split('/')[0]}
              for ident in sorted({e[i] for e in edges for i in (0, 2)})]
-    result = {'labels': labels, 'inputs': inputs, 'layerPath': layers}
+    result = {'labels': labels, 'inputs': inputs, 'producers': [ref(path) for path in producers.values()]}
     for target in ['public', 'isolated']:
         body = dict(product='spacetraders/galaxy/'+target, repository='jmbjr/TheFountain',
                     nodes=nodes, edges=edges, presentation=[], source=source, version=2,

@@ -36,11 +36,12 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
       await page.locator('dialog.fb').waitFor({state:'detached'});
     };
     const review=async()=>{await enter();await click(/^Review/);};
-    const download=async()=>{
-      await click('Preview export');
+    const download=async(repeat=false)=>{
+      if (!repeat) await click('Preview export');
       const wait=page.waitForEvent('download');
       await click('Download SVG');
       const file=await wait, path=await file.path();
+      assert.match(await page.locator('.fb-status').textContent(),/Download requested/);
       const text=await readFile(path,'utf8');
       assert.equal(text,await page.locator('.fb-list details pre').textContent());
       return {file,path,text};
@@ -91,6 +92,16 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
     await keep('Leave more breathing room between the map and filter controls.');
     await annotate(toggle);
     await keep('Give the visibility switch a larger touch target.');
+    await annotate(page.locator('.galaxy-sky h3').filter({hasText:'Filter layers'}));
+    await keep('Show how many layers are visible beside this heading.');
+    const age=page.locator('time[data-label="System summary"]');
+    await annotate(age);
+    await keep('Make the time easier to read on a small screen.');
+    await page.getByLabel('Auto-refresh while viewing').uncheck();
+    await page.clock.setFixedTime(epoch+121000);
+    await click('+ Zoom');
+    await annotate(age);
+    await keep('Once the summary is stale, highlight the age.');
     await enter(); await page.locator('.fb-board').press('Enter');
     await click('Undo'); await keep('Remove this temporary observation.');
     await page.getByLabel('Refresh when I return').uncheck();
@@ -103,12 +114,20 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
     await click('Keep note');
     await page.getByRole('button',{name:'Remove',exact:true}).last().click();
     const first=await download();
+    assert.equal((await download(true)).text,first.text);
     const book=investigation(galaxyProfile(false));
     await book.read(first.text);
     execFileSync('python3',['tests/check_galaxy_report.py'],{input:JSON.stringify((await book.preview()).sealed)});
     const notes=book.notes();
-    assert.equal(notes.length,5);
-    assert.deepEqual(notes.map(n=>n.marks[0]?.control),['control/heading','control/star','control/visibility',undefined,'control/visibility']);
+    assert.equal(notes.length,8);
+    assert.deepEqual(notes.map(n=>n.marks[0]?.control),['control/heading','control/star','control/visibility',undefined,
+      'control/visibility','control/filters','control/age','control/age']);
+    const manifest=galaxyProfile(false).manifest;
+    assert.ok(manifest.edges.some(([from,kind,to])=>from===notes[5].marks[0].control &&
+      kind==='implemented-by' && to==='binding/galaxy-layers'));
+    assert.equal(notes[6].marks[0].target,'instance/age/2030-01-01/summary/x1-near');
+    assert.equal(notes[7].marks[0].target,notes[6].marks[0].target);
+    assert.deepEqual(notes.slice(6).map(n=>n.scene.items.find(i=>i.ref==='summary/X1-NEAR').state),['recent','stale']);
     assert.equal(notes[2].marks[0].target,notes[4].marks[0].target);
     assert.equal(notes[1].scene.camera[2],8);
     assert.ok(notes.every(n=>n.scene.frame[0]===viewport.width));
@@ -119,10 +138,10 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
       const safe=join(first.path+'-review.svg');
       await first.file.saveAs(safe);
       await viewer.goto(pathToFileURL(safe).href);
-      assert.equal(await viewer.locator('svg > svg, svg > g > svg').count(),5);
+      assert.equal(await viewer.locator('svg > svg, svg > g > svg').count(),8);
       const check=await viewer.evaluate(()=>Array.from(document.querySelectorAll('g > svg')).map(svg=>
         Array.from(svg.querySelectorAll('circle[fill="#ff9966"]'),c=>c.nextElementSibling.textContent)));
-      assert.deepEqual(check,[['1'],['2'],['3'],[],['4']]);
+      assert.deepEqual(check,[['1'],['2'],['3'],[],['4'],['5'],['6'],['7']]);
       assert.ok(await viewer.locator('text').count()>40);
       for (const [i,n] of notes.entries()) {
         const panel=viewer.locator('g > svg').nth(i);
@@ -163,6 +182,7 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
     await enter(); await keep('Also show a compact legend.');
     await review();
     const second=await download();
+    assert.equal((await download(true)).text,second.text);
     const prior=(await book.preview()).sealed;
     await book.read(second.text);
     assert.equal((await book.preview()).sealed.predecessor,prior.revision);
@@ -179,6 +199,6 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
     const copy=await download();
     assert.equal(copy.text,first.text);
     assert.deepEqual(errors,[]);
-    t.diagnostic('Five synthetic observations · '+Buffer.byteLength(first.text)+' bytes · '+prior.manifest.source);
+    t.diagnostic('Eight synthetic observations · '+Buffer.byteLength(first.text)+' bytes · '+prior.manifest.source);
   } finally {await page.close();}
 }

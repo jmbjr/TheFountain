@@ -3,7 +3,7 @@ import {sceneProfile, feedbackSession} from '../../framework/feedback/v2/scenes.
 import {fields, requireValue} from '../../framework/feedback/v2/graph.js';
 import {xml} from '../../framework/feedback/v2/report.js';
 import {colors, shapes} from './galaxy-notebook.mjs';
-import {systemId} from './universe.mjs';
+import {systemId,systemReference,waypointId,maxPage} from './universe.mjs';
 
 // Producer registration, never DOM text, attributes, form values or canvas pixels.
 const registry=new WeakMap(), layers=new WeakMap();
@@ -21,8 +21,26 @@ const number=n=>Number.isFinite(n) && Math.abs(n)<=1e15;
 const round=x=>Math.round(x*100)/100;
 const check=ok=>requireValue(ok,'Unsupported Galaxy evidence');
 const layerKeys=['layer','visibility','edit','name','field','operator','value','color','shape','unknown','done','delete'];
-const starKeys=['details','heading','sites','reload','derive','near','enter','neighbor','visited','overlap','read'];
+const starKeys=['details','heading','sites','reload','derive','near','enter','neighbor','visited','overlap'];
 const switches=['viewing','returning','visibility','unknown'];
+const pageId=s=>Number.isInteger(Number(s)) && Number(s)>=1 && Number(s)<=maxPage && String(Number(s))===s;
+function systemPage(parts) {
+  return parts.length===2 && systemId(parts[0]) && pageId(parts[1]);
+}
+function ageRef(ref) {
+  const [source,...parts]=ref.split('/');
+  if (source==='waypoints') return systemPage(parts);
+  if (source==='universe' || source==='faction-hq') return parts.length===0;
+  if (parts.length!==1) return false;
+  const [id]=parts;
+  if (source==='geometry' || source==='summary') return systemId(id);
+  if (source==='systems' || source==='factions') return pageId(id);
+  if (source==='market' || source==='gate') {
+    const system=systemReference(id);
+    return system!==null && waypointId(id,system);
+  }
+  return false;
+}
 function validateScene(scene) {
   fields(scene,'frame reset camera plot stars omitted items');
   const {frame,reset,camera,plot,stars,omitted,items}=scene;
@@ -47,9 +65,9 @@ function validateScene(scene) {
     const {key,ref,box,state}=item;
     check(typeof key==='string' && Object.hasOwn(labels,key) && !['star','group'].includes(key));
     check(typeof ref==='string' && (layerKeys.includes(key)?/^[a-f0-9-]{36}$/.test(ref):
-      starKeys.includes(key)?systemId(ref):key==='page'?/^\d{1,5}$/.test(ref):
-      key==='age'?/^(geometry|summary|waypoints|market|gates|universe|systems|faction|other)-(recent|stale)$/.test(ref):ref===''));
-    check(switches.includes(key)?typeof state==='boolean':state===null);
+      starKeys.includes(key)?systemId(ref):key==='page'?pageId(ref):
+      key==='read'?systemPage(ref.split('/')):key==='age'?ageRef(ref):ref===''));
+    check(key==='age'?['recent','stale'].includes(state):switches.includes(key)?typeof state==='boolean':state===null);
     check(Array.isArray(box)&&box.length===4&&box.every(number)&&box[0]>=0&&box[1]>=0&&box[2]>0&&box[3]>0
       && box[0]+box[2]<=frame[0]+.02 && box[1]+box[3]<=frame[1]+.02);
   }
@@ -115,6 +133,10 @@ function hit(scene,[a,b]) {
   const item=scene.items.findLast(i=>inside(i.box,u,v));
   if (!item) return {control:null,target:null,reason:'Unbound layout region or missing control'};
   let {key,ref}=item;
+  // The headquarters row can originate from private fleet context.
+  if (key==='age' && ref==='faction-hq') {
+    return {control:null,target:null,reason:'Unresolved faction headquarters age · object identity withheld'};
+  }
   if (key==='map') {
     const [one,two]=nearest(scene,u,v);
     if (one) {
@@ -125,7 +147,8 @@ function hit(scene,[a,b]) {
   return {control:'control/'+key,target:'instance/'+key+(ref?'/'+scene.reset+'/'+ref.toLowerCase():''),reason:null};
 }
 function title(item) {
-  return labels[item.key]+(item.key==='age'?' · '+item.ref.replaceAll('-',' '):'')+(starKeys.includes(item.key)?' '+item.ref:'')+
+  if (item.key==='age') return labels.age+' · '+item.ref.replaceAll('/',' ')+' · '+item.state;
+  return labels[item.key]+(starKeys.includes(item.key) || ['read','page'].includes(item.key)?' '+item.ref:'')+
     (item.state===null?'':item.state?' · on':' · off');
 }
 function draw(scene) {
@@ -134,7 +157,7 @@ function draw(scene) {
     const {key,box:[x,y,w,h]}=item;
     const backdrop=['details','layer','map'].includes(key);
     content+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+
-      (backdrop?'#081520':item.state?'#155957':'#1b3843')+'" stroke="#557884"/>';
+      (backdrop?'#081520':item.state===true?'#155957':'#1b3843')+'" stroke="#557884"/>';
     if (key==='details' && h>32) content+='<path d="M'+x+' '+y+' v'+h+'" stroke="#ffc88c" stroke-width="3"/>';
     if (backdrop || w<10 || h<8) continue;
     const text=title(item), size=Math.min(15,h*.65,w/(text.length*.56));
@@ -163,11 +186,11 @@ export function galaxyProfile(isolated) {
     camera:['center x (gu)','center y (gu)','zoom','CSS px per gu'],orientation:'north up, east right',
     selection:'observed geometry',bindings:'declared',canonical:'inapplicable',dodge:'inapplicable',
     reason:'Presentation sidecar, no gameplay definition',triage:'unresolved',acceptance:'unresolved',
-    sources:[manifest.renderer,{path:stamp.layerPath,blob:stamp.inputs[stamp.layerPath]}]
+    sources:stamp.producers
   };
   return sceneProfile({manifest,evidence,title:'SpaceTraders / Galaxy · '+(isolated?'isolated':'public'),
     disclosure:'Public geometry and control labels only. Private overlays, names and values omitted. First three matching markers only.',
-    paths:[manifest.renderer.path+' · '+manifest.renderer.blob,stamp.layerPath+' · '+stamp.inputs[stamp.layerPath]],
+    paths:stamp.producers.map(({path,blob})=>path+' · '+blob),
     mapping:'Bindings declared. DODGE and canonical gameplay definitions inapplicable. Triage and human acceptance unresolved.',
     validateScene,hit,draw,compact,
     describe:m=>m.target?labels[m.control.slice(8)]+' · '+m.target.slice(9):m.reason,

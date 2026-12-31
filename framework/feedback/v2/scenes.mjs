@@ -86,6 +86,9 @@ export function sceneProfile(adapter) {
 export function investigation(profile) {
   const {manifest,render}=profile;
   let previous=null, draft=null;
+  // Sealing a download does not edit the draft. Expire all outstanding
+  // previews together only on a successful edit or replacement.
+  let previews=new WeakSet();
   function check(data) {
     validate(data,[manifest],[],profile);
     requireValue(data.role===null,'Unsupported role');
@@ -99,6 +102,7 @@ export function investigation(profile) {
     const next=prepareRevision({...draft,observations:notes},previous);
     const bytes=check(next);
     draft=next;
+    previews=new WeakSet();
     return bytes;
   }
   return {
@@ -115,19 +119,25 @@ export function investigation(profile) {
     remove(id) {return change(draft.observations.filter(n=>n.id!==id));},
     usage:()=>draft?.observations.length ? measured(draft,render) : 0,
     async preview() {
-      const data=draft;
+      const data=draft, generation=previews;
       check(data);
       const sealed={...data,revision:await digestRevision(data,render)};
-      return {sealed,text:render(sealed),data};
+      const result=Object.freeze({sealed,text:render(sealed),data});
+      generation.add(result);
+      return result;
     },
-    commit({sealed,data}) {
-      requireValue(data===draft,'Preview expired');
-      previous=draft=sealed;
+    commit(result,dispatch=()=>{}) {
+      requireValue(previews.has(result),'Preview expired');
+      dispatch();
+      previous=draft=result.sealed;
     },
     async read(text, active=()=>true) {
       const data=await reopen(text,[manifest],[],profile);
       check(data);
-      if (active()) previous=draft=data;
+      if (active()) {
+        previous=draft=data;
+        previews=new WeakSet();
+      }
     }
   };
 }
@@ -320,12 +330,17 @@ export function feedbackSession(profile) {
         select.onchange();
         list.append(vector(result.text),select,edges,raw);
         bar.append(button('Back to notes',review),button('Download SVG',()=>{
-          const a=node('a');
-          a.download='feedback-'+result.sealed.revision.slice(9,21)+'.svg';
-          a.href=URL.createObjectURL(new Blob([result.text],{type:'image/svg+xml'}));
-          a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-          book.commit(result);
-          warn('Check Downloads before closing. Further edits create a successor.');
+          try {
+            book.commit(result,()=>{
+              const a=node('a');
+              a.download='feedback-'+result.sealed.revision.slice(9,21)+'.svg';
+              a.href=URL.createObjectURL(new Blob([result.text],{type:'image/svg+xml'}));
+              try {a.click();} finally {setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
+            });
+            warn('Download requested. Check Downloads before closing. Further edits create a successor.');
+          } catch {
+            warn('Download could not start. Return to notes and preview again.');
+          }
         }),button('Resume',close));
         dialog.replaceChildren(bar,list,status);
         usage();

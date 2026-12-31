@@ -86,14 +86,9 @@
           },
           "ref": {
             "type": "string",
-            "maxLength": 36
+            "maxLength": 53
           },
-          "state": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
+          "state": {},
           "box": {
             "type": "array",
             "items": {
@@ -103,6 +98,9 @@
             "minItems": 4
           }
         },
+        "if": {"properties": {"key": {"const": "age"}}},
+        "then": {"properties": {"state": {"enum": ["recent", "stale"]}}},
+        "else": {"properties": {"state": {"type": ["boolean", "null"]}, "ref": {"maxLength": 36}}},
         "required": [
           "key",
           "ref",

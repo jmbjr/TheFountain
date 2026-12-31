@@ -355,11 +355,9 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     if (['+','=','-'].includes(e.key)) {e.preventDefault(); zoom(e.key==='-'?.5:2);}
   };
   const complete = ()=>total != null && stars.size===total;
-  function age(label,at) {
+  function age(label,at,ref) {
     const el=node('time'); el.dataset.at=at; el.dataset.label=label; updateAge(el);
-    const source={'Geometry':'geometry','System':'summary','Waypoint':'waypoints','Market':'market',
-      'Gate':'gates','Universe':'universe','Systems':'systems','Faction':'faction'}[label.split(' ')[0]] ?? 'other';
-    return register(el,'age',()=>source+(Date.now()-at>=fresh?'-stale':'-recent'));
+    return register(el,'age',ref,()=>Date.now()-at>=fresh?'stale':'recent');
   }
   function updateAge(el) {
     const at=Number(el.dataset.at);
@@ -372,14 +370,14 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       detail.append(node('p',rule.name+' · '+verdict[matchStar(rule,s,data)],'map-meta'));
     }
     const geometryAt=indexAt ?? times.get(s.symbol);
-    if (geometryAt) detail.append(age('Geometry',geometryAt));
-    const button=(text,fn,key)=>{const b=action(text,fn,key,key?s.symbol:undefined); b.disabled=passive || client.wait()>0; detail.append(b);};
+    if (geometryAt) detail.append(age('Geometry',geometryAt,'geometry/'+s.symbol));
+    const button=(text,fn,key,ref=s.symbol)=>{const b=action(text,fn,key,ref); b.disabled=passive || client.wait()>0; detail.append(b);};
     button('Refresh star details',()=>inspect(s.symbol,'system',1,true),'reload');
     if (pendingRead?.startsWith(s.symbol+'/')) detail.append(node('p','Reading public star data…'));
     if (errorFor===s.symbol) detail.append(node('p','Read incomplete · retry when available. Cached observations retained.'));
     if (!summary) detail.append(node('p','System summary unknown.'));
     else {
-      detail.append(age('System summary',summary.at));
+      detail.append(age('System summary',summary.at,'summary/'+s.symbol));
       for (const field of ['name','constellation','sector','factions']) {
         const v=summary[field];
         detail.append(node('p',field[0].toUpperCase()+field.slice(1)+' · '+(Array.isArray(v)?v.join(', ')||'None listed':v??'Unknown')));
@@ -391,7 +389,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     }
     button('Layer from '+s.type,()=>controls.add('type',s.type),'derive');
     for (const p of pages) {
-      detail.append(age('Waypoint details · page '+p.page+' of '+p.pages,p.at));
+      detail.append(age('Waypoint details · page '+p.page+' of '+p.pages,p.at,'waypoints/'+s.symbol+'/'+p.page));
       button('Refresh waypoint page '+p.page,()=>inspect(s.symbol,'waypoints',p.page,true));
       const rows=node('div',null,'waypoint-list');
       for (const w of p.rows) rows.append(node('p',w.symbol+' · '+(w.traits?.join(', ')??'Traits unknown')+' · faction '+(w.faction??'unknown')+
@@ -399,9 +397,9 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       detail.append(rows);
     }
     const next=(pages.at(-1)?.page??0)+1;
-    if (next<=Math.min(maxPage,pages.at(-1)?.pages??1)) button('Read waypoint details · page '+next,()=>inspect(s.symbol,'waypoints',next),'read');
+    if (next<=Math.min(maxPage,pages.at(-1)?.pages??1)) button('Read waypoint details · page '+next,()=>inspect(s.symbol,'waypoints',next),'read',s.symbol+'/'+next);
     for (const r of data.filter(r=>r.kind==='market')) {
-      detail.append(age('Market '+r.symbol,r.at));
+      detail.append(age('Market '+r.symbol,r.at,'market/'+r.symbol));
       for (const k of ['imports','exports','exchange']) detail.append(node('p',k+' · '+(r[k]?.join(', ')??'unknown')));
       button('Refresh listing '+r.symbol,()=>run(async()=>{
         const m=await client.read({kind:'market',system:s.symbol,waypoint:r.symbol},status.reset);
@@ -447,7 +445,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       }
       const reports=[...gates.values()].filter(g=>systemReference(g.symbol)===s.symbol || g.connections.some(w=>systemReference(w)===s.symbol));
       detail.append(node('p',reports.length?'Reported gate links · travel availability unknown':'Gate connections unknown · nearby stars may have no link.'));
-      for (const g of reports) detail.append(node('p',g.symbol+' → '+(g.connections.join(', ') || 'none reported'),'map-meta'),age('Gate report',g.at));
+      for (const g of reports) detail.append(node('p',g.symbol+' → '+(g.connections.join(', ') || 'none reported'),'map-meta'),age('Gate report',g.at,'gate/'+g.symbol));
       if (!sites.has(s.symbol)) {
         const check=action('Inspect gate sites',()=>run(async()=>{
           const chart=sources(s.symbol).find(r=>r.kind==='system') ?? await client.read({kind:'system',system:s.symbol},status.reset);
@@ -484,7 +482,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     coverage.textContent=(complete()?'Full galaxy':'Partial galaxy')+' · '+units(stars.size)+' of '+(total==null?'unknown':units(total))+' systems';
     if (!complete()) coverage.textContent+=' · Open a reset index below for the full chart.';
     reads.replaceChildren(action('Refresh now',renew,'refresh'));
-    ageLine.replaceChildren(age('Universe status',statusReceipt.at));
+    ageLine.replaceChildren(age('Universe status',statusReceipt.at,'universe'));
     reads.append(action('Refresh universe status',()=>run(async()=>{
       const r=await client.read({kind:'status'});
       if (!alive()) return;
@@ -493,11 +491,11 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     }),'status'));
     for (const r of records.values()) {
       if (r.kind==='systems') {
-        ageLine.append(age('Systems page '+r.page,r.at));
+        ageLine.append(age('Systems page '+r.page,r.at,'systems/'+r.page));
         reads.append(action('Refresh systems page '+r.page,()=>loadPage(r.page),'page',String(r.page)));
-      } else if (r.kind==='factions') ageLine.append(age('Faction page '+r.page,r.at));
+      } else if (r.kind==='factions') ageLine.append(age('Faction page '+r.page,r.at,'factions/'+r.page));
     }
-    for (const f of factions.values()) { ageLine.append(age('Faction headquarters',f.at)); break; }
+    for (const f of factions.values()) { ageLine.append(age('Faction headquarters',f.at,'faction-hq')); break; }
     if (!complete() && page<maxPage) reads.append(action(page?'Add public systems':'Read public systems',loadPage));
     reads.append(action('Check faction headquarters',()=>run(async()=>{
       const result=await client.read({kind:'factions',page:1},status.reset);
