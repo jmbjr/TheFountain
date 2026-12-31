@@ -1,3 +1,4 @@
+import {verifySelection} from './feedback-traversal.mjs';
 import {execFileSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
@@ -146,17 +147,22 @@ export async function inspectPersonalFleet(browser) {
     await click('Review (1)');
     await click('Preview export');
     expectView=true;
-    const report=page.waitForEvent('download');
-    await click('Download SVG');
-    const sheet=await readFile(await (await report).path(),'utf8');
+    const downloadReport=async()=>{
+      const report=page.waitForEvent('download');
+      await click('Download SVG');
+      const text=await readFile(await (await report).path(),'utf8');
+      inspect([key,...key.split('.'),'DAWN-1','DAWN-2','FORGE','Authorization'],[text]);
+      check((await page.locator('.fb-status').textContent()).includes('Download requested'));
+      return text;
+    };
+    const sheet=await downloadReport();
+    check(await downloadReport()===sheet);
     expectView=false;
-    inspect([key,...key.split('.'),'DAWN-1','DAWN-2','FORGE','Authorization'],[sheet]);
     check(sheet.includes('spacetraders/galaxy/isolated'));
     const investigationFile=investigation(galaxyProfile(true));
     await investigationFile.read(sheet);
     const verified=(await investigationFile.preview()).sealed;
-    check(verified.observations[0].marks[0].target==='instance/filters');
-    check(verified.manifest.edges.some(([a,k,b])=>a==='control/filters' && k==='implemented-by' && b==='binding/galaxy-layers'));
+    verifySelection(verified,verified.observations[0],'instance/filters','control/filters','galaxy-layers');
     await click('Resume');
     stage = 'public galaxy during suspended private session';
     const returning=page.getByLabel('Refresh when I return');

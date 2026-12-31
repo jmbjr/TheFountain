@@ -8,6 +8,8 @@
 
 **Correction checkpoint · 31 December 2026** · Integration Lead relayed F1–F3 from independent strategy review of `e1d9bc5d8c5db417b4869fc5ad43607798c3e88b`. Engineering reproduced age collisions and time-dependent IDs, wrong Filter layers ownership on both targets and the second-commit exception. [Corrected producer](https://github.com/jmbjr/TheFountain/commit/dbdf4581155c93889e0d4c4297dde98e6d86b939) separates age state from public source identity, withholds ambiguous HQ identity, distinguishes next-page reads, declares producer sets and checks preview validity before download. All 40 input blobs matched that tree. Rebuild both target identities from the generated stamp. See [the audit and replay](docs/feedback.md#occurrence-and-producer-audit--31-december-2026) and draft PR for exact tested head, CI and public synthetic evidence. Earlier files remain bound to their own builds.
 
+**Browser replay** · The first correction checkout `907aae6f91d5a5e9bde782539213cb32c992633c` covered two systems in the runtime fixture and one in the browser. The expanded browser test covers both stars through actual registration, revisit and a label change. Check observations 6–9 in the nine-note export. The isolated test independently checks the heading path and duplicate downloads. Test and guide updates preserve the producer, build identities and earlier eight-note exhibit.
+
 **Next owner** · Independent Engineering reviewer repeats the [phone and desktop walkthrough](docs/feedback.md) at the exact PR head and verifies the isolated four-file rebuild before Integration Lead review. Use synthetic credentials only. The Lead owns architecture, real device acceptance, deployment and merge. Historical ST2E instructions follow.
 
 ## Resume · ST2E galaxy investigation
