@@ -7,8 +7,8 @@ import uuid
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from .core import HERE, encode, read, require
-from .domain import available, inspect_editor, resolve
+from .core import HERE, append, encode, read, require
+from .domain import available, inspect_editor, policy, resolve
 from .targets import select
 
 ROOT = HERE.parents[2]
@@ -27,7 +27,8 @@ def stamped(body):
 def surfaces(document, projection, editor):
     pin = select(projection, document)
     model = resolve(document, projection["manifest"]["root"])
-    field = inspect_editor(document, editor)["field"]
+    inspector = inspect_editor(document, editor)
+    field = inspector["field"]
     definition = model["records"][0]
     key = definition["key"]
     turns = definition["data"][field["property"]]
@@ -39,12 +40,17 @@ def surfaces(document, projection, editor):
         path = (HERE / name).relative_to(ROOT).as_posix()
         return {"path": path, "blob": git("rev-parse", source + ":" + path)}
 
-    # This exhibit binds the original archived revision, never a generated successor.
-    seed = read(HERE / "archive.json")
-    require(resolve(seed, model["root"]) == model and
-            inspect_editor(seed, editor) == inspect_editor(document, editor),
-            "definition outside registered fixture")
     origin, renderer = blob("archive.json"), blob("surfaces.py")
+    extensions = blob("editor-versions.json")
+    def committed(record):
+        return json.loads(git("cat-file", "blob", record["blob"]))
+
+    seed = committed(origin)
+    extra = committed(extensions)
+    catalog = append(seed, extra, policy)
+    require(resolve(seed, model["root"]) == model and inspect_editor(catalog, editor) == inspector,
+            "definition outside registered fixture")
+    extension_keys = {row["key"] for row in extra}
     gate = "ready" if available(model, 1) else "waiting"
     fixtures = [
         ("editor", field["control"], field["capability"], editor,
@@ -68,6 +74,13 @@ def surfaces(document, projection, editor):
             [binding, "implemented-in", "blob/" + renderer["blob"]],
             [binding, "built-from", "source/" + source],
         ]
+        if role == "editor":
+            evidence = "definition/editor/" + inspector["input"]
+            edges.append([capability, "defined-by", evidence])
+            for source_blob in sorted({extensions["blob"] if k in extension_keys else origin["blob"]
+                                       for k in inspector["chain"]} | {origin["blob"]}):
+                edges.append([evidence, "defined-in", "blob/" + source_blob])
+        edges.append([binding, "implemented-in", "blob/" + blob("domain.py")["blob"]])
         ids = sorted({node for a, _, b in edges for node in (a, b)})
         manifest = stamped({
             "version": 2, "product": "windpost/" + role, "repository": "jmbjr/TheFountain",
@@ -80,11 +93,20 @@ def surfaces(document, projection, editor):
     return result
 
 
-def observe(inputs):
+def _feedback(inputs):
     run = subprocess.run(["node", str(HERE / "feedback.mjs")], input=encode(inputs),
                          capture_output=True, check=False)
     require(run.returncode == 0, run.stderr.decode())
-    packets = json.loads(run.stdout)
+    return json.loads(run.stdout)
+
+
+def reopen_feedback(svg, ledger, trusted_manifest):
+    """Read retained v2 bytes against an independently trusted original catalog entry."""
+    return _feedback({"svg": svg, "ledger": ledger, "manifest": trusted_manifest})
+
+
+def observe(inputs):
+    packets = _feedback(inputs)
     schemas = {name: read(FEEDBACK / (name + ".schema.json"))
                for name in ("manifest", "report", "ledger")}
     registry = Registry().with_resource("manifest.schema.json", Resource.from_contents(schemas["manifest"]))

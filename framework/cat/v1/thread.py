@@ -113,7 +113,8 @@ def compose(document, projection, editor, inputs, packets, blocked, *, destinati
             connect(qualify(row["from"]), row["kind"], qualify(row["to"]),
                     row["state"], row["reason"], owner=qualify(row["owner"]),
                     entry=authority + row["id"])
-        field = inspect_editor(document, editor)["field"]
+        inspector = inspect_editor(document, editor)
+        field = inspector["field"]
         expected_binding = "binding/" + role + "/" + (editor if role == "editor" else pin)
         expected_capability = "capability/" + (field["capability"] if role == "editor" else "gate-reuse")
         target = "instance/" + manifest["root"] + "/" + (
@@ -125,6 +126,12 @@ def compose(document, projection, editor, inputs, packets, blocked, *, destinati
         connect(qualify("requirement/" + document["requirement"]["key"]), "refers-to", requirement)
         connect(qualify(target), "represents", asset(manifest["root"]))
         connect(qualify(expected_binding), "uses", asset(editor) if role == "editor" else projected)
+        if role == "editor":
+            editor_scope = "definition/editor/" + inspector["input"]
+            require(editor_scope in local, "missing editor closure evidence")
+            for dependency in inspector["chain"]:
+                connect(qualify(editor_scope), "uses", asset(dependency), "demonstrated",
+                        inspector["input"])
         by_role[role] = {"report": qualify(report["id"]), "revision": qualify(report["revision"]),
                          "observation": qualify(report["observations"][0]["id"]),
                          "capability": qualify(expected_capability), "binding": qualify(expected_binding),

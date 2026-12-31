@@ -92,32 +92,82 @@ def project_all(document, destinations):
             for root in consumers(entries) for key in sorted(profiles)]
 
 
-def impact(before, after, changed, roots, destinations):
-    """Compare exact selections, independently of file names and display labels."""
+def impact(before, after, changed, roots, destinations, *, definition=None,
+           retained=None, choices=None):
+    """Audit one cooldown edit. Historical build receipts and branch choices are explicit."""
     prior, current = validate(before, policy), validate(after, policy)
     require(destinations, "no destination profiles")
     index(destinations)
-    require(all(key in prior and new in current and new not in prior
-                and current[new]["parent"] == key for key, new in changed.items()),
-            "invalid successor mapping")
     require(all(current.get(k) == row for k, row in prior.items()), "historical drift")
-    derived = {k for k, row in current.items() if k not in prior and row["parent"] in prior}
-    affected = set(closure(prior, (current[k]["parent"] for k in derived), reverse=True))
-    require(set(changed) == affected and set(changed.values()) == derived, "incomplete successor mapping")
-    required = affected.intersection(consumers(prior))
+    old_notes = [n for n in after["sidecar"] if n["for"] in prior]
+    require(old_notes == before["sidecar"] and all(before[k] == after[k] for k in
+            ("version", "project", "intent", "requirement", "profiles")), "historical drift")
+
+    children = {}
+    edits = set()
+    for key, row in current.items():
+        parent = row["parent"]
+        if key in prior or parent not in prior:
+            continue
+        children.setdefault(parent, []).append(key)
+        if row["kind"] == "cooldown" and row["data"] != prior[parent]["data"]:
+            edits.add(parent)
+    if definition is None:
+        require(len(edits) == 1, "specify one changed definition")
+        definition = next(iter(edits))
+    require(definition in edits, "missing authoritative edit")
+    affected = closure(prior, [definition], reverse=True)
+    required = set(affected).intersection(consumers(prior))
+    retained = {} if retained is None else retained
+    choices = {} if choices is None else choices
+    require(set(retained) <= required, "retained root outside impact")
+    require(set(choices) <= set(affected) - set(retained), "unrelated successor choice")
+    expected = {}
+    for old in reversed(affected):
+        if old in retained:
+            continue
+        candidates = children.get(old, [])
+        if old in choices:
+            # A deliberate branch selection pins the entire successor row.
+            candidates = [k for k in candidates if digest(current[k]) == choices[old]]
+        else:
+            require(len(candidates) <= 1, "ambiguous successor: pin a branch choice")
+            candidates = [k for k in candidates if k.rsplit("/", 1)[0] == old.rsplit("/", 1)[0]]
+        require(len(candidates) == 1, "incomplete successor mapping or invalid branch choice")
+        new = candidates[0]
+        require(current[new]["kind"] == prior[old]["kind"] and
+                new.split("/")[0] == old.split("/")[0], "invalid successor identity")
+        links = [dict(link, to=expected.get(link["to"], link["to"])) for link in prior[old]["links"]]
+        require(current[new]["links"] == links, "inconsistent successor dependencies")
+        if old == definition:
+            require(prior[old]["data"] != current[new]["data"], "successor omits authoritative edit")
+        expected[old] = new
+    require(changed == expected, "incomplete successor mapping or invalid substitution")
     if roots is None:
         roots = sorted(required)
     require(required <= set(roots) and len(set(roots)) == len(roots), "incomplete or repeated consumers")
     changes = []
     for root in roots:
+        if root in retained:
+            pins = retained[root]
+            require(isinstance(pins, dict) and pins and set(pins) <= {t["key"] for t in destinations},
+                    "missing historical selection")
         for target in destinations:
             previous = plan(before, root, target)
             successor = plan(after, changed.get(root, root), target)
             a, b = previous["manifest"], successor["manifest"]
-            require(b["selected"] == [changed.get(key, key) for key in a["selected"]],
+            historical = root in retained
+            receipt = pins.get(target["key"]) if historical else None
+            if historical and target["key"] in pins:
+                require(a["status"] == "projected" and receipt == select(previous, before),
+                        "unverified historical selection")
+            require(historical or b["selected"] == [expected.get(key, key) for key in a["selected"]],
                     "inconsistent successor dependencies")
             require(encode(previous) == encode(plan(after, root, target)), "historical drift")
-            changes.append({"before": root, "after": b["root"], "destination": target["key"],
+            changes.append({"before": root, "after": b["root"],
+                            "retainedSelection": receipt,
+                            "disposition": "retained" if historical else
+                            ("advanced" if root in expected else "unaffected"), "destination": target["key"],
                             "oldManifest": digest(a), "newManifest": digest(b),
                             "oldOutput": a["output"], "newOutput": b["output"],
                             "previous": a["status"], "status": b["status"],

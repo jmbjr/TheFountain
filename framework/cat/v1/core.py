@@ -38,8 +38,10 @@ def digest(document):
 def validator(contract):
     schema = read(HERE / (contract + ".schema.json"))
     Draft202012Validator.check_schema(schema)
-    registry = Registry().with_resource("destination.schema.json",
-                                        Resource.from_contents(read(HERE / "destination.schema.json")))
+    names = ["destination"] if contract != "work" else ["destination", "archive", "manifest"]
+    registry = Registry().with_resources(
+        (name + ".schema.json", Resource.from_contents(read(HERE / (name + ".schema.json"))))
+        for name in names)
     return Draft202012Validator(schema, registry=registry)
 
 

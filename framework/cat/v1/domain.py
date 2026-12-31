@@ -53,7 +53,10 @@ def inspect_editor(document, editor):
     notes = [n for n in document["sidecar"] if n["for"] in chain]
     require(all(n["disposition"] == "informational" for n in notes), "unresolved editor intake")
     return {"chain": chain, "field": deepcopy(definitions[0]["data"]),
-            "input": digest([definitions, notes])}
+            "input": digest({"project": document["project"], "version": document["version"],
+                             "intent": document["intent"], "requirement": document["requirement"],
+                             "profiles": sorted(document["profiles"], key=lambda p: p["key"]),
+                             "definitions": definitions, "sidecar": notes})}
 
 
 def consumers(entries):

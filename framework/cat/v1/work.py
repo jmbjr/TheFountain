@@ -1,14 +1,52 @@
 """Bounded crosswalk for a synthetic assignment. No scheduling or approval service."""
 from copy import deepcopy
+from hashlib import sha256
 
-from .core import check, digest, index, require
+from .core import HERE, check, digest, require
 from .targets import select
 
 # Only operations with a registered check may claim support. Never execute input text.
 EVIDENCE = {("archive", "1", "archive-reopen"): "test_receipt_and_create_only_storage"}
 
 
-def crosswalk(work, document, build, reviewed_target):
+def review_implementation():
+    """Pin the code and contracts that interpret this build."""
+    files = ("core.py", "domain.py", "targets.py", "archive.schema.json",
+             "destination.schema.json", "manifest.schema.json")
+    return {name: sha256((HERE / name).read_bytes()).hexdigest() for name in files}
+
+
+def capture_review(document, build, proposal, decision):
+    """Capture once at review time. Keep this snapshot and its independent receipt."""
+    pin = select(build, document)
+    manifest = build["manifest"]
+    require(proposal["variant"] in manifest["selected"]
+            and decision["variant"] == proposal["variant"]
+            and decision["need"] == document["requirement"]["key"]
+            and decision["target"] == manifest["destination"]["key"], "wrong review scope")
+    return deepcopy({"archive": document, "candidate": build, "selection": pin,
+                     "decision": decision, "proposal": proposal,
+                     "implementation": review_implementation()})
+
+
+def reopen_review(snapshot, receipt):
+    """The caller supplies the original receipt from the reviewed work revision."""
+    require(digest(snapshot) == receipt, "review evidence receipt mismatch")
+    candidate = snapshot["candidate"]
+    require(digest(candidate) == snapshot["selection"], "invalid reviewed build")
+    if snapshot["implementation"] == review_implementation():
+        verified = capture_review(snapshot["archive"], candidate, snapshot["proposal"], snapshot["decision"])
+        require(verified == snapshot, "invalid review evidence")
+    return deepcopy(snapshot)
+
+
+# Independent trust anchor for the bundled synthetic decision. Applications supply
+# the receipt retained by their reviewer when admitting any other decision.
+WINDPOST_RECEIPT = "1b6f711740d6eb666b33880ef8d92ea7cdca95bbb180b34d29960ce460167511"
+
+
+def crosswalk(work, document, build, reviewed_target, *, review_receipt=WINDPOST_RECEIPT):
+    require(work.get("version") == 2, "historical work v1 requires its original producer")
     check(work, "work")
     check(reviewed_target, "destination")
     selection = select(build, document)
@@ -19,15 +57,21 @@ def crosswalk(work, document, build, reviewed_target):
     require(work["project"] == document["project"] and
             job["need"] == document["requirement"]["key"] and
             len(set(unmet)) == len(unmet) and job["need"] not in unmet, "ambiguous need")
-    require(proposal["work"] == job["key"] and proposal["contributor"] == person["id"]
-            and proposal["variant"] in manifest["selected"], "unbound contribution")
-    scope = {"need": document["requirement"], "variant": index(document["revisions"])[proposal["variant"]],
-             "target": reviewed_target}
-    require(review["need"] == job["need"] and review["variant"] == proposal["variant"]
-            and review["target"] == reviewed_target["key"] and review["scope"] == digest(scope),
-            "wrong review scope")
-    if review["target"] == manifest["destination"]["key"]:
+    require(proposal["work"] == job["key"] and proposal["contributor"] == person["id"],
+            "unbound contribution")
+    require(review["scope"] == review_receipt, "untrusted review receipt")
+    historical = reopen_review(work["reviewEvidence"], review_receipt)
+    decision = {key: value for key, value in review.items() if key != "scope"}
+    reviewed = historical["candidate"]["manifest"]
+    require(decision == historical["decision"] and proposal == historical["proposal"]
+            and reviewed_target == reviewed["destination"], "wrong review scope")
+    if reviewed_target["key"] == manifest["destination"]["key"]:
         require(reviewed_target == manifest["destination"], "ambiguous destination revision")
+    # Same keys with changed bytes are contradictory evidence. A distinct root or
+    # revision is a different candidate and receives no decision from this record.
+    if reviewed["root"] == manifest["root"]:
+        require(reviewed["input"] == manifest["input"], "wrong review scope: changed source")
+    applies = selection == historical["selection"] and historical["implementation"] == review_implementation()
     routes = {r["id"]: r for r in work["routes"]}
     tools = {t["id"]: t for t in work["tools"]}
     require(len(routes) == len(work["routes"]) and len(tools) == len(work["tools"])
@@ -47,4 +91,4 @@ def crosswalk(work, document, build, reviewed_target):
             "support": tool["state"], "inputs": route["inputs"],
         }
     return {"work": deepcopy(work), "routes": assessment, "reviewTarget": digest(reviewed_target),
-            "selection": selection, "reviewApplies": reviewed_target == manifest["destination"]}
+            "selection": selection, "reviewApplies": applies, "reviewReceipt": review["scope"]}

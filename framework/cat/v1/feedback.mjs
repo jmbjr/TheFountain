@@ -54,4 +54,11 @@ async function exercise({manifest, role, words, uuid}) {
 }
 
 const inputs = JSON.parse(readFileSync(0, 'utf8'));
-process.stdout.write(JSON.stringify(await Promise.all(inputs.map(exercise))));
+async function reopenSaved({svg, ledger, manifest}) {
+  const catalog = [manifest];
+  const report = await v2.reopen(svg, catalog);
+  return {report, ledger: v2.validateLedger(ledger, report, catalog)};
+}
+
+const result = Array.isArray(inputs) ? await Promise.all(inputs.map(exercise)) : await reopenSaved(inputs);
+process.stdout.write(JSON.stringify(result));

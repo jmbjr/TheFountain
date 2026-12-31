@@ -1,29 +1,317 @@
 {
-  "version": 1,
+  "version": 2,
   "project": "windpost",
-  "unmet": [{"key": "sound/main/1", "criterion": "Offer an audible cue as a separate option."}],
+  "unmet": [
+    {
+      "key": "sound/main/1",
+      "criterion": "Offer an audible cue as a separate option."
+    }
+  ],
   "assignment": {
-    "key": "interval/main/1", "need": "wait/main/1",
+    "key": "interval/main/1",
+    "need": "wait/main/1",
     "deliverable": "Supply an editable signal interval.",
-    "alternatives": ["compose", "import"]
+    "alternatives": [
+      "compose",
+      "import"
+    ]
   },
-  "contributor": {"id": "sample-author", "skills": ["modeling"], "familiar": ["archive"]},
+  "contributor": {
+    "id": "sample-author",
+    "skills": [
+      "modeling"
+    ],
+    "familiar": [
+      "archive"
+    ]
+  },
   "routes": [
-    {"id": "compose", "capability": "archive-reopen", "skills": ["modeling"], "tool": "archive", "inputs": "ready"},
-    {"id": "import", "capability": "legacy-import", "skills": ["conversion"], "tool": "reader", "inputs": "unknown"}
+    {
+      "id": "compose",
+      "capability": "archive-reopen",
+      "skills": [
+        "modeling"
+      ],
+      "tool": "archive",
+      "inputs": "ready"
+    },
+    {
+      "id": "import",
+      "capability": "legacy-import",
+      "skills": [
+        "conversion"
+      ],
+      "tool": "reader",
+      "inputs": "unknown"
+    }
   ],
   "tools": [
-    {"id": "archive", "version": "1", "capability": "archive-reopen", "state": "verified", "evidence": "test_receipt_and_create_only_storage"},
-    {"id": "reader", "version": null, "capability": "legacy-import", "state": "unverified", "evidence": null}
+    {
+      "id": "archive",
+      "version": "1",
+      "capability": "archive-reopen",
+      "state": "verified",
+      "evidence": "test_receipt_and_create_only_storage"
+    },
+    {
+      "id": "reader",
+      "version": null,
+      "capability": "legacy-import",
+      "state": "unverified",
+      "evidence": null
+    }
   ],
   "proposal": {
-    "variant": "rest/base/1", "work": "interval/main/1", "contributor": "sample-author",
-    "route": "compose", "license": null
+    "variant": "rest/base/1",
+    "work": "interval/main/1",
+    "contributor": "sample-author",
+    "route": "compose",
+    "license": null
   },
   "review": {
-    "need": "wait/main/1", "variant": "rest/base/1", "target": "ring/demo/1",
-    "scope": "c9b4687792a8426c7e95d191d4c6e3d12420f9b2de59be971b39a19a4b8ac37c",
-    "role": "synthetic-reviewer", "decision": "changes-requested",
-    "reason": "Check legibility on the circular display."
+    "need": "wait/main/1",
+    "variant": "rest/base/1",
+    "target": "ring/demo/1",
+    "role": "synthetic-reviewer",
+    "decision": "changes-requested",
+    "reason": "Check legibility on the circular display.",
+    "id": "ring-review/sample/1",
+    "observedAt": "2026-12-30T00:00:00Z",
+    "scope": "1b6f711740d6eb666b33880ef8d92ea7cdca95bbb180b34d29960ce460167511"
+  },
+  "reviewEvidence": {
+    "archive": {
+      "version": 1,
+      "project": "windpost",
+      "intent": {
+        "key": "spacing/main/1",
+        "words": "Make waiting after a signal predictable.",
+        "source": "Synthetic design brief, exercise 1"
+      },
+      "requirement": {
+        "key": "wait/main/1",
+        "intent": "spacing/main/1",
+        "criterion": "Show the authored interval and block reuse for that many complete turns."
+      },
+      "profiles": [
+        {
+          "key": "turns/core/1",
+          "layer": "ruleset",
+          "minimum": 1,
+          "maximum": 12
+        },
+        {
+          "key": "windpost/demo/1",
+          "layer": "game",
+          "minimum": 2,
+          "maximum": 6
+        }
+      ],
+      "revisions": [
+        {
+          "key": "rest/base/1",
+          "kind": "cooldown",
+          "name": "Signal interval",
+          "parent": null,
+          "origin": "wait/main/1",
+          "links": [],
+          "data": {
+            "turns": 3
+          }
+        },
+        {
+          "key": "pulse/base/1",
+          "kind": "ability",
+          "name": "Lantern pulse",
+          "parent": null,
+          "origin": "wait/main/1",
+          "links": [
+            {
+              "relation": "cooldown",
+              "to": "rest/base/1"
+            }
+          ],
+          "data": {}
+        },
+        {
+          "key": "keeper/base/1",
+          "kind": "character",
+          "name": "Beacon keeper",
+          "parent": null,
+          "origin": "wait/main/1",
+          "links": [
+            {
+              "relation": "learns",
+              "to": "pulse/base/1"
+            }
+          ],
+          "data": {}
+        },
+        {
+          "key": "panel/base/1",
+          "kind": "editor",
+          "name": "Interval inspector",
+          "parent": null,
+          "origin": "wait/main/1",
+          "links": [],
+          "data": {
+            "control": "turn-field",
+            "capability": "edit-turns",
+            "property": "turns"
+          }
+        },
+        {
+          "key": "compact/base/1",
+          "kind": "editor",
+          "name": "Small inspector",
+          "parent": null,
+          "origin": "wait/main/1",
+          "links": [
+            {
+              "relation": "includes",
+              "to": "panel/base/1"
+            }
+          ],
+          "data": {}
+        }
+      ],
+      "sidecar": [
+        {
+          "for": "keeper/base/1",
+          "source": "synthetic-brief",
+          "raw": "Ink name unknown",
+          "disposition": "informational"
+        }
+      ]
+    },
+    "candidate": {
+      "manifest": {
+        "project": "windpost",
+        "root": "keeper/base/1",
+        "input": "9f6410d68ba6a8d7471da0fd64466365eeb3ca09698ca65c82a43b32896170da",
+        "selected": [
+          "rest/base/1",
+          "pulse/base/1",
+          "keeper/base/1"
+        ],
+        "profiles": [
+          "turns/core/1",
+          "windpost/demo/1"
+        ],
+        "unresolved": [],
+        "version": 1,
+        "destination": {
+          "key": "ring/demo/1",
+          "platform": "bench",
+          "platformVersion": 1,
+          "format": "ring",
+          "formatVersion": 1,
+          "adapter": "markers/1",
+          "capacity": 6
+        },
+        "checks": [
+          {
+            "capability": "identity",
+            "support": "exact",
+            "met": true,
+            "prerequisite": "v1 records",
+            "evidence": "ordered closure compared after projection",
+            "consequence": "retain keys, provenance and typed links"
+          },
+          {
+            "capability": "cooldown",
+            "support": "conditional",
+            "met": true,
+            "prerequisite": "one marker per turn",
+            "evidence": "3 turns vs 6 slots",
+            "consequence": "encode every turn"
+          }
+        ],
+        "status": "projected",
+        "tests": [
+          "reuse-boundary",
+          "ring-readback"
+        ],
+        "output": "fd7abafb9a4fc296ee6372c1dccfdef846f760063f2bbbab4c1a1991509d3617"
+      },
+      "artifact": {
+        "instance": "keeper/base/1",
+        "records": [
+          {
+            "key": "rest/base/1",
+            "kind": "cooldown",
+            "name": "Signal interval",
+            "parent": null,
+            "origin": "wait/main/1",
+            "links": [],
+            "data": {}
+          },
+          {
+            "key": "pulse/base/1",
+            "kind": "ability",
+            "name": "Lantern pulse",
+            "parent": null,
+            "origin": "wait/main/1",
+            "links": [
+              {
+                "relation": "cooldown",
+                "to": "rest/base/1"
+              }
+            ],
+            "data": {}
+          },
+          {
+            "key": "keeper/base/1",
+            "kind": "character",
+            "name": "Beacon keeper",
+            "parent": null,
+            "origin": "wait/main/1",
+            "links": [
+              {
+                "relation": "learns",
+                "to": "pulse/base/1"
+              }
+            ],
+            "data": {}
+          }
+        ],
+        "view": {
+          "slots": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    "selection": "5d1525bcd3034c9c682ced68d792ed41d229d4f9914eee888f073899b9803839",
+    "decision": {
+      "need": "wait/main/1",
+      "variant": "rest/base/1",
+      "target": "ring/demo/1",
+      "role": "synthetic-reviewer",
+      "decision": "changes-requested",
+      "reason": "Check legibility on the circular display.",
+      "id": "ring-review/sample/1",
+      "observedAt": "2026-12-30T00:00:00Z"
+    },
+    "proposal": {
+      "variant": "rest/base/1",
+      "work": "interval/main/1",
+      "contributor": "sample-author",
+      "route": "compose",
+      "license": null
+    },
+    "implementation": {
+      "core.py": "421adcedb7bcda66543de072f9cd03bf7eb6fc45592d498530f2d3347d73d05f",
+      "domain.py": "63584bce8d9c3519a069cc945fefbd0bbb4549a33d27a25b0d754e6016801483",
+      "targets.py": "d178806ddf08ac01399eef504a6e77292c7768ef3358bbf0cf5849d4cb11ca05",
+      "archive.schema.json": "20ad2d85e02f90dad26fb875215bdf9bbac22ff000280f6c3f1a0e5fe9bfbe6d",
+      "destination.schema.json": "180d67192c58dbb1a1f8941e567f68d35627728f8ae4dbf750d8373e9a1ad177",
+      "manifest.schema.json": "33196b5ef240ddb95fc2bc72c91508979f6ea1963f8056d723cadd8d1e8e7ba7"
+    }
   }
 }
