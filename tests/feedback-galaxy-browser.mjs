@@ -110,7 +110,7 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
     await click('+ Zoom');
     // A translated label must have no influence on target resolution.
     await age.evaluate(el=>{el.dataset.label='Résumé du système'; el.textContent=el.dataset.label;});
-    await annotate(age);
+    await annotate(page.locator('time[data-label="Résumé du système"]'));
     await keep('Once the summary is stale, highlight the age.');
     await enter(); await page.locator('.fb-board').press('Enter');
     await click('Undo'); await keep('Remove this temporary observation.');
