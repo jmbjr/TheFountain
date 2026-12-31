@@ -1,5 +1,11 @@
 # TheFountain — current state and fresh-session handoff
 
+## Galaxy feedback · commissioned 30 December 2026
+
+Main `6cbe0924c6f631f6ceae9742156ff980e574be1f` includes merged #248 and #249 (Edition 10). Their earlier pending descriptions below are historical. The Integration Lead selected [#250](https://github.com/jmbjr/TheFountain/issues/250) after #245 under the [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). [Draft #251](https://github.com/jmbjr/TheFountain/pull/251) brings shared local feedback into public and isolated Galaxy. The CAT bridge imports the same v2 operations. No new governance edition. See [the game handoff](../game/spacetraders/HANDOFF.md) for evidence, gaps and independent review. Device and production decisions remain with the Lead.
+
+**31 December correction pass** · Independent strategy re-review pending on #251. Engineering reproduced F1–F3 on `e1d9bc5d`. The [Galaxy review guide](../game/spacetraders/docs/feedback.md) records stable age references, explicit implementation ownership and repeatable downloads. Preserve the original build for historical feedback. The shared scene API retains the existing envelope and CAT remains unchanged in this pass.
+
 ## CAT architecture · 30 December 2026
 
 **Accepted baseline** · TheFountain main `b1f2d768938f7366ff12f27e23ee644064d34040` follows the #248 merge. DODGE master `581f64cbc1be3fd0d63e2722683a8a6a02bd2e07` is separate from the unchanged CI pin `978700d8c2887f65a60930f9e0f2ac8f8963d2f9`. No portable uploads were available for comparison. Verify actual main and both queues before resuming.

@@ -1,3 +1,4 @@
+import {clearFeedback} from '../feedback.mjs';
 import {personalSession} from './session.mjs';
 import {describeFleet} from '../fleet.mjs';
 
@@ -170,6 +171,7 @@ async function start() {
       panel.replaceChildren();
       leave.hidden = !connected;
       if (!connected) {
+        clearFeedback();
         trail=[];
         const keepPublic=publicWide && ['Observation unavailable','Reads paused','Read timed out'].includes(phase) &&
           Date.now()<galaxyStatus.next;
@@ -276,6 +278,7 @@ async function start() {
     await new Promise(resolve => window.addEventListener('pagehide', () => {
       // Clear before a mobile browser freezes the page in its back/forward cache.
       leaveMap();
+      clearFeedback();
       clearInterval(clock);
       updateTimedView = null;
       document.removeEventListener('visibilitychange', visibility);

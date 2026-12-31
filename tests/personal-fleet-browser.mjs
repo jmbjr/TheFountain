@@ -1,3 +1,4 @@
+import {verifySelection} from './feedback-traversal.mjs';
 import {execFileSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
@@ -9,6 +10,8 @@ import {openPicker,selectIndex,visibility} from './galaxy-review-browser.mjs';
 import {syntheticIndex, addNeighbor} from './galaxy-fixture.mjs';
 import {orientationRoutes} from './spacetraders-public-fixture.mjs';
 import {inspect} from './fleet-evidence.mjs';
+import {investigation} from '../framework/feedback/v2/scenes.mjs';
+import {galaxyProfile} from '../game/spacetraders/feedback.mjs';
 
 export async function inspectPersonalFleet(browser) {
   const temp = await mkdtemp(join(tmpdir(), 'personal-fleet-'));
@@ -88,6 +91,7 @@ export async function inspectPersonalFleet(browser) {
       check(await page.locator('input').count() === 0);
     }
     await page.goto(site + '/');
+    check(!await page.locator('.fb-entry').count());
     stage = 'connect';
     await connect();
     await see('-42 credits');
@@ -124,12 +128,53 @@ export async function inspectPersonalFleet(browser) {
     await selectIndex(chooser,galaxy);
     await see('Full coverage');
     await see('▲ DAWN-1 · X1-ARC-A');
+    stage = 'isolated feedback · allowlisted geometry only';
+    const filters=page.locator('.galaxy-sky h3').filter({hasText:'Filter layers'});
+    await filters.evaluate(el=>el.scrollIntoView({block:'center'}));
+    const rect=await filters.boundingBox(), viewport=page.viewportSize();
+    await page.locator('.fb-entry').tap();
+    const board=await page.locator('.fb-board > svg').boundingBox();
+    const scale=Math.min(board.width/viewport.width,board.height/viewport.height);
+    await page.touchscreen.tap(board.x+board.width/2+(rect.x+rect.width/2-viewport.width/2)*scale,
+      board.y+board.height/2+(rect.y+rect.height/2-viewport.height/2)*scale);
+    const words=page.getByLabel('Observation',{exact:true});
+    await words.fill(key);
+    await click('Keep note');
+    check(await page.locator('.fb-status').isVisible());
+    await words.fill('Make these map controls easier to reach.');
+    await click('Keep note');
+    await page.locator('.fb-entry').tap();
+    await click('Review (1)');
+    await click('Preview export');
+    expectView=true;
+    const downloadReport=async()=>{
+      const report=page.waitForEvent('download');
+      await click('Download SVG');
+      const text=await readFile(await (await report).path(),'utf8');
+      inspect([key,...key.split('.'),'DAWN-1','DAWN-2','FORGE','Authorization'],[text]);
+      check((await page.locator('.fb-status').textContent()).includes('Download requested'));
+      return text;
+    };
+    const sheet=await downloadReport();
+    check(await downloadReport()===sheet);
+    expectView=false;
+    check(sheet.includes('spacetraders/galaxy/isolated'));
+    const investigationFile=investigation(galaxyProfile(true));
+    await investigationFile.read(sheet);
+    const verified=(await investigationFile.preview()).sealed;
+    verifySelection(verified,verified.observations[0],'instance/filters','control/filters','galaxy-layers');
+    await click('Resume');
     stage = 'public galaxy during suspended private session';
     const returning=page.getByLabel('Refresh when I return');
     await returning.uncheck();
     const beforeSuspend=[apiReads,publicReads];
-    await visibility(page,true); await visibility(page,false);
+    const previousEntry=await page.locator('.fb-entry').elementHandle();
+    await visibility(page,true);
+    check(await previousEntry.evaluate(el=>!el.isConnected && el.onclick===null));
+    await previousEntry.dispose();
+    await visibility(page,false);
     await see('Full coverage');
+    check(await page.locator('.fb-entry').textContent()==='Feedback · 1');
     stage = 'withhold suspended ship controls';
     check(!await page.getByLabel('Compare from ship').count());
     check(!(await page.locator('main').textContent()).includes('DAWN-1'));

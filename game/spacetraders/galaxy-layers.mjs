@@ -1,3 +1,4 @@
+import {register, layerKey} from './feedback.mjs';
 import {fields,operators,palette,shapes} from './galaxy-notebook.mjs';
 
 function select(label,values,current,change) {
@@ -21,7 +22,7 @@ export function layerControls(host,layers,changed) {
   }
   function render() {
     host.replaceChildren();
-    const title=document.createElement('h3'); title.textContent='Filter layers'; host.append(title);
+    const title=document.createElement('h3'); title.textContent='Filter layers'; host.append(register(title,'filters'));
     const bar=document.createElement('div'); bar.className='layer-bar'; host.append(bar);
     for (const l of layers) {
       const group=document.createElement('span'); group.className='layer-chip';
@@ -30,8 +31,12 @@ export function layerControls(host,layers,changed) {
       });
       toggle.setAttribute('aria-pressed',String(l.enabled));
       group.append(toggle,button('Edit '+l.name,()=>{editing=l; render();})); bar.append(group);
+      const key=layerKey(l);
+      register(group,'layer',key);
+      register(toggle,'visibility',key,()=>l.enabled);
+      register(group.lastChild,'edit',key);
     }
-    const plus=button('Add layer',()=>add()); plus.disabled=layers.length>=24; bar.append(plus);
+    const plus=button('Add layer',()=>add()); plus.disabled=layers.length>=24; bar.append(register(plus,'add'));
     const l=editing;
     if (!l || !layers.includes(l)) return;
     const editor=document.createElement('div'); editor.className='layer-editor'; host.append(editor);
@@ -57,6 +62,8 @@ export function layerControls(host,layers,changed) {
       select('Marker shape',shapes,l.shape,v=>{l.shape=v; changed(); render();}),
       unknown,button('Done',()=>{editing=null; render();}),
       button('Delete layer',()=>{layers.splice(layers.indexOf(l),1); editing=null; changed(); render();}));
+    const keys=['name','field','operator','value','color','shape','unknown','done','delete'];
+    [...editor.children].forEach((el,i)=>register(el,keys[i],layerKey(l),keys[i]==='unknown'?()=>l.showUnknown:null));
   }
   render(); return {add,render};
 }

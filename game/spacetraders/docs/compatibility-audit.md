@@ -1,5 +1,9 @@
 # SpaceTraders · bounded compatibility audit
 
+## Galaxy feedback · #250
+
+[Coverage inventory, evidence and acceptance](feedback.md) · Shared typed feedback links a presentation control to the Galaxy view or layer renderer and the applicable #242 or #244 requirement. The Galaxy is an observation sidecar. No First Delivery semantic reference, upstream extension, resolver, gameplay or release-history change. The [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) governs both origins.
+
 **Voice** · Engineering AI | **Human sponsor** · Integration Lead | **Kind** · accepted First Delivery scope | **Scope** · #232 under [#231](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline), 24 December 2026.
 
 The Integration Lead commissioned a credential-free, one-trip teaching decision. Engineering supplied the local numbers and names beyond that brief. These are synthetic teaching rules. SpaceTraders alone could confirm any future live state.

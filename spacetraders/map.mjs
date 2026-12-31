@@ -1,3 +1,4 @@
+import {clearFeedback} from '../game/spacetraders/feedback.mjs';
 import {publicClient} from './public.mjs';
 import {systemReference} from '../game/spacetraders/universe.mjs';
 import {explorationMap} from '../game/spacetraders/exploration-map.mjs';
@@ -95,7 +96,7 @@ document.addEventListener('visibilitychange', () => {
   }
   void open();
 });
-window.addEventListener('pagehide', forget);
+window.addEventListener('pagehide', ()=>{clearFeedback(); forget();});
 window.addEventListener('pageshow', e => { if (e.persisted) open(); });
 const initial = new URLSearchParams(location.search).get('place');
 if (initial && systemReference(initial)) { field.value = symbol = initial; open(); }

@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 3
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^report/[a-f0-9-]{36}$"
+    },
+    "manifest": {
+      "$ref": "manifest.schema.json"
+    },
+    "viewport": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 19999
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^observation/[a-z0-9/-]+$",
+            "maxLength": 100
+          },
+          "words": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^mark/[a-z0-9/-]+$",
+                  "maxLength": 100
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^instance/[a-z0-9/-]+$",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  ]
+                },
+                "point": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "path": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 1,
+                  "maxItems": 256
+                },
+                "shape": {
+                  "enum": [
+                    "pin",
+                    "box",
+                    "arrow",
+                    "freehand"
+                  ]
+                },
+                "frame": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 20000
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "attachment": {
+                  "type": "null"
+                },
+                "context": {
+                  "type": "null"
+                },
+                "control": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^control/[a-z0-9/-]+$",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "id",
+                "target",
+                "reason",
+                "point",
+                "path",
+                "shape",
+                "frame",
+                "attachment",
+                "context",
+                "control"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "scene": {
+            "type": "object",
+            "description": "Adapter-owned closed schema. Validate against the trusted product profile."
+          }
+        },
+        "required": [
+          "id",
+          "words",
+          "marks",
+          "scene"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "role": {
+      "type": "null"
+    },
+    "attachments": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^revision/[0-9a-f]{64}$"
+    },
+    "predecessor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^revision/[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "description": "Must exactly equal the trusted build profile on import."
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "manifest",
+    "viewport",
+    "observations",
+    "role",
+    "attachments",
+    "revision",
+    "predecessor",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "title": "TheFountain feedback scene profile"
+}

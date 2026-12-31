@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -62,10 +63,10 @@ def main():
     asset = {"id": "attachment/" + hashlib.sha256(swatch.encode()).hexdigest(),
              "mime": "image/x-portable-pixmap", "text": swatch}
     page = page.replace("/* ASSETS */", json.dumps([asset]))
-    page = page.replace("/* FRAMEWORK */", (HERE / "report.js").read_text())
-    graph = (HERE / "graph.js").read_text().replace("/* RELATIONS */", (HERE / "relations.json").read_text())
-    page = page.replace("/* GRAPH */", graph)
-    page = page.replace("/* LEDGER */", (HERE / "ledger.js").read_text())
+    for slot, name in [("FRAMEWORK", "report"), ("GRAPH", "graph"), ("LEDGER", "ledger")]:
+        script = re.sub(r"^(import|export) .*?$", "", (HERE / f"{name}.js").read_text(), flags=re.M)
+        script = script.replace("const relations = rules;", "const relations = " + (HERE / "relations.json").read_text() + ";")
+        page = page.replace(f"/* {slot} */", script)
     out.write_text(page, encoding="utf-8")
 
 

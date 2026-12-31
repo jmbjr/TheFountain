@@ -1,3 +1,4 @@
+import {feedbackJourney} from './feedback-galaxy-browser.mjs';
 import {exploreStars,partialSavedView} from './galaxy-exploration-browser.mjs';
 // Runs in the existing conformance job, which provisions Playwright before npm test.
 import {galaxyJourney,partialGalaxy} from './galaxy-browser.mjs';
@@ -25,11 +26,13 @@ const assets = [
   'game/spacetraders/sidecars/observations.json', 'game/spacetraders/dodge/first-delivery.json',
   'game/spacetraders/scenarios/first-delivery/scenario.json'
 ];
-const mapAssets = ['game/spacetraders/galaxy-notebook.mjs','game/spacetraders/galaxy-layers.mjs','game/spacetraders/index-picker.mjs','game/spacetraders/galaxy.mjs','game/spacetraders/galaxy-view.mjs','game/spacetraders/exploration-map.mjs','game/spacetraders/reset-index.mjs','game/spacetraders/map.css','game/spacetraders/atlas.mjs','game/spacetraders/system-map.mjs',
+const mapAssets = ['framework/feedback/v2/relations.json','framework/feedback/v2/report.js',
+  'framework/feedback/v2/graph.js','framework/feedback/v2/scenes.mjs','game/spacetraders/feedback-build.mjs',
+  'game/spacetraders/feedback.mjs','game/spacetraders/galaxy-notebook.mjs','game/spacetraders/galaxy-layers.mjs','game/spacetraders/index-picker.mjs','game/spacetraders/galaxy.mjs','game/spacetraders/galaxy-view.mjs','game/spacetraders/exploration-map.mjs','game/spacetraders/reset-index.mjs','game/spacetraders/map.css','game/spacetraders/atlas.mjs','game/spacetraders/system-map.mjs',
   'spacetraders/map.mjs','spacetraders/map.html'];
 const index = path => path.endsWith('/') ? path + 'index.html' : path;
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const types = {'.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mjs': 'text/javascript'};
+const types = {'.js':'text/javascript','.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mjs': 'text/javascript'};
 
 test('portal routes resolve and practice assets have no remote destinations or credential intake', async () => {
   const html = await read('index.html');
@@ -59,15 +62,17 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     if (required || error.code !== 'MODULE_NOT_FOUND') throw error;
     return t.skip('Playwright missing. See game/spacetraders/HANDOFF.md');
   }
+  const manual=!process.env.CI && process.env.GALAXY_REVIEW==='1';
   let browser;
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch({headless:!manual});
   } catch (error) {
     if (required || !error.message.includes("Executable doesn't exist")) throw error;
     return t.skip('Install Playwright Chromium to run the journey');
   }
   t.after(() => browser.close());
-  await t.test('isolated personal fleet · offline synthetic phone', () => inspectPersonalFleet(browser));
+  if (!manual)
+    await t.test('isolated personal fleet · offline synthetic phone', () => inspectPersonalFleet(browser));
   const server = createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/cors-fixture') {
       res.writeHead(200, {'Content-Type': 'text/html'}).end('<title>Loopback fixture</title>');
@@ -88,6 +93,9 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   const origin = 'http://127.0.0.1:' + server.address().port;
   const home = origin + prefix;
 
+  if (manual)
+    return feedbackJourney(browser,home,true,t,true);
+  for (const touch of [true,false]) await t.test('Feedback · Galaxy '+(touch?'touch':'desktop'),t=>feedbackJourney(browser,home,touch,t));
   await t.test('ST2E partial saved investigation with an unplotted selection',()=>partialSavedView(browser,home));
   for (const touch of [true,false]) await t.test('ST2E five stars · '+(touch?'touch':'desktop'),t=>exploreStars(browser,home,touch,t));
   await t.test('ST2D · partial data, rate hold, failed status, retry and reset on resume',()=>partialGalaxy(browser,home));

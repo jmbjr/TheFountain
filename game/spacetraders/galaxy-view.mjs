@@ -1,3 +1,4 @@
+import {register, galaxyFeedback, freezeGalaxy} from './feedback.mjs';
 import {extent, parseIndex, separation} from './galaxy.mjs';
 import {systemReference, marketplace, maxPage} from './universe.mjs';
 import {saveGalaxy, loadGalaxy, validateGalaxyGeometry, retain, starSources, matchStar, colors, palette} from './galaxy-notebook.mjs';
@@ -19,10 +20,11 @@ function node(tag, value, cls) {
   if (cls) n.className = cls;
   return n;
 }
-function action(label, fn) {
+function action(label, fn, key, ref) {
   const n = node('button',label);
   n.type = 'button';
   n.onclick = fn;
+  if (key) register(n,key,ref);
   return n;
 }
 
@@ -114,14 +116,26 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   for (const [key,label] of [['viewing','Auto-refresh while viewing'],['returning','Refresh when I return']]) {
     const wrap=node('label',label), input=node('input'); input.type='checkbox'; input.checked=prefs[key];
     input.onchange=()=>{prefs[key]=input.checked; nextCheck=Date.now()+fresh;};
-    wrap.prepend(input); toggles.append(wrap); checks[key]=input;
+    register(wrap,key,'',()=>input.checked); wrap.prepend(input); toggles.append(wrap); checks[key]=input;
   }
   const controls=layerControls(layerHost,layers,()=>{invalidate(); draw();});
   const coverage=node('p',null,'map-meta');
   sky.append(plot,coordinate,tools,layerHost,counts);
   inspector.append(detail); workspace.append(sky,inspector);
   root.append(title,anchor,coverage,workspace,highlights,legend,neighbors,notice,source,ageLine,toggles,reads);
+  register(plot,'map');
+  register(coordinate,'position');
+  register(coverage,'coverage');
+  register(highlights,'highlight');
+  register(source,'source');
+  register(counts,'counts');
   host.replaceChildren(root);
+  const feedback=galaxyFeedback();
+  feedback.mount(root,()=>{
+    if (!alive() || !root.isConnected || document.querySelector('input[type=password]')) throw Error();
+    evaluateLayers();
+    return freezeGalaxy(root,plot,status.reset,camera,scale(),stars,selected,highlightsStar,matches,palette);
+  });
   const ink = plot.getContext('2d');
   const size = () => ({w:plot.clientWidth,h:plot.clientHeight});
   function scale() {
@@ -341,8 +355,9 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     if (['+','=','-'].includes(e.key)) {e.preventDefault(); zoom(e.key==='-'?.5:2);}
   };
   const complete = ()=>total != null && stars.size===total;
-  function age(label,at) {
-    const el=node('time'); el.dataset.at=at; el.dataset.label=label; updateAge(el); return el;
+  function age(label,at,ref) {
+    const el=node('time'); el.dataset.at=at; el.dataset.label=label; updateAge(el);
+    return register(el,'age',ref,()=>Date.now()-at>=fresh?'stale':'recent');
   }
   function updateAge(el) {
     const at=Number(el.dataset.at);
@@ -355,14 +370,14 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       detail.append(node('p',rule.name+' · '+verdict[matchStar(rule,s,data)],'map-meta'));
     }
     const geometryAt=indexAt ?? times.get(s.symbol);
-    if (geometryAt) detail.append(age('Geometry',geometryAt));
-    const button=(text,fn)=>{const b=action(text,fn); b.disabled=passive || client.wait()>0; detail.append(b);};
-    button('Refresh star details',()=>inspect(s.symbol,'system',1,true));
+    if (geometryAt) detail.append(age('Geometry',geometryAt,'geometry/'+s.symbol));
+    const button=(text,fn,key,ref=s.symbol)=>{const b=action(text,fn,key,ref); b.disabled=passive || client.wait()>0; detail.append(b);};
+    button('Refresh star details',()=>inspect(s.symbol,'system',1,true),'reload');
     if (pendingRead?.startsWith(s.symbol+'/')) detail.append(node('p','Reading public star data…'));
     if (errorFor===s.symbol) detail.append(node('p','Read incomplete · retry when available. Cached observations retained.'));
     if (!summary) detail.append(node('p','System summary unknown.'));
     else {
-      detail.append(age('System summary',summary.at));
+      detail.append(age('System summary',summary.at,'summary/'+s.symbol));
       for (const field of ['name','constellation','sector','factions']) {
         const v=summary[field];
         detail.append(node('p',field[0].toUpperCase()+field.slice(1)+' · '+(Array.isArray(v)?v.join(', ')||'None listed':v??'Unknown')));
@@ -370,11 +385,11 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       const rows=node('div',null,'waypoint-list');
       for (const w of summary.waypoints) rows.append(node('p',w.symbol+' · '+pretty(w.type)+' · ('+w.x+', '+w.y+') · orbits '+(w.orbits??'unknown')+
         ' · orbitals '+((w.orbitals?.join(', ') ?? 'unknown') || 'none')));
-      detail.append(node('h4',summary.waypointsKnown ? summary.waypoints.length+' waypoint summaries':'Waypoint summaries unknown'),rows);
+      detail.append(register(node('h4',summary.waypointsKnown ? summary.waypoints.length+' waypoint summaries':'Waypoint summaries unknown'),'sites',s.symbol),rows);
     }
-    button('Layer from '+s.type,()=>controls.add('type',s.type));
+    button('Layer from '+s.type,()=>controls.add('type',s.type),'derive');
     for (const p of pages) {
-      detail.append(age('Waypoint details · page '+p.page+' of '+p.pages,p.at));
+      detail.append(age('Waypoint details · page '+p.page+' of '+p.pages,p.at,'waypoints/'+s.symbol+'/'+p.page));
       button('Refresh waypoint page '+p.page,()=>inspect(s.symbol,'waypoints',p.page,true));
       const rows=node('div',null,'waypoint-list');
       for (const w of p.rows) rows.append(node('p',w.symbol+' · '+(w.traits?.join(', ')??'Traits unknown')+' · faction '+(w.faction??'unknown')+
@@ -382,9 +397,9 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       detail.append(rows);
     }
     const next=(pages.at(-1)?.page??0)+1;
-    if (next<=Math.min(maxPage,pages.at(-1)?.pages??1)) button('Read waypoint details · page '+next,()=>inspect(s.symbol,'waypoints',next));
+    if (next<=Math.min(maxPage,pages.at(-1)?.pages??1)) button('Read waypoint details · page '+next,()=>inspect(s.symbol,'waypoints',next),'read',s.symbol+'/'+next);
     for (const r of data.filter(r=>r.kind==='market')) {
-      detail.append(age('Market '+r.symbol,r.at));
+      detail.append(age('Market '+r.symbol,r.at,'market/'+r.symbol));
       for (const k of ['imports','exports','exchange']) detail.append(node('p',k+' · '+(r[k]?.join(', ')??'unknown')));
       button('Refresh listing '+r.symbol,()=>run(async()=>{
         const m=await client.read({kind:'market',system:s.symbol,waypoint:r.symbol},status.reset);
@@ -405,30 +420,32 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       anchor.textContent+=' · '+units(radius)+' gu from center (0, 0) · '+
         (box.rim ? Math.round(100*radius/box.rim)+'% of the plotted outer radius' : 'outer radius unknown');
     }
-    tools.replaceChildren(action('− Zoom',()=>zoom(.5)),action('+ Zoom',()=>zoom(2)),
-      action('Whole galaxy',()=>{remember(); fit(); draw();}),
-      action('Recenter',()=>region(stars.get(shipId) ?? stars.get(selected) ?? box,camera.zoom)));
+    tools.replaceChildren(action('− Zoom',()=>zoom(.5),'out'),action('+ Zoom',()=>zoom(2),'in'),
+      action('Whole galaxy',()=>{remember(); fit(); draw();},'whole'),
+      action('Recenter',()=>region(stars.get(shipId) ?? stars.get(selected) ?? box,camera.zoom),'center'));
     if (ship) tools.append(action('Return to ship',ship));
-    if (trail.length) tools.append(action('Back one view',()=>{({camera,selected}=trail.pop()); draw();}));
-    if (back) tools.append(action('Back to system chart',back));
+    if (trail.length) tools.append(action('Back one view',()=>{({camera,selected}=trail.pop()); draw();},'back'));
+    if (back) tools.append(action('Back to system chart',back,'chart'));
     detail.replaceChildren(); neighbors.replaceChildren();
     const s=stars.get(selected);
+    register(detail,'summary');
     if (s) {
       const tags=[s.symbol===shipId?(transit?'Observed route endpoint':'Selected ship'):null,s.symbol===home?'Personal HQ':null,
         targets.has(s.symbol)?'Delivery target':null,...[...factions].filter(([,f])=>f.hq===s.symbol).map(([f,evidence])=>f+' faction HQ · '+observed(evidence.at))].filter(Boolean);
-      detail.append(node('h3',s.symbol),node('p',[pretty(s.type),'('+s.x+', '+s.y+')',...tags].join(' · ')));
+      register(detail,'details',s.symbol);
+      detail.append(register(node('h3',s.symbol),'heading',s.symbol),node('p',[pretty(s.type),'('+s.x+', '+s.y+')',...tags].join(' · ')));
       if (origin && origin.symbol!==s.symbol) detail.append(node('p',separation(origin,s)+' from '+origin.symbol));
       renderInspector(s);
-      detail.append(action('Zoom to neighborhood',()=>region(s,Math.max(8,camera.zoom*2))),...(enter?[action('Enter system chart',()=>enter(s.symbol))]:[]));
+      detail.append(action('Zoom to neighborhood',()=>region(s,Math.max(8,camera.zoom*2)),'near',s.symbol),...(enter?[action('Enter system chart',()=>enter(s.symbol),'enter',s.symbol)]:[]));
       const coincident=[...stars.values()].filter(n=>n.symbol!==s.symbol && n.x===s.x && n.y===s.y);
       if (coincident.length) {
         const group=node('label','At these coordinates '), select=node('select');
         select.append(new Option(s.symbol,s.symbol),...coincident.map(n=>new Option(n.symbol,n.symbol)));
-        select.onchange=()=>choose(select.value); group.append(select); detail.append(group);
+        select.onchange=()=>choose(select.value); group.append(select); detail.append(register(group,'overlap',s.symbol));
       }
       const reports=[...gates.values()].filter(g=>systemReference(g.symbol)===s.symbol || g.connections.some(w=>systemReference(w)===s.symbol));
       detail.append(node('p',reports.length?'Reported gate links · travel availability unknown':'Gate connections unknown · nearby stars may have no link.'));
-      for (const g of reports) detail.append(node('p',g.symbol+' → '+(g.connections.join(', ') || 'none reported'),'map-meta'),age('Gate report',g.at));
+      for (const g of reports) detail.append(node('p',g.symbol+' → '+(g.connections.join(', ') || 'none reported'),'map-meta'),age('Gate report',g.at,'gate/'+g.symbol));
       if (!sites.has(s.symbol)) {
         const check=action('Inspect gate sites',()=>run(async()=>{
           const chart=sources(s.symbol).find(r=>r.kind==='system') ?? await client.read({kind:'system',system:s.symbol},status.reset);
@@ -452,7 +469,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
         .sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y) || a.symbol.localeCompare(b.symbol)).slice(0,6);
       neighbors.append(node('h3',complete()?'Nearest systems':'Nearest among plotted systems'));
       const list=node('div',null,'map-picks');
-      for (const n of nearby) list.append(action(n.symbol+' · '+separation(s,n)+' · '+pretty(n.type),()=>choose(n.symbol)));
+      for (const n of nearby) list.append(action(n.symbol+' · '+separation(s,n)+' · '+pretty(n.type),()=>choose(n.symbol),'neighbor',n.symbol));
       neighbors.append(list);
     } else detail.append(node('p',selected ? selected+' · galactic coordinates unknown' : 'Tap a star to inspect its neighborhood.'));
     const types=[...new Set([...stars.values()].map(s=>s.type))].sort();
@@ -464,21 +481,21 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       '. Distances use galactic units (gu). The outermost observed radius is measured from (0, 0).';
     coverage.textContent=(complete()?'Full galaxy':'Partial galaxy')+' · '+units(stars.size)+' of '+(total==null?'unknown':units(total))+' systems';
     if (!complete()) coverage.textContent+=' · Open a reset index below for the full chart.';
-    reads.replaceChildren(action('Refresh now',renew));
-    ageLine.replaceChildren(age('Universe status',statusReceipt.at));
+    reads.replaceChildren(action('Refresh now',renew,'refresh'));
+    ageLine.replaceChildren(age('Universe status',statusReceipt.at,'universe'));
     reads.append(action('Refresh universe status',()=>run(async()=>{
       const r=await client.read({kind:'status'});
       if (!alive()) return;
       if (r.reset!==status.reset) { onReset(); return; }
       statusReceipt=r;
-    })));
+    }),'status'));
     for (const r of records.values()) {
       if (r.kind==='systems') {
-        ageLine.append(age('Systems page '+r.page,r.at));
-        reads.append(action('Refresh systems page '+r.page,()=>loadPage(r.page)));
-      } else if (r.kind==='factions') ageLine.append(age('Faction page '+r.page,r.at));
+        ageLine.append(age('Systems page '+r.page,r.at,'systems/'+r.page));
+        reads.append(action('Refresh systems page '+r.page,()=>loadPage(r.page),'page',String(r.page)));
+      } else if (r.kind==='factions') ageLine.append(age('Faction page '+r.page,r.at,'factions/'+r.page));
     }
-    for (const f of factions.values()) { ageLine.append(age('Faction headquarters',f.at)); break; }
+    for (const f of factions.values()) { ageLine.append(age('Faction headquarters',f.at,'faction-hq')); break; }
     if (!complete() && page<maxPage) reads.append(action(page?'Add public systems':'Read public systems',loadPage));
     reads.append(action('Check faction headquarters',()=>run(async()=>{
       const result=await client.read({kind:'factions',page:1},status.reset);
@@ -489,7 +506,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
       message='Faction HQ observations '+stamp(result.at)+' · page 1 of '+result.pages+'.';
     })));
     for (const b of reads.children) b.disabled=passive || busy || client.wait()>0;
-    reads.append(action('Save galaxy view',download),action('Open saved view',()=>picker.open()));
+    reads.append(action('Save galaxy view',download,'save'),action('Open saved view',()=>picker.open(),'open'));
     waiting=client.wait();
     notice.textContent=waiting?'Reads paused · retry in '+waiting+'s.':message;
     paint();
@@ -497,7 +514,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     if (inspected.length) {
       neighbors.append(node('h3','Visited stars'));
       const row=node('div',null,'map-tools');
-      for (const r of inspected) row.append(action('Revisit '+r.symbol,()=>choose(r.symbol)));
+      for (const r of inspected) row.append(action('Revisit '+r.symbol,()=>choose(r.symbol),'visited',r.symbol));
       neighbors.append(row);
     }
     if (focusName && !focused.isConnected) [...root.querySelectorAll('button')].find(b=>b.textContent===focusName)?.focus({preventScroll:true});
@@ -543,7 +560,7 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     const wait=client.wait();
     if (wait!==waiting) { waiting=wait; draw(); }
     for (const el of root.querySelectorAll('time[data-at]')) updateAge(el);
-    if (prefs.viewing && !passive && !busy && !pendingRead && !wait && Date.now()>=nextCheck) { nextCheck=Date.now()+fresh; renew(); }
+    if (!feedback.active() && prefs.viewing && !passive && !busy && !pendingRead && !wait && Date.now()>=nextCheck) { nextCheck=Date.now()+fresh; renew(); }
   },1000);
   draw();
   async function initialIndex() {
@@ -615,5 +632,5 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     draw();
   }
   return {snapshot:()=>({statusReceipt,deferredStar,stars,times,records,layers,prefs,indexAt,indexSource,page,total,listAt,selected,camera:{...camera},trail:[...trail],filter,gates,sites,factions,recheck,attempted:true}),
-    close(){closed=true; picker.suspend(); clearInterval(timer); resize.disconnect(); client.cancel(); host.replaceChildren();}};
+    close(){closed=true; feedback.unmount(); picker.suspend(); clearInterval(timer); resize.disconnect(); client.cancel(); host.replaceChildren();}};
 }

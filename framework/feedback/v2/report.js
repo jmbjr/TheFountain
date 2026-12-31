@@ -1,32 +1,16 @@
+import {idPattern, requireValue, fields, safeWords, canonical, links, reportIndex} from './graph.js';
 // Pure report operations. The adapter supplies only explicitly registered targets.
 const signature = 'TheFountain feedback v2';
 
-const idPattern = /^[a-z0-9/-]{1,100}$/;
-function requireValue(ok, message) {
-  if (!ok) throw new Error(message);
-}
-function fields(value, keys) {
-  requireValue(value && typeof value === 'object' &&
-    Object.keys(value).sort().join('|') === keys.split(' ').sort().join('|'), 'Unexpected fields');
-}
-function safeWords(value) {
-  requireValue(typeof value === 'string' && value.trim() && value.length <= 2000 &&
-    !/[\u0000-\u0008\u000b-\u001f]|authorization\s*:|bearer\s+\S|gh[pousr]_|github_pat_|eyJ[\w-]+\.[\w-]+\.|password\s*[:=]/i.test(value) &&
-    !/[\u202a-\u202e\u2066-\u2069]/.test(value), 'Remove sensitive or invalid text before saving');
-}
-function canonical(value) {
-  if (Array.isArray(value)) return value.map(canonical);
-  if (value && typeof value === 'object')
-    return Object.fromEntries(Object.keys(value).sort().map(k => [k, canonical(value[k])]));
-  return value;
-}
 function startReport(surface, manifest, viewport) {
   requireValue(surface === 'synthetic', 'Capture blocked on this surface');
   return {version:2,predecessor:null,revision:pendingRevision,id:'report/' + crypto.randomUUID(),manifest,viewport,role:null,attachments:[],observations:[]};
 }
-function validate(report, catalog, approvedAssets = []) {
-  fields(report, 'version id manifest viewport observations role attachments revision predecessor');
-  requireValue(report.version === 2 && /^report\/[a-f0-9-]{36}$/.test(report.id), 'Unsupported report');
+function validate(report, catalog, approvedAssets = [], profile = null) {
+  fields(report, 'version id manifest viewport observations role attachments revision predecessor'+(profile?' evidence':''));
+  if (profile) requireValue(JSON.stringify(canonical(report.evidence))===JSON.stringify(canonical(profile.evidence)),
+    'Unknown scene profile');
+  requireValue(report.version === (profile ? 3 : 2) && /^report\/[a-f0-9-]{36}$/.test(report.id), 'Unsupported report');
   requireValue(revisionPattern.test(report.revision) &&
     (report.predecessor === null || revisionPattern.test(report.predecessor)), 'Invalid report revision');
   if(report.role !== null) {
@@ -56,13 +40,14 @@ function validate(report, catalog, approvedAssets = []) {
   requireValue(Array.isArray(report.observations) && report.observations.length > 0 &&
     report.observations.length <= 100, 'Add an observation');
   for (const observation of report.observations) {
-    fields(observation, 'id words marks');
+    fields(observation, profile ? 'id words marks scene' : 'id words marks');
+    if (profile) profile.validateScene(observation.scene);
     claim(observation.id);
     safeWords(observation.words);
-    requireValue(Array.isArray(observation.marks) && observation.marks.length > 0 &&
+    requireValue(Array.isArray(observation.marks) && (profile || observation.marks.length > 0) &&
       observation.marks.length <= 100, 'Select a target');
     for (const mark of observation.marks) {
-      fields(mark, 'id target reason point path shape frame attachment context');
+      fields(mark, 'id target reason point path shape frame attachment context'+(profile?' control':''));
       claim(mark.id);
       requireValue(Array.isArray(mark.point) && mark.point.length === 2 &&
         mark.point.every(x => Number.isFinite(x) && x >= 0 && x <= 1), 'Invalid region');
@@ -75,6 +60,12 @@ function validate(report, catalog, approvedAssets = []) {
         mark.frame.every(x => Number.isFinite(x) && x > 0 && x < 20000), 'Invalid capture frame');
       requireValue(mark.attachment === null || included.has(mark.attachment),
         'Unapproved attachment');
+      if (profile) {
+        requireValue(mark.attachment===null && mark.context===null &&
+          JSON.stringify(mark.frame)===JSON.stringify(observation.scene.frame),'Mismatched scene');
+        profile.validateMark(mark,observation.scene);
+        continue;
+      }
       validateContext(mark,known);
       if (mark.attachment !== null) referenced.add(mark.attachment);
       if (mark.target === null) safeWords(mark.reason);
@@ -86,24 +77,6 @@ function validate(report, catalog, approvedAssets = []) {
   requireValue(referenced.size === included.size, 'Unreferenced attachment');
   reportIndex(report);
   return report;
-}
-function reportEdges(report) {
-  const result = [[report.id,'has-revision',report.revision], [report.revision,'observed-in',report.manifest.build],
-    [report.manifest.build,'built-from','source/'+report.manifest.source]];
-  if(report.predecessor) result.push([report.revision,'supersedes',report.predecessor]);
-  for (const note of report.observations) {
-    result.push([report.revision, 'contains', note.id]);
-    for (const mark of note.marks) {
-      result.push([note.id, 'annotates', mark.id]);
-      if (mark.attachment) result.push([mark.id,'illustrated-by',mark.attachment]);
-      if (mark.target) result.push([mark.id, 'selects', mark.target]);
-    }
-  }
-  return result;
-}
-function links(report) { return [...report.manifest.edges,...reportEdges(report)]; }
-function adjacent(edges, id, reverse = false) {
-  return edges.filter(edge => edge[reverse ? 2 : 0] === id);
 }
 function xml(value) {
   return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -196,17 +169,17 @@ function documentText(report) {
     '</metadata><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif">' +
     panels.join('\n') + '</g></svg>\n';
 }
-async function reopen(text, catalog, approvedAssets = []) {
+async function reopen(text, catalog, approvedAssets = [], profile = null) {
   requireValue(new TextEncoder().encode(text).length <= 1000000, 'File exceeds size limit');
   // Extract only the canonical inert metadata field; never mount or load imported SVG.
   const match = /^<svg [^>]+><title>Feedback document<\/title><metadata>([^<]*)<\/metadata>/.exec(text);
   requireValue(match, 'Invalid document');
   const json = match[1].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
   const data=JSON.parse(json);
-  requireValue(data.version === 2,'Earlier candidate or unknown version. Keep the original standalone SVG.');
-  const report = validate(data, catalog, approvedAssets);
-  requireValue(report.revision === await digestRevision(report),'Revision digest mismatch');
-  requireValue(documentText(report) === text, 'Preview differs from data');
+  requireValue(data.version === (profile ? 3 : 2),'Earlier candidate or unknown version. Keep the original standalone SVG.');
+  const report = validate(data, catalog, approvedAssets, profile);
+  requireValue(report.revision === await digestRevision(report,profile?.render),'Revision digest mismatch');
+  requireValue((profile?.render ?? documentText)(report) === text, 'Preview differs from data');
   return report;
 }
 
@@ -214,13 +187,13 @@ const revisionPattern=/^revision\/[a-f0-9]{64}$/;
 const pendingRevision='revision/'+'0'.repeat(64);
 const byteLimit=1000000;
 const utf8 = new TextEncoder();
-function measured(report) {
-  const bytes=utf8.encode(documentText(report)).length;
+function measured(report, render = documentText) {
+  const bytes=utf8.encode(render(report)).length;
   requireValue(bytes<=byteLimit, 'Draft would use '+bytes+' of '+byteLimit+' bytes. Shorten the note, undo a mark or discard pending edits.');
   return bytes;
 }
-async function digestRevision(report) {
-  const bytes=utf8.encode(documentText({...report,revision:pendingRevision}));
+async function digestRevision(report, render = documentText) {
+  const bytes=utf8.encode(render({...report,revision:pendingRevision}));
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   return 'revision/'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }
@@ -234,11 +207,13 @@ function prepareRevision(content, previous) {
   return result;
 }
 
-async function resolvePredecessor(child, archives){
+async function resolvePredecessor(child, archives, render = documentText){
   if(child.predecessor===null) return {state:'root'};
   const matches=archives.filter(r=>r.revision===child.predecessor);
   if(!matches.length)return {state:'unavailable',revision:child.predecessor};
   requireValue(matches.length===1 && matches[0].id===child.id &&
-    await digestRevision(matches[0])===child.predecessor,'Incompatible or ambiguous predecessor');
+    await digestRevision(matches[0],render)===child.predecessor,'Incompatible or ambiguous predecessor');
   return {state:'resolved',report:matches[0]};
 }
+
+export {startReport, documentText, validate, xml, reopen, pendingRevision, byteLimit, measured, digestRevision, prepareRevision, resolvePredecessor};

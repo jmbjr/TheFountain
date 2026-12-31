@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "frame": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 19999
+      },
+      "maxItems": 2,
+      "minItems": 2
+    },
+    "reset": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+    },
+    "camera": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 4
+    },
+    "plot": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 4
+    },
+    "stars": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,12}-[A-Z0-9]{1,16}$"
+          },
+          {
+            "type": "integer",
+            "minimum": -1000000000,
+            "maximum": 1000000000
+          },
+          {
+            "type": "integer",
+            "minimum": -1000000000,
+            "maximum": 1000000000
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-e]{0,24}$"
+          }
+        ],
+        "minItems": 6,
+        "maxItems": 6
+      },
+      "maxItems": 300,
+      "minItems": 0
+    },
+    "omitted": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50000
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 53
+          },
+          "state": {},
+          "box": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4
+          }
+        },
+        "if": {"properties": {"key": {"const": "age"}}},
+        "then": {"properties": {"state": {"enum": ["recent", "stale"]}}},
+        "else": {"properties": {"state": {"type": ["boolean", "null"]}, "ref": {"maxLength": 36}}},
+        "required": [
+          "key",
+          "ref",
+          "state",
+          "box"
+        ]
+      },
+      "maxItems": 300,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "frame",
+    "reset",
+    "camera",
+    "plot",
+    "stars",
+    "omitted",
+    "items"
+  ]
+}

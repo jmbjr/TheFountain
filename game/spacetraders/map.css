@@ -41,3 +41,25 @@
   .galaxy-plot {height:clamp(360px,54vh,680px)}
   .star-inspector {max-height:70vh;overflow:auto}
 }
+
+/* The modal owns input while the chart keeps its own lifecycle. */
+.galaxy button.fb-entry {position:fixed;right:.65rem;bottom:max(.55rem,env(safe-area-inset-bottom));z-index:4;background:#b6f3de;color:#0e2d35;border:2px solid #184757;border-radius:2rem;font-weight:700;box-shadow:0 3px 16px #0006}
+body:has(dialog.fb[open]) {overflow:hidden}
+dialog.fb {box-sizing:border-box;padding:.5rem;background:#0c1825;color:#e1eef7;border:1px solid #518b94;width:min(100%,96rem);height:100dvh;max-width:100%;max-height:100%;margin:auto;font:1rem/1.3 system-ui}
+dialog.fb[open] {display:flex;flex-direction:column;gap:.35rem}
+.fb::backdrop {background:#040d18ee}
+.fb-bar {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem}
+.fb button,.fb select,.fb textarea {box-sizing:border-box;display:inline-block;margin:0;min-height:44px;width:auto;max-width:100%;padding:.45rem .6rem;font:inherit;color:#e1eef7;background:#183746;border:1px solid #61928c;border-radius:.55rem}
+.fb .fb-bar button:last-child {background:#a8eed8;color:#0d2933}
+.fb textarea {flex:1;min-width:9rem;background:#0d2033;resize:vertical;height:4rem}
+.fb textarea::placeholder {color:#c1cfdd}
+.fb-board,.fb-list {min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.fb-board {background:#050e19;touch-action:none;user-select:none;cursor:crosshair;overflow:hidden}
+.fb-board:focus-visible,.fb :focus-visible {outline:2px solid #ffce88;outline-offset:-2px}
+.fb-list > svg,.fb-board > svg {position:static;display:block;z-index:auto;width:100%;height:auto;max-width:none}
+.fb-board > svg {height:100%;pointer-events:none}
+.fb-list {max-width:56rem;width:100%;align-self:center;overflow-wrap:anywhere}
+.fb-list section {border-bottom:1px solid #518b94;padding:.75rem 0}
+.fb-list pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-status {font-size:.82rem;text-align:center;color:#ffd899}
+@media(max-width:440px){.fb-bar button,.fb-bar select{padding:.3rem;font-size:.9rem}}

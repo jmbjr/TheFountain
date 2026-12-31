@@ -1,3 +1,4 @@
+import {fields, requireValue, reportIndex, declare, safeWords, relations, checkEdge} from './graph.js';
 // The ledger's external report and manifest nodes resolve only in the named revision.
 function validateLedger(ledger,report,builds) {
   fields(ledger,'version report revision build nodes records');
@@ -45,3 +46,5 @@ function exampleLedger(report, builds) {
   }
   return validateLedger({version:2,report:report.id,revision:report.revision,build:report.manifest.build,nodes,records},report,builds);
 }
+
+export {validateLedger};
