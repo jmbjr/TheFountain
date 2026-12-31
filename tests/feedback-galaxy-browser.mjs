@@ -136,7 +136,27 @@ export async function feedbackJourney(browser,home,touch,t,manual=false) {
         const dir=process.env.GALAXY_EVIDENCE_DIR;
         await mkdir(dir,{recursive:true});
         await writeFile(join(dir,'galaxy.svg'),first.text);
-        await viewer.screenshot({path:join(dir,'galaxy.png'),fullPage:true});
+        // Headless fullPage screenshots can hang on a standalone SVG. Rasterize
+        // these exact, verified synthetic bytes with Chromium's SVG decoder.
+        const png=await viewer.evaluate(async text=>{
+          const url=URL.createObjectURL(new Blob([text],{type:'image/svg+xml'}));
+          try {
+            const image=new Image();
+            image.src=url;
+            await image.decode();
+            const canvas=document.createElementNS('http://www.w3.org/1999/xhtml','canvas');
+            canvas.width=image.naturalWidth; canvas.height=image.naturalHeight;
+            const ctx=canvas.getContext('2d');
+            ctx.drawImage(image,0,0);
+            const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+            let ink=0;
+            for (let i=0;i<pixels.length;i+=4)
+              if (pixels[i]===255 && pixels[i+1]===153 && pixels[i+2]===102) ink++;
+            if (ink<100) throw Error('Missing callout pixels');
+            return canvas.toDataURL('image/png').split(',')[1];
+          } finally {URL.revokeObjectURL(url);}
+        },first.text);
+        await writeFile(join(dir,'galaxy.png'),Buffer.from(png,'base64'));
       }
     } finally {await viewer.close();}
     await click('Resume');
