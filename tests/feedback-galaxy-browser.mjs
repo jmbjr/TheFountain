@@ -10,7 +10,7 @@ import {galaxyProfile} from '../game/spacetraders/feedback.mjs';
 import {investigation} from '../framework/feedback/v2/scenes.mjs';
 import {inspect} from './fleet-evidence.mjs';
 
-export async function feedbackJourney(browser,home,touch,t) {
+export async function feedbackJourney(browser,home,touch,t,manual=false) {
   const viewport=touch?{width:390,height:844}:{width:1280,height:900};
   const page=await browser.newPage({viewport,hasTouch:touch,isMobile:touch});
   const index=syntheticIndex(status.resetDate,epoch), routes=orientationRoutes(), calls=[], errors=[];
@@ -66,6 +66,7 @@ export async function feedbackJourney(browser,home,touch,t) {
     await page.getByText(/Full galaxy · 7,048/).waitFor();
     await click(/^X1-NEAR · /);
     await page.locator('time[data-label="System summary"]').waitFor();
+    if (manual) {await page.pause();return;}
     const heading=page.locator('.map-detail h3');
     await annotate(heading,'arrow');
     await keep('Put the age of the star summary next to its name.');

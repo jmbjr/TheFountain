@@ -1,5 +1,9 @@
 # Current direction
 
+## SpaceTraders · current commission
+
+The Integration Lead selected [#250](https://github.com/jmbjr/TheFountain/issues/250) following #244 and merged #245. Capture several Galaxy usability observations on either origin and review one portable document. [Draft #251](https://github.com/jmbjr/TheFountain/pull/251) applies #246 and merged #248. Preserve the remaining [#231 roadmap and security gates](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline), including #233, #234 and #242 verification. No parallel gameplay expansion.
+
 **Now** · Help the Design Lead and Sammy make their own game. [Start here](docs/project/START.md). [#201](https://github.com/jmbjr/TheFountain/issues/201) offers a first turn, with no assigned game or mandatory deliverable. A returning session picks up the next test from the last handoff.
 
 **Decided** · The Integration Lead answered [R1–R6](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835). The [decision record](docs/project/DECISIONS.md) explains why. Approval of a capability below does not mean the capability is running.

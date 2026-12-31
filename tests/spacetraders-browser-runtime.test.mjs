@@ -62,15 +62,17 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
     if (required || error.code !== 'MODULE_NOT_FOUND') throw error;
     return t.skip('Playwright missing. See game/spacetraders/HANDOFF.md');
   }
+  const manual=!process.env.CI && process.env.GALAXY_REVIEW==='1';
   let browser;
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch({headless:!manual});
   } catch (error) {
     if (required || !error.message.includes("Executable doesn't exist")) throw error;
     return t.skip('Install Playwright Chromium to run the journey');
   }
   t.after(() => browser.close());
-  await t.test('isolated personal fleet · offline synthetic phone', () => inspectPersonalFleet(browser));
+  if (!manual)
+    await t.test('isolated personal fleet · offline synthetic phone', () => inspectPersonalFleet(browser));
   const server = createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/cors-fixture') {
       res.writeHead(200, {'Content-Type': 'text/html'}).end('<title>Loopback fixture</title>');
@@ -91,6 +93,8 @@ test('SpaceTraders Chromium · 390 × 844 touch and 1280 × 900 keyboard · offl
   const origin = 'http://127.0.0.1:' + server.address().port;
   const home = origin + prefix;
 
+  if (manual)
+    return feedbackJourney(browser,home,true,t,true);
   for (const touch of [true,false]) await t.test('Feedback · Galaxy '+(touch?'touch':'desktop'),t=>feedbackJourney(browser,home,touch,t));
   await t.test('ST2E partial saved investigation with an unplotted selection',()=>partialSavedView(browser,home));
   for (const touch of [true,false]) await t.test('ST2E five stars · '+(touch?'touch':'desktop'),t=>exploreStars(browser,home,touch,t));

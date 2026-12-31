@@ -1,5 +1,13 @@
 # SpaceTraders · Where the hell am I?
 
+## Resume · Galaxy feedback on both origins
+
+**Active commission** · Integration Lead, 30 December 2026. [#250](https://github.com/jmbjr/TheFountain/issues/250) supersedes the priority wording in #231 and #244 after merged #245. [Draft #251](https://github.com/jmbjr/TheFountain/pull/251) follows merged #248 and synced main `6cbe0924c6f631f6ceae9742156ff980e574be1f` including #249. The [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) remains mandatory. No deployment, human acceptance, or change to the parked roadmap.
+
+**Decision and evidence** · Use the shared graph and passive SVG with [a frozen scene per observation](docs/feedback.md). A fixed synthetic catalog cannot describe a phone viewport full of changing stars. Allowlisted reconstruction avoids raw pixels and private overlays at the cost of omitted details and sampled fields. No persistent recovery or authoring outside Galaxy. Reopen these gaps only with a reviewed evidence policy. Producer `30e28d096789be090793988a781791d228da72db` supplies both targets, with separate build digests. The generated stamp and PR record identify the source and exact tested checkout separately.
+
+**Next owner** · Independent Engineering reviewer repeats the [phone and desktop walkthrough](docs/feedback.md) at the exact PR head and verifies the isolated four-file rebuild before Integration Lead review. Use synthetic credentials only. The Lead owns architecture, real device acceptance, deployment and merge. Historical ST2E instructions follow.
+
 ## Resume · ST2E galaxy investigation
 
 The Integration Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) from main `ccd44fee58060b1aa0c65a63e7193e501a981efa`. [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Lead reports deploying that isolated build and opening all 7,048 systems on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242) retains the remaining ST2D walkthrough. The review record below is historical. #245 merged on 27 December from 0e91817 at 1886ca9. Check #244 for subsequent device and isolated deployment evidence.

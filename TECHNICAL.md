@@ -775,3 +775,7 @@ The framework owns build-scoped GUI bindings and portable reports. [Feedback con
 ## Custom Asset Tool
 
 The [CAT contract v1](framework/cat/v1/README.md) owns the authoring and target interfaces, executable proof and extension procedure. Keep designer facts canonical, compose constraints before resolution and bind controls and projections to R13 evidence. This partial-asset exercise adds no registered scenario or release target.
+
+### SpaceTraders Galaxy · feedback adoption
+
+[Application coverage and release](game/spacetraders/docs/feedback.md) and [scene profile](framework/feedback/v2/README.md#scene-reports--application-adapter-boundary-250) describe the scoped extension for #250. Existing synthetic v2 reports remain unchanged. Accepted CAT uses the shared v2 module exports. No product authoring or upstream schema change.
