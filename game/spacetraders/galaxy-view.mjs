@@ -634,5 +634,5 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
     draw();
   }
   return {snapshot:()=>({statusReceipt,deferredStar,stars,times,records,layers,prefs,indexAt,indexSource,page,total,listAt,selected,camera:{...camera},trail:[...trail],filter,gates,sites,factions,recheck,attempted:true}),
-    close(){closed=true; picker.suspend(); clearInterval(timer); resize.disconnect(); client.cancel(); host.replaceChildren();}};
+    close(){closed=true; feedback.unmount(); picker.suspend(); clearInterval(timer); resize.disconnect(); client.cancel(); host.replaceChildren();}};
 }

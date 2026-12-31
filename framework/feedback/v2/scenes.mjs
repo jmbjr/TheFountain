@@ -157,7 +157,15 @@ export function feedbackSession(profile) {
     dialog?.close(); dialog?.remove(); dialog=null;
     if (entry) entry.textContent=label();
   }
-  function clear() {close(); book=investigation(profile);}
+  function clear() {book=investigation(profile);close();}
+  // A mount may close over a private model. Only detached projections may
+  // outlive it, including during suspension with a modal or picker open.
+  function unmount() {
+    if (!entry) return;
+    entry.onclick=null;
+    entry.remove();
+    entry=null;
+  }
   function label() {return 'Feedback'+(book.notes().length?' · '+book.notes().length:'');}
   function open(scene) {
     book.start(scene.frame);
@@ -325,13 +333,14 @@ export function feedbackSession(profile) {
     }
     edit();
   }
-  return {clear, active:()=>!!dialog, mount(host,capture) {
+  return {clear, unmount, active:()=>!!dialog, mount(host,capture) {
+    unmount();
     entry=button(label(),()=>{
       try {
         const scene=capture();
         profile.validateScene(profile.compact(scene,[]));
         open(scene);
-      } catch {close();entry.textContent='Feedback unavailable here';}
+      } catch {close();if (entry) entry.textContent='Feedback unavailable here';}
     });
     entry.className='fb-entry';
     host.append(entry);

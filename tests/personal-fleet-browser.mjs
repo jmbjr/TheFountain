@@ -150,7 +150,11 @@ export async function inspectPersonalFleet(browser) {
     const returning=page.getByLabel('Refresh when I return');
     await returning.uncheck();
     const beforeSuspend=[apiReads,publicReads];
-    await visibility(page,true); await visibility(page,false);
+    const previousEntry=await page.locator('.fb-entry').elementHandle();
+    await visibility(page,true);
+    check(await previousEntry.evaluate(el=>!el.isConnected && el.onclick===null));
+    await previousEntry.dispose();
+    await visibility(page,false);
     await see('Full coverage');
     check(await page.locator('.fb-entry').textContent()==='Feedback · 1');
     stage = 'withhold suspended ship controls';
