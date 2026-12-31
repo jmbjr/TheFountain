@@ -7,7 +7,9 @@ function startReport(surface, manifest, viewport) {
   return {version:2,predecessor:null,revision:pendingRevision,id:'report/' + crypto.randomUUID(),manifest,viewport,role:null,attachments:[],observations:[]};
 }
 function validate(report, catalog, approvedAssets = [], profile = null) {
-  fields(report, 'version id manifest viewport observations role attachments revision predecessor');
+  fields(report, 'version id manifest viewport observations role attachments revision predecessor'+(profile?' evidence':''));
+  if (profile) requireValue(JSON.stringify(canonical(report.evidence))===JSON.stringify(canonical(profile.evidence)),
+    'Unknown scene profile');
   requireValue(report.version === (profile ? 3 : 2) && /^report\/[a-f0-9-]{36}$/.test(report.id), 'Unsupported report');
   requireValue(revisionPattern.test(report.revision) &&
     (report.predecessor === null || revisionPattern.test(report.predecessor)), 'Invalid report revision');

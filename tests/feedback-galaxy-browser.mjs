@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -88,7 +89,7 @@ export async function feedbackJourney(browser,home,touch,t) {
     await enter();
     await keep('Leave more breathing room between the map and filter controls.');
     await annotate(toggle);
-    await keep('Can the eye icon be a larger touch target?');
+    await keep('Give the visibility switch a larger touch target.');
     await enter(); await page.locator('.fb-board').press('Enter');
     await click('Undo'); await keep('Remove this temporary observation.');
     await page.getByLabel('Refresh when I return').uncheck();
@@ -103,6 +104,7 @@ export async function feedbackJourney(browser,home,touch,t) {
     const first=await download();
     const book=investigation(galaxyProfile(false));
     await book.read(first.text);
+    execFileSync('python3',['tests/check_galaxy_report.py'],{input:JSON.stringify((await book.preview()).sealed)});
     const notes=book.notes();
     assert.equal(notes.length,5);
     assert.deepEqual(notes.map(n=>n.marks[0]?.control),['control/heading','control/star','control/visibility',undefined,'control/visibility']);
@@ -144,6 +146,17 @@ export async function feedbackJourney(browser,home,touch,t) {
     await book.read(second.text);
     assert.equal((await book.preview()).sealed.predecessor,prior.revision);
     assert.equal(await readFile(first.path,'utf8'),first.text);
+    await click('Resume');
+    await page.reload();
+    await page.getByText(/Full galaxy · 7,048/).waitFor();
+    await review();
+    const input=page.locator('dialog input[type=file]');
+    await visibility(page,true);
+    await input.setInputFiles({name:'feedback.svg',mimeType:'image/svg+xml',buffer:Buffer.from(first.text)});
+    await visibility(page,false);
+    await page.getByRole('button',{name:'Preview export'}).waitFor();
+    const copy=await download();
+    assert.equal(copy.text,first.text);
     assert.deepEqual(errors,[]);
     t.diagnostic('Five synthetic observations · '+Buffer.byteLength(first.text)+' bytes · '+prior.manifest.source);
   } finally {await page.close();}

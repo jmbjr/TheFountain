@@ -57,6 +57,11 @@ def digest(data):
 
 
 def assets():
+    if __package__:
+        from .stamp_galaxy_feedback import verify_stamp
+    else:
+        from stamp_galaxy_feedback import verify_stamp
+    verify_stamp()
     script = bundle().encode()
     integrity = digest(script)
     policy = (f"default-src 'none'; script-src '{integrity}'; style-src '{digest(STYLE.encode())}'; "

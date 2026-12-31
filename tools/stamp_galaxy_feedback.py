@@ -69,6 +69,14 @@ def stamp(source):
     return 'export const stamp = '+json.dumps(result, ensure_ascii=False, separators=(',', ':'))+';\n'
 
 
+def verify_stamp():
+    current = OUT.read_text()
+    revision = json.loads(current.split(' = ', 1)[1].rstrip(';\n'))['manifest']['source']
+    if len(revision) != 40 or any(c not in '0123456789abcdef' for c in revision) or current != stamp(revision):
+        raise ValueError('Stale Galaxy feedback stamp')
+    return revision
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
@@ -79,8 +87,4 @@ if __name__ == '__main__':
         revision = subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip()
         OUT.write_text(stamp(revision))
     else:
-        current = OUT.read_text()
-        revision = json.loads(current.split(' = ',1)[1].rstrip(';\n'))['manifest']['source']
-        if current != stamp(revision):
-            parser.error('Stale feedback stamp')
-        print('Verified feedback inputs', revision)
+        print('Verified feedback inputs', verify_stamp())

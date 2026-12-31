@@ -356,7 +356,10 @@ export function galaxyView(host, {client,status,valid,refresh,context,view,place
   };
   const complete = ()=>total != null && stars.size===total;
   function age(label,at) {
-    const el=node('time'); el.dataset.at=at; el.dataset.label=label; updateAge(el); return register(el,'age');
+    const el=node('time'); el.dataset.at=at; el.dataset.label=label; updateAge(el);
+    const source={'Geometry':'geometry','System':'summary','Waypoint':'waypoints','Market':'market',
+      'Gate':'gates','Universe':'universe','Systems':'systems','Faction':'faction'}[label.split(' ')[0]] ?? 'other';
+    return register(el,'age',()=>source+(Date.now()-at>=fresh?'-stale':'-recent'));
   }
   function updateAge(el) {
     const at=Number(el.dataset.at);

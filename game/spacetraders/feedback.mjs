@@ -2,6 +2,7 @@ import {stamp} from './feedback-build.mjs';
 import {sceneProfile, feedbackSession} from '../../framework/feedback/v2/scenes.mjs';
 import {fields, requireValue} from '../../framework/feedback/v2/graph.js';
 import {xml} from '../../framework/feedback/v2/report.js';
+import {colors, shapes} from './galaxy-notebook.mjs';
 import {systemId} from './universe.mjs';
 
 // Producer registration, never DOM text, attributes, form values or canvas pixels.
@@ -35,7 +36,7 @@ function validateScene(scene) {
     check(Array.isArray(row) && row.length===6);
     const [id,x,y,selected,hot,rings]=row;
     check(systemId(id) && !seen.has(id) && [x,y].every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=1e9)
-      && typeof selected==='boolean' && typeof hot==='boolean' && typeof rings==='string' && /^[0-4]{0,24}$/.test(rings));
+      && typeof selected==='boolean' && typeof hot==='boolean' && typeof rings==='string' && /^[0-9a-e]{0,24}$/.test(rings));
     seen.add(id);
     const [u,v]=project(scene,row);
     check(u>=0 && v>=0 && u<=frame[0] && v<=frame[1] && inside(plot,u,v));
@@ -46,7 +47,8 @@ function validateScene(scene) {
     const {key,ref,box,state}=item;
     check(typeof key==='string' && Object.hasOwn(labels,key) && !['star','group'].includes(key));
     check(typeof ref==='string' && (layerKeys.includes(key)?/^[a-f0-9-]{36}$/.test(ref):
-      starKeys.includes(key)?systemId(ref):key==='page'?/^\d{1,5}$/.test(ref):ref===''));
+      starKeys.includes(key)?systemId(ref):key==='page'?/^\d{1,5}$/.test(ref):
+      key==='age'?/^(geometry|summary|waypoints|market|gates|universe|systems|faction|other)-(recent|stale)$/.test(ref):ref===''));
     check(switches.includes(key)?typeof state==='boolean':state===null);
     check(Array.isArray(box)&&box.length===4&&box.every(number)&&box[0]>=0&&box[1]>=0&&box[2]>0&&box[3]>0
       && box[0]+box[2]<=frame[0]+.02 && box[1]+box[3]<=frame[1]+.02);
@@ -64,7 +66,7 @@ export function freezeGalaxy(root,plot,reset,camera,scale,stars,selected,hot,mat
     plot:[area.x,area.y,plot.clientWidth,plot.clientHeight],stars:[],omitted:0,items};
   const outer=root.getBoundingClientRect();
   const rect=clip.getBoundingClientRect();
-  for (const element of root.querySelectorAll('*')) {
+  for (const element of root.querySelectorAll('canvas,button,p,h3,h4,label,time,span,select,input,section')) {
     const registration=registry.get(element);
     if (!registration || !element.checkVisibility({visibilityProperty:true,opacityProperty:true})) continue;
     const b=element.getBoundingClientRect(), limit=clip.contains(element)?rect:outer;
@@ -72,12 +74,12 @@ export function freezeGalaxy(root,plot,reset,camera,scale,stars,selected,hot,mat
     const width=Math.min(frame[0],b.right,limit.right)-left, height=Math.min(frame[1],b.bottom,limit.bottom)-top;
     if (width<1 || height<1) continue;
     const {key,ref,state}=registration;
-    items.push({key,ref,state:typeof state==='function'?state():state,box:[left,top,width,height].map(round)});
+    items.push({key,ref:typeof ref==='function'?ref():ref,state:typeof state==='function'?state():state,box:[left,top,width,height].map(round)});
   }
   if (items.some(i=>i.key==='map')) {
     for (const {symbol,x,y,type} of stars.values()) {
       const row=[symbol,x,y,symbol===selected,hot({symbol,type}),
-        (matches.get(symbol)??[]).map(rule=>palette.indexOf(rule.color)).join('')];
+        (matches.get(symbol)??[]).map(rule=>(5*shapes.indexOf(rule.shape)+palette.indexOf(rule.color)).toString(16)).join('')];
       const [u,v]=project(scene,row);
       if (inside(scene.plot,u,v) && inside([0,0,...frame],u,v)) scene.stars.push(row);
     }
@@ -123,7 +125,7 @@ function hit(scene,[a,b]) {
   return {control:'control/'+key,target:'instance/'+key+(ref?'/'+scene.reset+'/'+ref.toLowerCase():''),reason:null};
 }
 function title(item) {
-  return labels[item.key]+(starKeys.includes(item.key)?' '+item.ref:'')+
+  return labels[item.key]+(item.key==='age'?' · '+item.ref.replaceAll('-',' '):'')+(starKeys.includes(item.key)?' '+item.ref:'')+
     (item.state===null?'':item.state?' · on':' · off');
 }
 function draw(scene) {
@@ -143,14 +145,28 @@ function draw(scene) {
     const [, , ,selected,hot,rings]=row;
     content+='<circle cx="'+round(x)+'" cy="'+round(y)+'" r="'+(hot?2.5:1.7)+'" fill="'+(hot?'#ffc974':'#9ec9d6')+'"/>';
     if (selected) content+='<circle cx="'+round(x)+'" cy="'+round(y)+'" r="9" fill="none" stroke="#fff"/>';
-    for (const [i,color] of [...rings].entries()) content+='<circle cx="'+round(x)+'" cy="'+round(y)+'" r="'+(3+i*2)+'" fill="none" stroke="'+['#ffc26b','#72f2c9','#bb9cff','#79caff','#ff96c1'][color]+'"/>';
+    // Bound the vector expansion even when all 24 layers match every star.
+    for (const [i,code] of [...rings.slice(0,3)].entries()) {
+      const marker=parseInt(code,16), shape=shapes[Math.floor(marker/5)], r=3+i*2;
+      const path=shape==='ring' ? '<circle r="'+r+'"' : shape==='square'
+        ? '<rect x="'+(-r)+'" y="'+(-r)+'" width="'+(2*r)+'" height="'+(2*r)+'"'
+        : '<path d="M-'+r+' 0H'+r+'M0 -'+r+'V'+r+'"';
+      content+=path+' transform="translate('+round(x)+' '+round(y)+')" fill="none" stroke="'+colors[marker%5]+'"/>';
+    }
   }
   return content;
 }
 export function galaxyProfile(isolated) {
   const manifest={...stamp.manifest,...(isolated?stamp.isolated:stamp.public)};
-  return sceneProfile({manifest,title:'SpaceTraders / Galaxy · '+(isolated?'isolated':'public'),
-    disclosure:'Public geometry and control labels only. Private overlays, names and values omitted. Layer matches simplified.',
+  const evidence={
+    method:'registered reconstruction',coordinates:'CSS px from viewport top left, annotation paths normalized',
+    camera:['center x (gu)','center y (gu)','zoom','CSS px per gu'],orientation:'north up, east right',
+    selection:'observed geometry',bindings:'declared',canonical:'inapplicable',dodge:'inapplicable',
+    reason:'Presentation sidecar, no gameplay definition',triage:'unresolved',acceptance:'unresolved',
+    sources:[manifest.renderer,{path:stamp.layerPath,blob:stamp.inputs[stamp.layerPath]}]
+  };
+  return sceneProfile({manifest,evidence,title:'SpaceTraders / Galaxy · '+(isolated?'isolated':'public'),
+    disclosure:'Public geometry and control labels only. Private overlays, names and values omitted. First three matching markers only.',
     paths:[manifest.renderer.path+' · '+manifest.renderer.blob,stamp.layerPath+' · '+stamp.inputs[stamp.layerPath]],
     mapping:'Bindings declared. DODGE and canonical gameplay definitions inapplicable. Triage and human acceptance unresolved.',
     validateScene,hit,draw,compact,

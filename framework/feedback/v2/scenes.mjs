@@ -77,7 +77,7 @@ export function sceneProfile(adapter) {
       '</metadata><rect width="100%" height="100%" fill="#f8fafc"/><g font-family="monospace">'+parts.join('\n')+'</g></svg>\n';
   }
   function validateMark(m,scene) {
-    const hit=adapter.hit(scene,m.shape==='arrow'?m.path.at(-1):m.point,m.target);
+    const hit=adapter.hit(scene,m.shape==='arrow'?m.path.at(-1):m.point);
     requireValue(hit.target===m.target && hit.control===m.control && hit.reason===m.reason,'Unregistered selection');
   }
   return {...adapter,validateMark,render};
@@ -105,7 +105,7 @@ export function investigation(profile) {
     notes:()=>draft?.observations ?? [],
     start(frame) {
       draft ??= {version:3,revision:pendingRevision,predecessor:null,id:'report/'+crypto.randomUUID(),
-        viewport:frame,role:null,manifest,attachments:[],observations:[]};
+        viewport:frame,role:null,manifest,evidence:profile.evidence,attachments:[],observations:[]};
     },
     keep(note) {
       const notes=draft.observations.slice(), i=notes.findIndex(n=>n.id===note.id);
@@ -223,8 +223,8 @@ export function feedbackSession(profile) {
       };
       board.onpointermove=e=>{
         if (!stroke || pointer!==e.pointerId || stroke.shape==='pin') return;
-        if (stroke.shape==='freehand' && stroke.path.length<255) stroke.path.push(point(e));
-        else stroke.path[1+(stroke.shape==='freehand'?254:0)]=point(e);
+        const next=stroke.shape==='freehand'?Math.min(255,stroke.path.length):1;
+        stroke.path[next]=point(e);
         paint();
       };
       board.onpointercancel=()=>{stroke=null;paint();};
@@ -249,14 +249,15 @@ export function feedbackSession(profile) {
           if (original) review(); else close();
         } catch(e) {warn(e.message);}
       }
-      bar.append(tools,button('Undo',()=>{marks.pop();paint();usage();}),
+      const undo=button('Undo',()=>{marks.pop();paint();usage();});
+      bar.append(tools,undo,
         button('Cancel',original?review:close));
       const reviewButton=button('Review ('+book.notes().length+')',review);
       if (!original) bar.append(reviewButton);
       words.oninput=()=>{reviewButton.disabled=!!words.value || !!marks.length;};
       board.addEventListener('pointerup',words.oninput);
       board.addEventListener('keydown',words.oninput);
-      bar.children[1].addEventListener('click',words.oninput);
+      undo.addEventListener('click',words.oninput);
       bottom.append(words,button('Keep note',keep));
       dialog.replaceChildren(bar,board,bottom,status);
       paint();usage();board.focus({preventScroll:true});
