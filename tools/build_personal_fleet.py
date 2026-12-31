@@ -10,8 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game/spacetraders"
 # A fixed dependency graph of local named imports. No packages, network or eval.
 SOURCES = ("observations.mjs", "universe.mjs", "fleet.mjs", "../../spacetraders/public.mjs",
-           "atlas.mjs", "system-map.mjs", "reset-index.mjs", "galaxy.mjs", "index-picker.mjs", "galaxy-notebook.mjs", "galaxy-layers.mjs", "galaxy-view.mjs", "exploration-map.mjs", "personal/session.mjs", "personal/screen.mjs")
-IMPORT = re.compile(r"^import \{([\w, ]+)\} from '([.\/\w-]+\.mjs)';$", re.M)
+           "atlas.mjs", "system-map.mjs", "reset-index.mjs", "galaxy.mjs", "index-picker.mjs", "galaxy-notebook.mjs", "../../framework/feedback/v2/graph.js",
+           "../../framework/feedback/v2/report.js", "../../framework/feedback/v2/scenes.mjs",
+           "feedback-build.mjs", "feedback.mjs", "galaxy-layers.mjs", "galaxy-view.mjs", "exploration-map.mjs", "personal/session.mjs", "personal/screen.mjs")
+IMPORT = re.compile(r"^import \{([\w, ]+)\} from '([.\/\w-]+\.m?js)';$", re.M)
 EXPORT = re.compile(r"^export (?:function|const) (\w+)", re.M)
 STYLE = """*{box-sizing:border-box}
 body{margin:0 auto;max-width:42rem;padding:1.2rem;font:1rem/1.55 system-ui;background:#101923;color:#f0f5f8}
@@ -29,7 +31,12 @@ def bundle():
     for index, name in enumerate(SOURCES):
         path = (GAME / name).resolve()
         source = path.read_text()
+        if name.endswith("/graph.js"):
+            source = "const rules = " + path.with_name("relations.json").read_text() + ";\n" + source.split("\n", 1)[1]
         exports = EXPORT.findall(source)
+        for names in re.findall(r"^export \{([\w, ]+)\};$", source, re.M):
+            exports.extend(names.split(", "))
+        source = re.sub(r"^export \{[\w, ]+\};$", "", source, flags=re.M)
 
         def dependency(match):
             previous = modules[(path.parent / match[2]).resolve()]

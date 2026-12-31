@@ -1,16 +1,11 @@
 // Exercise the actual offline v2 implementation on trusted, generated fixture data.
 // Only repository scripts enter the VM. The JSON input is never treated as code.
 import {readFileSync} from 'node:fs';
-import {webcrypto} from 'node:crypto';
-import {runInNewContext} from 'node:vm';
+import {startReport, validate, digestRevision, documentText, reopen} from '../../feedback/v2/report.js';
+import {reportEdges} from '../../feedback/v2/graph.js';
+import {validateLedger} from '../../feedback/v2/ledger.js';
 
-const source = file => readFileSync(new URL('../../feedback/v2/' + file, import.meta.url), 'utf8');
-const v2 = runInNewContext([
-  source('report.js'),
-  source('graph.js').replace('/* RELATIONS */', source('relations.json')),
-  source('ledger.js'),
-  '({startReport, validate, digestRevision, documentText, reopen, validateLedger, reportEdges})'
-].join('\n'), {crypto: webcrypto, TextEncoder});
+const v2 = {startReport, validate, digestRevision, documentText, reopen, validateLedger, reportEdges};
 
 function ledgerFor(report, role) {
   const records = [];
