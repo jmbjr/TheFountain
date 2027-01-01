@@ -35,7 +35,7 @@ For [Windpost](windpost.md), add the selected keeper or bell revision, target, r
 ## Pick up a note
 
 1. Find the last approved note beside the game, in the task handoff or in the private place agreed with its owner. [Current state](../CURRENT_STATE.md) helps locate shared work. Ask for just the missing artifact if a link is inaccessible.
-2. Confirm the version. Open a trusted sheet offline, then use the [matching importer](feedback.md) to continue. For an asset, compare the saved selection with the [original build](windpost-lab.md). A newer version may behave differently.
+2. Confirm the version. You can read the trusted #248 sheet above offline. Editing it requires [its own historical bench](../../framework/feedback/examples/review-248/README.md). To practice with **this guide's bench**, [reopen north.svg](feedback.md#read-and-reopen). For an asset, compare the saved selection with the [original build](windpost-lab.md).
 3. Say back the decision, reason and next test. Replay that one test before changing anything. With the example above, check which mark has no control. If you answered **2**, you found the gap. Neither note says how wide it should be.
 4. Record the new observation separately. Keep old evidence and name any disagreement or missing link. If another person needs the file, verify they received an authorized copy they can actually open.
 

@@ -62,7 +62,7 @@ Use [SpaceTraders](https://jmbjr.github.io/TheFountain/spacetraders/) → **Expl
 3. From an empty new entry, choose **Review**. Edit or remove extras. Choose **Preview export**, inspect **Exact file contents**, then **Download SVG**. Verify the file. **Resume** lets you keep exploring.
 4. In an empty investigation on that same public build, choose **Feedback → Review → Reopen feedback from this build**. Edit and export a successor. Galaxy scene reports use version 3 and need their own [viewer and profile](../../game/spacetraders/docs/feedback.md).
 
-Save before leaving the page or switching apps. Like the bench, Galaxy holds notes only in memory. Export before leaving or reloading. A page change or loss of the tab can erase the investigation. A saved Galaxy view JSON contains no notes.
+Galaxy holds notes only in memory. Export before leaving the page, reloading or switching apps. Losing the tab can erase the investigation. A saved Galaxy view JSON contains no notes.
 
 ## Share only what you intend
 

@@ -1,6 +1,6 @@
 # What would you like to try?
 
-**Start with one piece of feedback.** One note is about an existing button. The other asks for something missing. Which mark would you follow to find the code for a button?
+**Start with one piece of feedback.** One note is about an existing button. The other asks for something missing. Which mark would you follow to change a button that's already there?
 
 [![Two marks on a counter board. The first points to Advance north. The second sits in the space between the buttons after rotation.](examples/marks.svg)](examples/north.svg)
 
