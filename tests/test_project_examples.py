@@ -68,7 +68,7 @@ class ProjectExamples(unittest.TestCase):
                 target = re.search(r"\[Feedback contract v2\]\(([^)]+)\)", source.read_text())
                 self.assertIsNotNone(target, source)
                 self.assertEqual((source.parent / target[1]).resolve(), contract)
-        self.assertIn("Shared project edition 10", (project / "START.md").read_text())
+        self.assertIn("Shared project edition 11", (project / "START.md").read_text())
         self.assertIn("1886ca95aa4ca605d23fdd531c6ea27939b60520",
                       (ROOT / "docs/CURRENT_STATE.md").read_text())
 

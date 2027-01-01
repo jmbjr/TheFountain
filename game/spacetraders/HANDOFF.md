@@ -1,6 +1,10 @@
 # SpaceTraders · Where the hell am I?
 
-## Resume · Galaxy feedback on both origins
+## Resume · Verify releases and player experience
+
+**31 December 2026** · [#245](https://github.com/jmbjr/TheFountain/pull/245) merged Galaxy exploration and [#251](https://github.com/jmbjr/TheFountain/pull/251) merged feedback at `7520a89a975e894048a82154f1f1a5aca72d4a09`. The [review record](https://github.com/jmbjr/TheFountain/issues/231) distinguishes corrected producer, tested head, merge and remaining evidence. Integration Lead, verify the public release and separate isolated origin under [#231](https://github.com/jmbjr/TheFountain/issues/231#remaining-checks) and [#234](https://github.com/jmbjr/TheFountain/issues/234) before device checks. For [onboarding](../../docs/onboarding/feedback.md) use synthetic examples or the anonymous route only. No authenticated captures.
+
+## Historical Galaxy feedback commission
 
 **Active commission** · Integration Lead, 30 December 2026. [#250](https://github.com/jmbjr/TheFountain/issues/250) supersedes the priority wording in #231 and #244 after merged #245. [Draft #251](https://github.com/jmbjr/TheFountain/pull/251) follows merged #248 and synced main `6cbe0924c6f631f6ceae9742156ff980e574be1f` including #249. The [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) remains mandatory. No deployment, human acceptance, or change to the parked roadmap.
 
@@ -12,7 +16,7 @@
 
 **Next owner** · Independent Engineering reviewer repeats the [phone and desktop walkthrough](docs/feedback.md) at the exact PR head and verifies the isolated four-file rebuild before Integration Lead review. Use synthetic credentials only. The Lead owns architecture, real device acceptance, deployment and merge. Historical ST2E instructions follow.
 
-## Resume · ST2E galaxy investigation
+## Historical ST2E galaxy investigation
 
 The Integration Lead commissioned [#244](https://github.com/jmbjr/TheFountain/issues/244) from main `ccd44fee58060b1aa0c65a63e7193e501a981efa`. [#243](https://github.com/jmbjr/TheFountain/pull/243) merged at `caeae7080401688f127a37c48b63abae90af7d5d`. The Lead reports deploying that isolated build and opening all 7,048 systems on Android. [#242](https://github.com/jmbjr/TheFountain/issues/242) retains the remaining ST2D walkthrough. The review record below is historical. #245 merged on 27 December from 0e91817 at 1886ca9. Check #244 for subsequent device and isolated deployment evidence.
 

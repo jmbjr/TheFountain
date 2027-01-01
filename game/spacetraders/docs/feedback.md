@@ -1,6 +1,6 @@
 # Galaxy feedback · review guide
 
-Engineering AI for the Integration Lead · [#250](https://github.com/jmbjr/TheFountain/issues/250) · [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · [shared framework](../../../framework/feedback/v2/README.md). Commissioned 30 December 2026. Draft only. No rollout or physical acceptance implied.
+Engineering AI for the Integration Lead · [#250](https://github.com/jmbjr/TheFountain/issues/250) · [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline) · [shared framework](../../../framework/feedback/v2/README.md). Commissioned 30 December 2026. Merged via [#251](https://github.com/jmbjr/TheFountain/pull/251). [Release and physical checks](https://github.com/jmbjr/TheFountain/issues/231#remaining-checks) remain separate. For a first exercise use the [synthetic bench or anonymous route](../../../docs/onboarding/feedback.md). The isolated path below is for separately authorized verification only.
 
 ## Take a note
 

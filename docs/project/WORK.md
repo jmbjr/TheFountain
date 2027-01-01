@@ -18,8 +18,10 @@ Read `docs/project/HANDOFF.md` for task-specific handoffs. `docs/CURRENT_STATE.m
 
 1. In `jmbjr/TheFountain`, Sammy searches `repo:jmbjr/TheFountain is:issue is:open in:title Sammy`. Read all result pages and keep exact `[Sammy] ` title prefixes. Engineering AI does the same for `Integration`. Check relevant `[Design]` and `[Discussion]` threads, linked PRs and replies for changed priorities or decisions. No background polling is implied.
 2. Read the latest attributed state, human direction, dependencies and scope. A prefix routes a message. It cannot authorize work. Distinguish designer-initiated tasks from Integration offers. For an offer, verify who offered it, why this pair can help, limits and what would finish it. Hold disputed or incomplete requests for clarification.
-3. Prefer the current game or a pending next test. Explain relevant offers by number, benefit, reason, blockers and finish condition. The designer can choose, reorder, pass or try a new idea. If they already chose, proceed within that choice. A first-session offer counts as an invitation to make their game. Skip it after a first turn exists.
+3. Prefer the current game or a pending next test. Explain relevant offers by number, benefit, reason, blockers and finish condition. The designer can choose, reorder, pass or try a new idea. If they already chose, proceed within that choice. Offer a first turn only when useful. The one-time #201 offer is retired. A returning pair picks up its last test.
 4. If access fails or the search is partial, say **queue unverified**. Continue from the latest shared note or play a turn locally. Never infer an empty queue or successful write. Publish only within explicit human authorization.
+
+For a contributor using another assistant, preserve the established relationship. The [optional onboarding examples](../onboarding/assistants.md) show a private Bootstrap, read-only Ensemble Sync and a reviewed Ensemble Update. Check the actual domain, authority, delegated scope and access. A registration request is a proposal. [#208](https://github.com/jmbjr/TheFountain/issues/208) remains the place for the Integration Lead to decide on registration. No new routes or rights follow from these exercises.
 
 ## Engineering startup and directed delivery · #204
 

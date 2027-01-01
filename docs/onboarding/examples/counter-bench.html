@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; form-action 'none'; base-uri 'none'">
+<title>Counter bench · feedback exercise</title>
+<style>
+*{box-sizing:border-box}body{max-width:52rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#192f31;background:#f5f4ee}button,input,textarea,select{font:inherit}button,select{min-height:44px;padding:.45rem .8rem;border:1px solid #506867;border-radius:.45rem;background:white;color:inherit}button:focus-visible{outline:3px solid #ad4b0d}#board{height:16rem;position:relative;background:#cfe4de;border:2px solid #476862;border-radius:1rem;display:flex;align-items:center;justify-content:space-around;margin:1rem 0}#board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}textarea,pre{display:block;width:100%;padding:.6rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto;background:white}p{margin:.6rem 0}#status{min-height:1.5rem}label{display:block}button{margin:.15rem} [hidden]{display:none!important}
+</style>
+<h1>Counter bench</h1>
+<label>Fixture build <select id="build"><option>Original</option><option>Revised</option></select></label>
+<p>Steps taken <output id="count">0</output></p>
+<div id="board" tabindex="0" aria-label="Counter board. Press Enter here to mark the central gap."></div>
+<p>Unsaved feedback stays in this tab until you discard it or leave.</p>
+<button id="begin">Give feedback</button>
+<section id="editor" hidden>
+<details><summary>Optional reporter credit</summary><label>Local role or pseudonym <input id="role" maxlength="80"></label></details>
+<label>Mark <select id="shape"><option>pin</option><option>box</option><option>arrow</option><option>freehand</option></select></label>
+<p>Tap a control or empty space. Drag to draw. Keyboard users can focus a control or the board and press Enter.</p>
+<label><input type="checkbox" id="context" checked> Include approved synthetic control layout</label>
+<label><input type="checkbox" id="swatch"> Attach approved synthetic palette to new marks</label>
+<label>What would you change?<textarea id="words" maxlength="2000"></textarea></label>
+<p id="budget"></p><label>Kept observations <select id="notes"></select></label>
+<button id="edit">Edit selected note</button><button id="remove">Remove selected note</button>
+<button id="discard">Discard pending edits</button><button id="undo">Undo mark</button><button id="add">Keep note</button><button id="preview">Preview export</button><button id="cancel">Discard draft and resume</button>
+</section>
+<div id="review" hidden><h2>Export preview</h2><label>Inspect original links and synthetic engineering follow-up <select id="inspect"></select></label><pre id="edges"></pre><img id="exhibit" alt="Portable callout sheet" style="width:100%"><details><summary>Exact exported document</summary><pre id="payload"></pre></details><button id="save">Save document</button><button id="continue" hidden>Continue from this revision</button></div>
+<label>Open a saved document <input type="file" id="file" accept=".svg"></label>
+<p id="status" role="status"></p>
+<script>
+const manifests = [{"presentation": [{"target": "instance/north", "label": "Advance north"}, {"target": "instance/south", "label": "Advance south"}], "nodes": [{"id": "instance/north", "type": "instance"}, {"id": "instance/south", "type": "instance"}, {"id": "control/advance", "type": "control"}, {"id": "feature/counter-bench", "type": "feature"}, {"id": "capability/advance", "type": "capability"}, {"id": "definition/counter", "type": "definition"}, {"id": "binding/browser", "type": "binding"}, {"id": "requirement/one-step", "type": "requirement"}, {"id": "blob/6f73c2d64c0400c21b851c207fcb53c8acdc1411", "type": "blob"}, {"id": "blob/a29165b8ddfa69ab923c076e5359f71f47184c38", "type": "blob"}, {"id": "source/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a", "type": "source"}], "version": 2, "product": "bench/counter", "repository": "jmbjr/TheFountain", "definition": {"path": "framework/feedback/v2/original.json", "blob": "6f73c2d64c0400c21b851c207fcb53c8acdc1411"}, "renderer": {"path": "framework/feedback/v2/view.html", "blob": "a29165b8ddfa69ab923c076e5359f71f47184c38"}, "source": "6c49ef49def6d96e9e9909dd70c552d6ab90ba8a", "edges": [["instance/north", "instance-of", "control/advance"], ["instance/south", "instance-of", "control/advance"], ["control/advance", "part-of", "feature/counter-bench"], ["feature/counter-bench", "offers", "capability/advance"], ["definition/counter", "defined-in", "blob/6f73c2d64c0400c21b851c207fcb53c8acdc1411"], ["binding/browser", "implemented-in", "blob/a29165b8ddfa69ab923c076e5359f71f47184c38"], ["control/advance", "expresses", "capability/advance"], ["capability/advance", "satisfies", "requirement/one-step"], ["capability/advance", "defined-by", "definition/counter"], ["control/advance", "implemented-by", "binding/browser"], ["binding/browser", "built-from", "source/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a"]], "build": "build/221c6af96ee418e7be40ae5810fb1ef30db5ae111f312787a1ca7c5f885f465a"}, {"presentation": [{"target": "instance/south", "label": "Step forward south"}, {"target": "instance/north", "label": "Step forward north"}], "nodes": [{"id": "instance/south", "type": "instance"}, {"id": "instance/north", "type": "instance"}, {"id": "control/advance", "type": "control"}, {"id": "feature/counter-bench", "type": "feature"}, {"id": "capability/advance", "type": "capability"}, {"id": "definition/counter", "type": "definition"}, {"id": "binding/browser", "type": "binding"}, {"id": "requirement/one-step", "type": "requirement"}, {"id": "blob/a91bf2b6cc43ae036c1b7dcaa53784359f68db4f", "type": "blob"}, {"id": "blob/a29165b8ddfa69ab923c076e5359f71f47184c38", "type": "blob"}, {"id": "source/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a", "type": "source"}], "version": 2, "product": "bench/counter", "repository": "jmbjr/TheFountain", "definition": {"path": "framework/feedback/v2/revised.json", "blob": "a91bf2b6cc43ae036c1b7dcaa53784359f68db4f"}, "renderer": {"path": "framework/feedback/v2/view.html", "blob": "a29165b8ddfa69ab923c076e5359f71f47184c38"}, "source": "6c49ef49def6d96e9e9909dd70c552d6ab90ba8a", "edges": [["instance/south", "instance-of", "control/advance"], ["instance/north", "instance-of", "control/advance"], ["control/advance", "part-of", "feature/counter-bench"], ["feature/counter-bench", "offers", "capability/advance"], ["definition/counter", "defined-in", "blob/a91bf2b6cc43ae036c1b7dcaa53784359f68db4f"], ["binding/browser", "implemented-in", "blob/a29165b8ddfa69ab923c076e5359f71f47184c38"], ["control/advance", "expresses", "capability/advance"], ["capability/advance", "satisfies", "requirement/one-step"], ["capability/advance", "defined-by", "definition/counter"], ["control/advance", "implemented-by", "binding/browser"], ["binding/browser", "built-from", "source/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a"]], "build": "build/1c821b0d045d363051d92555ec59109a98705e9b43d2359d826086d8130a0a1c"}];
+const layouts = [{"slots": ["north", "south"], "label": "Advance"}, {"slots": ["south", "north"], "label": "Step forward"}];
+const approvedAssets = [{"id": "attachment/f5a45e134eff0a0d97c73f2f7a9ec7105f81e9f5b762f8f0ddc253569c56f68e", "mime": "image/x-portable-pixmap", "text": "P3\n2 1\n255\n207 228 222 71 104 98\n"}];
+
+// Pure report operations. The adapter supplies only explicitly registered targets.
+const signature = 'TheFountain feedback v2';
+
+function startReport(surface, manifest, viewport) {
+  requireValue(surface === 'synthetic', 'Capture blocked on this surface');
+  return {version:2,predecessor:null,revision:pendingRevision,id:'report/' + crypto.randomUUID(),manifest,viewport,role:null,attachments:[],observations:[]};
+}
+function validate(report, catalog, approvedAssets = [], profile = null) {
+  fields(report, 'version id manifest viewport observations role attachments revision predecessor'+(profile?' evidence':''));
+  if (profile) requireValue(JSON.stringify(canonical(report.evidence))===JSON.stringify(canonical(profile.evidence)),
+    'Unknown scene profile');
+  requireValue(report.version === (profile ? 3 : 2) && /^report\/[a-f0-9-]{36}$/.test(report.id), 'Unsupported report');
+  requireValue(revisionPattern.test(report.revision) &&
+    (report.predecessor === null || revisionPattern.test(report.predecessor)), 'Invalid report revision');
+  if(report.role !== null) {
+    safeWords(report.role);
+    requireValue(report.role.length <= 80,'Use a shorter role');
+  }
+  const matches = catalog.filter(item => item.build === report.manifest?.build);
+  requireValue(matches.length === 1, 'Unavailable or ambiguous build');
+  const known = matches[0];
+  requireValue(known && JSON.stringify(canonical(known)) === JSON.stringify(canonical(report.manifest)), 'Unavailable or altered build');
+  requireValue(Array.isArray(report.viewport) && report.viewport.length === 2 &&
+    report.viewport.every(x => Number.isInteger(x) && x > 0 && x < 20000), 'Invalid viewport');
+  requireValue(Array.isArray(report.attachments) && report.attachments.length <= 32,'Invalid attachments');
+  const included = new Set();
+  for (const asset of report.attachments) {
+    const approved = approvedAssets.find(a => a.id === asset?.id);
+    requireValue(approved && !included.has(asset.id) &&
+      JSON.stringify(canonical(approved)) === JSON.stringify(canonical(asset)), 'Unapproved attachment');
+    included.add(asset.id);
+  }
+  const referenced = new Set();
+  const ids = new Set([report.id]);
+  const claim = id => {
+    requireValue(typeof id === 'string' && idPattern.test(id) && !ids.has(id), 'Ambiguous identity');
+    ids.add(id);
+  };
+  requireValue(Array.isArray(report.observations) && report.observations.length > 0 &&
+    report.observations.length <= 100, 'Add an observation');
+  for (const observation of report.observations) {
+    fields(observation, profile ? 'id words marks scene' : 'id words marks');
+    if (profile) profile.validateScene(observation.scene);
+    claim(observation.id);
+    safeWords(observation.words);
+    requireValue(Array.isArray(observation.marks) && (profile || observation.marks.length > 0) &&
+      observation.marks.length <= 100, 'Select a target');
+    for (const mark of observation.marks) {
+      fields(mark, 'id target reason point path shape frame attachment context'+(profile?' control':''));
+      claim(mark.id);
+      requireValue(Array.isArray(mark.point) && mark.point.length === 2 &&
+        mark.point.every(x => Number.isFinite(x) && x >= 0 && x <= 1), 'Invalid region');
+      requireValue(['pin','arrow','box','freehand'].includes(mark.shape) &&
+        Array.isArray(mark.path) && mark.path.length >= 1 && mark.path.length <= 256 &&
+        mark.path.every(p => Array.isArray(p) && p.length === 2 &&
+          p.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) &&
+        JSON.stringify(mark.point) === JSON.stringify(mark.path[0]), 'Invalid annotation');
+      requireValue(Array.isArray(mark.frame) && mark.frame.length === 2 &&
+        mark.frame.every(x => Number.isFinite(x) && x > 0 && x < 20000), 'Invalid capture frame');
+      requireValue(mark.attachment === null || included.has(mark.attachment),
+        'Unapproved attachment');
+      if (profile) {
+        requireValue(mark.attachment===null && mark.context===null &&
+          JSON.stringify(mark.frame)===JSON.stringify(observation.scene.frame),'Mismatched scene');
+        profile.validateMark(mark,observation.scene);
+        continue;
+      }
+      validateContext(mark,known);
+      if (mark.attachment !== null) referenced.add(mark.attachment);
+      if (mark.target === null) safeWords(mark.reason);
+      else requireValue(mark.reason === null &&
+        known.edges.filter(([from, type]) => from === mark.target && type === 'instance-of').length === 1,
+        'Missing or ambiguous instance');
+    }
+  }
+  requireValue(referenced.size === included.size, 'Unreferenced attachment');
+  reportIndex(report);
+  return report;
+}
+function xml(value) {
+  return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+function validateContext(mark, manifest) {
+  if(mark.context === null) return;
+  requireValue(Array.isArray(mark.context) && mark.context.length === manifest.presentation.length,
+    'Invalid synthetic reconstruction');
+  for (const [i,control] of mark.context.entries()) {
+    fields(control,'target box');
+    requireValue(control.target === manifest.presentation[i].target && Array.isArray(control.box) &&
+      control.box.length===4 && control.box.every(n=>Number.isFinite(n) && n>=0 && n<=1),
+      'Unapproved reconstruction geometry');
+    const [x,y,w,h]=control.box;
+    if(control.target===mark.target) {
+      const [px,py]=mark.point;
+      requireValue(px>=x-1e-6 && px<=x+w+1e-6 && py>=y-1e-6 && py<=y+h+1e-6,
+        'Selected point outside registered control');
+    }
+    requireValue(w>0 && h>0 && x+w<=1.000001 && y+h<=1.000001,'Control outside frame');
+  }
+}
+function documentText(report) {
+  const panels = [];
+  let y = 36, number = 0;
+  function line(value, size = 17) {
+    // Fixed columns and explicit advances keep rendering independent of the viewer font.
+    const advance=size*.65, columns=Math.floor(796/advance);
+    for(const paragraph of String(value).split(/\r?\n/)){
+      const characters=Array.from(paragraph);
+      for(let i=0;i<Math.max(1,characters.length);i+=columns){
+        const row=characters.slice(i,i+columns).join('');
+        panels.push(`<text x="20" y="${y}" font-size="${size}" textLength="${Array.from(row).length*advance}" lengthAdjust="spacingAndGlyphs">${xml(row)}</text>`);
+        y+=size+8;
+      }
+    }
+  }
+  line(signature, 25);
+  line(report.id);
+  line(report.revision,14);
+  if(report.predecessor)line('Previous '+report.predecessor,14);
+  if (report.role) line('Reported by ' + report.role);
+  line(report.manifest.build, 15);
+  line('Source ' + report.manifest.source);
+  line('Definition ' + report.manifest.definition.path + ' @ ' + report.manifest.definition.blob, 12);
+  line('Renderer ' + report.manifest.renderer.path + ' @ ' + report.manifest.renderer.blob, 12);
+  line('Synthetic reconstruction · original board coordinates');
+  for (const [i,note] of report.observations.entries()) {
+    line('Observation '+(i+1),21);
+    for (const row of note.words.split(/\r?\n/))
+      for (const part of Array.from(row).join('').match(/.{1,64}/gu) || ['']) line(part);
+    for (const mark of note.marks) {
+      // Each exhibit retains its own captured frame even if the phone rotated.
+      line('#' + (++number) + ' · ' + (mark.target || mark.reason) + ' · ' + mark.shape +
+        ' · ' + mark.frame.join(' × ') + ' CSS px');
+      line(mark.context ? 'Synthetic reconstruction · registered controls' : 'Geometry only · original controls and labels unavailable',14);
+      const [w,h] = mark.frame, scale = Math.min(780/w,330/h);
+      const points = mark.path.map(([x,v]) => [18+x*w*scale,y+v*h*scale]);
+      const [x,v] = points[0], [a,b] = points.at(-1);
+      panels.push(`<rect x="18" y="${y}" width="${w*scale}" height="${h*scale}" fill="#cfe4de"/>`);
+      for(const [i,control] of (mark.context || []).entries()){
+        const [left,top,width,height]=control.box;
+        const cx=18+left*w*scale, cy=y+top*h*scale, cw=width*w*scale, ch=height*h*scale;
+        const label=report.manifest.presentation[i].label;
+        panels.push(`<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="5" fill="white" stroke="#476862"/>`,
+          `<text x="${cx+cw/2}" y="${cy+ch/2}" dominant-baseline="middle" text-anchor="middle" font-size="${Math.min(16*scale,ch*.5)}" textLength="${cw*.77}" lengthAdjust="spacingAndGlyphs">${xml(label)}</text>`);
+      }
+      let path = points;
+      if (mark.shape === 'box') path = [[x,v],[a,v],[a,b],[x,b],[x,v]];
+      if (mark.shape === 'arrow') {
+        const angle = Math.atan2(b-v,a-x);
+        path = [[x,v],[a,b],[a-12*Math.cos(angle-.5),b-12*Math.sin(angle-.5)],[a,b],
+          [a-12*Math.cos(angle+.5),b-12*Math.sin(angle+.5)]];
+      }
+      panels.push(`<polyline points="${path.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#98380c" stroke-width="3"/>`,
+        `<circle cx="${x}" cy="${v}" r="5" fill="#98380c"/>`);
+      const badgeX=Math.max(34,Math.min(18+w*scale-18,x+25));
+      const badgeY=Math.max(y+15,Math.min(y+h*scale-15,v-25));
+      panels.push(`<path d="M${x} ${v} L${badgeX} ${badgeY}" stroke="#98380c" fill="none"/>`,
+        `<rect x="${badgeX-15}" y="${badgeY-11}" width="30" height="22" rx="7" fill="#873408"/>`,
+        `<text x="${badgeX}" y="${badgeY+5}" fill="white" font-size="14" text-anchor="middle">${number}</text>`);
+      y += h*scale+26;
+      if (mark.attachment) line('Approved visual · ' + mark.attachment, 13);
+    }
+  }
+  line('Declared engineering links',22);
+  for (const edge of links(report)) line(edge.join(' → '),13);
+  return `<svg xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:840px;width:100%;height:auto" width="840" height="${Math.ceil(y)}" viewBox="0 0 840 ${Math.ceil(y)}">` +
+    '<title>Feedback document</title><metadata>' + xml(JSON.stringify(canonical(report),null,2)) +
+    '</metadata><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif">' +
+    panels.join('\n') + '</g></svg>\n';
+}
+async function reopen(text, catalog, approvedAssets = [], profile = null) {
+  requireValue(new TextEncoder().encode(text).length <= 1000000, 'File exceeds size limit');
+  // Extract only the canonical inert metadata field; never mount or load imported SVG.
+  const match = /^<svg [^>]+><title>Feedback document<\/title><metadata>([^<]*)<\/metadata>/.exec(text);
+  requireValue(match, 'Invalid document');
+  const json = match[1].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
+  const data=JSON.parse(json);
+  requireValue(data.version === (profile ? 3 : 2),'Earlier candidate or unknown version. Keep the original standalone SVG.');
+  const report = validate(data, catalog, approvedAssets, profile);
+  requireValue(report.revision === await digestRevision(report,profile?.render),'Revision digest mismatch');
+  requireValue((profile?.render ?? documentText)(report) === text, 'Preview differs from data');
+  return report;
+}
+
+const revisionPattern=/^revision\/[a-f0-9]{64}$/;
+const pendingRevision='revision/'+'0'.repeat(64);
+const byteLimit=1000000;
+const utf8 = new TextEncoder();
+function measured(report, render = documentText) {
+  const bytes=utf8.encode(render(report)).length;
+  requireValue(bytes<=byteLimit, 'Draft would use '+bytes+' of '+byteLimit+' bytes. Shorten the note, undo a mark or discard pending edits.');
+  return bytes;
+}
+async function digestRevision(report, render = documentText) {
+  const bytes=utf8.encode(render({...report,revision:pendingRevision}));
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return 'revision/'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function prepareRevision(content, previous) {
+  const result={...content,revision:pendingRevision,predecessor:previous?.predecessor ?? null};
+  if(previous) {
+    const unchanged=JSON.stringify(canonical({...result,revision:previous.revision}))===JSON.stringify(canonical(previous));
+    if(unchanged) return previous;
+    result.predecessor=previous.revision;
+  }
+  return result;
+}
+
+async function resolvePredecessor(child, archives, render = documentText){
+  if(child.predecessor===null) return {state:'root'};
+  const matches=archives.filter(r=>r.revision===child.predecessor);
+  if(!matches.length)return {state:'unavailable',revision:child.predecessor};
+  requireValue(matches.length===1 && matches[0].id===child.id &&
+    await digestRevision(matches[0],render)===child.predecessor,'Incompatible or ambiguous predecessor');
+  return {state:'resolved',report:matches[0]};
+}
+
+
+
+
+const idPattern = /^[a-z0-9/-]{1,100}$/;
+function requireValue(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function fields(value, keys) {
+  requireValue(value && typeof value === 'object' &&
+    Object.keys(value).sort().join('|') === keys.split(' ').sort().join('|'), 'Unexpected fields');
+}
+function safeWords(value) {
+  requireValue(typeof value === 'string' && value.trim() && value.length <= 2000 &&
+    !/[\u0000-\u0008\u000b-\u001f]|authorization\s*:|bearer\s+\S|gh[pousr]_|github_pat_|eyJ[\w-]+\.[\w-]+\.|password\s*[:=]/i.test(value) &&
+    !/[\u202a-\u202e\u2066-\u2069]/.test(value), 'Remove sensitive or invalid text before saving');
+}
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.keys(value).sort().map(k => [k, canonical(value[k])]));
+  return value;
+}
+function reportEdges(report) {
+  const result = [[report.id,'has-revision',report.revision], [report.revision,'observed-in',report.manifest.build],
+    [report.manifest.build,'built-from','source/'+report.manifest.source]];
+  if(report.predecessor) result.push([report.revision,'supersedes',report.predecessor]);
+  for (const note of report.observations) {
+    result.push([report.revision, 'contains', note.id]);
+    for (const mark of note.marks) {
+      result.push([note.id, 'annotates', mark.id]);
+      if (mark.attachment) result.push([mark.id,'illustrated-by',mark.attachment]);
+      if (mark.target) result.push([mark.id, 'selects', mark.target]);
+    }
+  }
+  return result;
+}
+// The scene profile materializes repeated objects under trusted control declarations.
+function occurrences(report) {
+  if (report.version !== 3) return [];
+  const owners=new Map();
+  for (const note of report.observations) for (const {target, control} of note.marks) {
+    if (!target) continue;
+    requireValue(!owners.has(target) || owners.get(target)===control,'Conflicting instance');
+    owners.set(target,control);
+  }
+  return [...owners].map(([id,control])=>[id,'instance-of',control]);
+}
+function links(report) { return [...report.manifest.edges,...occurrences(report),...reportEdges(report)]; }
+function adjacent(edges, id, reverse = false) {
+  return edges.filter(edge => edge[reverse ? 2 : 0] === id);
+}
+// IDs are lookup keys inside one composed snapshot. Entity declarations own types.
+const relations = {
+  "manifest": {
+    "instance-of":["instance","control"], "part-of":["control","feature"],
+    "offers":["feature","capability"], "defined-in":["definition","blob"],
+    "implemented-in":["binding","blob"], "expresses":["control","capability"],
+    "satisfies":["capability","requirement"], "defined-by":["capability","definition"],
+    "implemented-by":["control","binding"], "built-from":["binding","source"]
+  },
+  "report": {
+    "has-revision":["report","revision"], "supersedes":["revision","revision"],
+    "observed-in":["revision","build"], "contains":["revision","observation"],
+    "annotates":["observation","mark"], "illustrated-by":["mark","attachment"],
+    "selects":["mark","instance"], "built-from":["build","source"]
+  },
+  "ledger": {
+    "interpreted-as":["observation","triage"], "tracked-by":["triage","issue"],
+    "dodge-semantic":["control","semantic"], "addressed-by":["issue","change"],
+    "delivered-in":["change","build"], "verified-by":["change","verification"],
+    "human-verdict":["verification","verdict"]
+  }
+}
+;
+function declare(index, id, type) {
+  requireValue(typeof id === 'string' && idPattern.test(id) &&
+    id.startsWith(type + '/') && id.length>type.length+1 && !index.has(id), 'Duplicate or incompatible ' + type + ' identity');
+  index.set(id,type);
+}
+function checkEdge(index, rules, from, kind, to) {
+  const types = Object.hasOwn(rules,kind) && rules[kind];
+  requireValue(types && index.get(from) === types[0] && index.get(to) === types[1],
+    'Dangling or incompatible relationship: ' + kind);
+}
+function manifestIndex(manifest) {
+  requireValue(manifest.version === 2, 'Unsupported manifest');
+  const index = new Map(), edges = new Set(), owners = new Set();
+  const types = new Set(Object.values(relations.manifest).flat());
+  for (const node of manifest.nodes) {
+    fields(node,'id type');
+    requireValue(types.has(node.type),'Unknown manifest type');
+    declare(index,node.id,node.type);
+  }
+  for (const edge of manifest.edges) {
+    requireValue(Array.isArray(edge) && edge.length === 3,'Invalid binding');
+    checkEdge(index,relations.manifest,...edge);
+    const key=JSON.stringify(edge);
+    requireValue(!edges.has(key),'Duplicate binding');
+    edges.add(key);
+    if(edge[1]==='instance-of'){
+      requireValue(!owners.has(edge[0]),'Ambiguous instance binding');
+      owners.add(edge[0]);
+    }
+  }
+  const displayed=new Set();
+  for(const {target,label} of manifest.presentation){
+    requireValue(index.get(target)==='instance' && !displayed.has(target) &&
+      typeof label==='string' && label.length>0 && label.length<=120,'Invalid presentation binding');
+    displayed.add(target);
+  }
+  for(const [id,type] of index) if(type==='instance') requireValue(owners.has(id),'Missing instance binding');
+  requireValue(index.get('source/'+manifest.source)==='source' &&
+    [manifest.renderer,manifest.definition].every(ref=>index.get('blob/'+ref.blob)==='blob'),
+    'Missing source declaration');
+  declare(index,manifest.build,'build');
+  return index;
+}
+function reportIndex(report) {
+  const index=manifestIndex(report.manifest);
+  for (const edge of occurrences(report)) {
+    declare(index,edge[0],'instance');
+    checkEdge(index,relations.manifest,...edge);
+  }
+  declare(index,report.id,'report');
+  declare(index,report.revision,'revision');
+  if(report.predecessor) declare(index,report.predecessor,'revision');
+  for(const asset of report.attachments) declare(index,asset.id,'attachment');
+  for(const note of report.observations) {
+    declare(index,note.id,'observation');
+    for(const mark of note.marks) declare(index,mark.id,'mark');
+  }
+  for(const edge of reportEdges(report)) checkEdge(index,relations.report,...edge);
+  return index;
+}
+
+
+
+
+// The ledger's external report and manifest nodes resolve only in the named revision.
+function validateLedger(ledger,report,builds) {
+  fields(ledger,'version report revision build nodes records');
+  requireValue(ledger.version===2 && ledger.report===report.id && ledger.revision===report.revision &&
+    ledger.build===report.manifest.build,'Ledger belongs to a different report revision');
+  const index=reportIndex(report);
+  for(const build of builds) if(build.build!==report.manifest.build) declare(index,build.build,'build');
+  const allowed=new Set(['role','triage','issue','change','verification','verdict','semantic']);
+  for(const node of ledger.nodes){
+    fields(node,'id type');
+    requireValue(allowed.has(node.type),'Unsupported ledger entity');
+    declare(index,node.id,node.type);
+  }
+  for(const entry of ledger.records){
+    fields(entry,'id from kind to owner reason state');
+    declare(index,entry.id,'entry');
+    safeWords(entry.reason);
+    requireValue(index.get(entry.owner)==='role' &&
+      ['declared','demonstrated','missing','unresolved','inapplicable','unsupported'].includes(entry.state),
+      'Invalid engineering attribution');
+    if(entry.to===null) {
+      requireValue(['missing','unresolved','inapplicable','unsupported'].includes(entry.state) &&
+        Object.hasOwn(relations.ledger,entry.kind) && index.get(entry.from)===relations.ledger[entry.kind][0],
+        'Invalid unresolved relationship');
+    } else checkEdge(index,relations.ledger,entry.from,entry.kind,entry.to);
+  }
+  return ledger;
+}
+function exampleLedger(report, builds) {
+  const records=[];
+  const nodes=[['role','synthetic-reviewer'],['triage','layout'],['issue','example'],
+    ['change','reorder'],['verification','reopen'],['verdict','pending']]
+    .map(([type,key])=>({type,id:type+'/'+key}));
+  function record(from,kind,to,state,reason){
+    records.push({id:'entry/'+(records.length+1),from,kind,to,state,reason,owner:'role/synthetic-reviewer'});
+  }
+  record(report.observations[0].id,'interpreted-as','triage/layout','declared','Illustrative interpretation');
+  record('triage/layout','tracked-by','issue/example','declared','Synthetic work item');
+  record('control/advance','dodge-semantic',null,'inapplicable','Presentation-only fixture');
+  if(report.manifest.build===builds[0].build){
+    record('issue/example','addressed-by','change/reorder','declared','Rename and reverse slots');
+    record('change/reorder','delivered-in',builds[1].build,'declared','Second fixture build');
+    record('change/reorder','verified-by','verification/reopen','declared','Synthetic test case');
+    record('verification/reopen','human-verdict','verdict/pending','unresolved','Awaiting human review');
+  }
+  return validateLedger({version:2,report:report.id,revision:report.revision,build:report.manifest.build,nodes,records},report,builds);
+}
+
+
+
+const el = id => document.getElementById(id);
+const board = el('board');
+let manifest = manifests[0], draft, marks = [], saved, drawing;
+let importSequence=0, editSequence=0, editing=null, previous=null;
+const uid = scope => scope + '/' + crypto.randomUUID();
+function describe(message) { el('status').textContent = message; }
+function invalidate() { editSequence++; el('review').hidden = true; }
+function redraw() {
+  board.replaceChildren();
+  for (const slot of layouts[manifests.indexOf(manifest)].slots) {
+    const button = document.createElement('button');
+    button.textContent = layouts[manifests.indexOf(manifest)].label + ' ' + slot;
+    button.dataset.target = 'instance/' + slot;
+    button.onclick = () => { if (!draft) el('count').value = Number(el('count').value) + 1; };
+    buttons.set(button.dataset.target,button);board.append(button);
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 1000 1000'); svg.setAttribute('preserveAspectRatio','none');
+  const all = [...(draft?.observations || []).filter(n=>n.id!==editing).flatMap(n=>n.marks), ...marks];
+  for (const [index,m] of all.entries()) {
+    // Archive panels retain the original board even when the live layout changes.
+    const rect=board.getBoundingClientRect();
+    if(m.frame[0]!==rect.width || m.frame[1]!==rect.height)continue;
+    const points = m.path.map(p => p.map(x => x*1000));
+    const [x,y] = points[0], [u,v] = points.at(-1);
+    const node = name => document.createElementNS(svg.namespaceURI,name);
+    const stroke = node('polyline');
+    let outline = points;
+    if (m.shape === 'box') outline = [[x,y],[u,y],[u,v],[x,v],[x,y]];
+    if (m.shape === 'arrow') {
+      const angle = Math.atan2(v-y,u-x);
+      outline = [[x,y],[u,v],[u-28*Math.cos(angle-.5),v-28*Math.sin(angle-.5)],[u,v],
+        [u-28*Math.cos(angle+.5),v-28*Math.sin(angle+.5)]];
+    }
+    stroke.setAttribute('points',outline.map(p=>p.join(',')).join(' '));
+    stroke.setAttribute('stroke','#933300'); stroke.setAttribute('stroke-width','6'); stroke.setAttribute('fill','none');
+    const label=node('text'); label.setAttribute('x',Math.min(x,900)); label.setAttribute('y',Math.max(y,55));
+    label.setAttribute('font-size','60'); label.textContent='#'+(index+1);
+    svg.append(stroke,label);
+  }
+  board.append(svg);
+}
+function point(event) {
+  const rect = board.getBoundingClientRect();
+  return [(event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height].map(x=>Math.max(0,Math.min(1,x)));
+}
+const buttons=new Map();
+function captureFrame(){
+  const rect=board.getBoundingClientRect();
+  // Only adapter-owned button references and fixed catalog labels are eligible.
+  const context=el('context').checked ? manifest.presentation.map(({target})=>{
+    const b=buttons.get(target).getBoundingClientRect();
+    return {target,box:[(b.left-rect.left)/rect.width,(b.top-rect.top)/rect.height,
+      b.width/rect.width,b.height/rect.height]};
+  }) : null;
+  return {frame:[rect.width,rect.height],context};
+}
+function mark(target,path,capture=captureFrame()) {
+  marks.push({id:uid('mark'),target,reason:target?null:'layout gap',point:path[0],path,
+    ...capture,
+    attachment:el('swatch').checked?approvedAssets[0].id:null,shape:el('shape').value});
+  invalidate(); redraw(); describe(marks.length+' targets for this note');
+}
+board.onpointerdown = e => {
+  if (!draft) return;
+  e.preventDefault(); board.setPointerCapture(e.pointerId);
+  drawing={target:e.target.dataset.target || null,path:[point(e)],capture:captureFrame()};
+};
+board.onpointermove = e => { if(drawing && drawing.path.length<255) drawing.path.push(point(e)); };
+board.onpointercancel = () => { drawing=null; };
+board.onpointerup = e => {
+  if (!drawing) return;
+  drawing.path.push(point(e)); mark(drawing.target,drawing.path,drawing.capture); drawing=null;
+};
+board.addEventListener('click', e => { if(draft){e.preventDefault();e.stopImmediatePropagation();} },true);
+board.onkeydown = e => {
+  if (!draft || !['Enter',' '].includes(e.key)) return;
+  e.preventDefault(); const r=e.target.getBoundingClientRect();
+  mark(e.target.dataset.target || null,[point({clientX:r.x+r.width/2,clientY:r.y+r.height/2})]);
+  (board.querySelector('[data-target="'+(e.target.dataset.target || '')+'"]') || board).focus();
+};
+function displayBuild(build) {
+  const index=manifests.findIndex(item=>item.build===build);
+  requireValue(index>=0,'Original implementation unavailable');
+  drawing=null;
+  manifest=manifests[index];
+  el('build').selectedIndex=index;
+}
+function mode(active) {
+  drawing=null;
+  el('build').disabled=active; el('begin').hidden=active; el('editor').hidden=!active;
+  board.style.touchAction=active?'none':'auto'; el('file').disabled=active;
+}
+el('begin').onclick=()=>{
+  importSequence++;
+  previous=null; editing=null; draft=startReport('synthetic',manifest,[innerWidth,innerHeight]);
+  el('role').value='';marks=[];refreshNotes();invalidate();mode(true);redraw();describe('Feedback mode · counter paused');
+};
+el('build').onchange=()=>{importSequence++;displayBuild(manifests[el('build').selectedIndex].build);marks=[];redraw();};
+el('cancel').onclick=()=>{draft=null;marks=[];el('words').value='';invalidate();mode(false);redraw();describe('Draft discarded');};
+el('undo').onclick=()=>{marks.pop();invalidate();redraw();};
+el('words').oninput=invalidate;
+el('role').oninput=invalidate;
+function refreshNotes(bytes=0){
+  const select=el('notes'); select.replaceChildren();
+  for(const [i,n] of draft.observations.entries()){
+    const option=document.createElement('option');
+    option.value=n.id;option.textContent=(i+1)+'. '+n.words.slice(0,50);select.append(option);
+  }
+  el('edit').disabled=!select.length;el('remove').disabled=select.length<2;
+  el('budget').textContent=bytes.toLocaleString()+' / '+byteLimit.toLocaleString()+
+    ' bytes'+(bytes>=byteLimit*.8?' · near the limit; save this investigation before starting another.':'');
+}
+function resetPending(){
+  drawing=null;editing=null;marks=[];el('words').value='';el('role').value=draft.role || '';invalidate();redraw();
+}
+function checked(observations){
+  requireValue(draft.manifest.build===manifest.build && manifests[el('build').selectedIndex]===manifest,
+    'The displayed implementation differs from this investigation');
+  const wanted=new Set(observations.flatMap(n=>n.marks.map(m=>m.attachment)));
+  const attachments=approvedAssets.filter(asset=>wanted.has(asset.id));
+  const candidate=prepareRevision({...draft,observations,attachments,role:el('role').value || null},previous);
+  validate(candidate,manifests,approvedAssets);
+  const bytes=measured(candidate);
+  return {candidate,bytes};
+}
+function commitNotes(observations){
+  const {candidate,bytes}=checked(observations); // Includes the entire rendered envelope.
+  draft=candidate;resetPending();refreshNotes(bytes);
+}
+function keep(){
+  const note={id:editing || uid('observation'),words:el('words').value,marks};
+  commitNotes(editing?draft.observations.map(n=>n.id===editing?note:n):[...draft.observations,note]);
+}
+el('edit').onclick=guarded(()=>{
+  requireValue(!marks.length && !el('words').value,'Keep or discard pending edits first');
+  const note=draft.observations.find(n=>n.id===el('notes').value);
+  editing=note.id;marks=structuredClone(note.marks);el('words').value=note.words;invalidate();redraw();
+});
+el('remove').onclick=guarded(()=>{
+  requireValue(!marks.length && !el('words').value,'Keep or discard pending edits first');
+  commitNotes(draft.observations.filter(n=>n.id!==el('notes').value));
+});
+el('discard').onclick=()=>{resetPending();describe('Kept observations restored');};
+function guarded(fn){return async()=>{try{await fn();}catch(error){describe(error.message);}}}
+el('add').onclick=guarded(()=>{keep();describe('Note kept in this draft');});
+function show(report){
+  const rendered=documentText(report);
+  requireValue(new TextEncoder().encode(rendered).length<=1000000,'Report exceeds export size limit');
+  el('payload').textContent=rendered;
+  const img=el('exhibit');if(img.src)URL.revokeObjectURL(img.src);
+  img.src=URL.createObjectURL(new Blob([rendered],{type:'image/svg+xml'}));
+  el('review').hidden=false;el('continue').hidden=!!draft;
+  const graph=links(report);
+  const ledger=exampleLedger(report,manifests);
+  for (const entry of ledger.records) if(entry.to!==null)
+    graph.push([entry.from,entry.kind+' ('+entry.state+')',entry.to]);
+  const select=el('inspect');select.replaceChildren();
+  for(const id of new Set(graph.flatMap(([a,,b])=>[a,b]))){
+    const option=document.createElement('option');option.textContent=id;select.append(option);
+  }
+  select.onchange=()=>{el('edges').textContent=[...adjacent(graph,select.value,true),...adjacent(graph,select.value)]
+    .map(edge=>edge.join(' → ')).join('\n');};
+  select.onchange();
+}
+el('preview').onclick=guarded(async()=>{
+  if(marks.length || el('words').value) keep();
+  const {candidate,bytes}=checked(draft.observations);
+  const sequence=++editSequence;
+  const snapshot=structuredClone(candidate);
+  snapshot.revision=await digestRevision(snapshot);
+  if(sequence!==editSequence || !draft)return;
+  show(snapshot);saved=snapshot;draft=structuredClone(snapshot);refreshNotes(bytes);describe('Review the complete file before saving');
+});
+el('save').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([documentText(saved)],{type:'image/svg+xml;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='feedback-'+saved.revision.slice(-16)+'.svg';
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(draft)previous=structuredClone(saved);
+  describe('Save requested. Keep this revision before editing further.');
+};
+el('continue').onclick=()=>{
+  importSequence++;displayBuild(saved.manifest.build);
+  previous=structuredClone(saved);draft=structuredClone(saved);
+  mode(true);resetPending();refreshNotes(measured(draft));
+  describe('Editing a successor. The opened revision remains intact.');
+};
+el('file').onchange=guarded(async()=>{
+  const sequence=++importSequence;
+  const file=el('file').files[0]; if(!file)return;
+  el('file').value='';
+  requireValue(file.size<=1000000,'File exceeds size limit');
+  const bytes=await file.text();
+  if(sequence!==importSequence || draft)return;
+  const report=await reopen(bytes,manifests,approvedAssets);
+  if(sequence!==importSequence || draft)return;
+  displayBuild(report.manifest.build);saved=report;
+  marks=report.observations.flatMap(n=>n.marks);redraw();show(report);describe('Opened original synthetic reconstruction');
+});
+new ResizeObserver(()=>{drawing=null;redraw();}).observe(board);
+redraw();
+</script></html>

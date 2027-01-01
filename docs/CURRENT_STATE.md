@@ -1,5 +1,21 @@
 # TheFountain — current state and fresh-session handoff
 
+## Start here · Onboarding review · 31 December 2026
+
+**Engineering AI for the Integration Lead** · [#252](https://github.com/jmbjr/TheFountain/issues/252) selects [feedback first, then Windpost](onboarding/README.md). See the [task handoff and trial](onboarding/HANDOFF.md) and [#208 requirements comparison](onboarding/reconciliation.md). Check live main, the issue queue and the exact PR head again before relying on this snapshot.
+
+**Accepted baseline** · [TheFountain 6c49ef49](https://github.com/jmbjr/TheFountain/tree/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a) follows [roadmap #253](https://github.com/jmbjr/TheFountain/pull/253). #245 merged Galaxy exploration, #248 feedback v2 and R13, #249 CAT v1 and R14 in Edition 10, and [#251](https://github.com/jmbjr/TheFountain/pull/251) Galaxy feedback. The earlier review holds are historical. [#231](https://github.com/jmbjr/TheFountain/issues/231#remaining-checks) owns separate release and player checks. #234 retains restricted verification. DODGE master remains [581f64c](https://github.com/jmbjr/DODGE/tree/581f64cbc1be3fd0d63e2722683a8a6a02bd2e07), distinct from the conformance pin below.
+
+**Queue at review start** · #252, #208, #231, #234, #213 and #205 open. The Integration Lead retired #201 and the #223 trial, overriding #229's restart instruction. No learner verdict. [War](dodge/phase-3b-handoff.md) remains an example and #213 stays on hold. E1 draft #206 and #205 gate new collaborator access independently of onboarding.
+
+**Proposed** · `engineering/i252-onboarding` adds the task routes and Edition 11. Draft #210 is evidence only. Integration retains the decision on its registry proposal. No personal setup, role changes or playtest outcomes inferred. Refresh the portable set only from one accepted main revision.
+
+**One next action** · Independent Engineering reviewer, follow [the replay](onboarding/HANDOFF.md#independent-review) at the proposed head and flag any lost evidence. No access change is needed. Integration owns later acceptance with an actual newcomer and returning contributor. Keep #252 open.
+
+---
+
+**Historical checkpoints follow.** Dates, issue states, draft labels, holds and earlier next actions below describe those checks. The live [roadmap](../ROADMAP.md) and newer owner decisions take precedence.
+
 ## Galaxy feedback · commissioned 30 December 2026
 
 Main `6cbe0924c6f631f6ceae9742156ff980e574be1f` includes merged #248 and #249 (Edition 10). Their earlier pending descriptions below are historical. The Integration Lead selected [#250](https://github.com/jmbjr/TheFountain/issues/250) after #245 under the [#231 security baseline](https://github.com/jmbjr/TheFountain/issues/231#spacetraders-security-baseline). [Draft #251](https://github.com/jmbjr/TheFountain/pull/251) brings shared local feedback into public and isolated Galaxy. The CAT bridge imports the same v2 operations. No new governance edition. See [the game handoff](../game/spacetraders/HANDOFF.md) for evidence, gaps and independent review. Device and production decisions remain with the Lead.

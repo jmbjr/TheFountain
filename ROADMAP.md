@@ -10,7 +10,7 @@ TheFountain connects game design, reusable assets and playable builds. Our test 
 | --- | --- | --- |
 | Make or continue a game | [Start with Sammy](docs/project/START.md) or resume the last playtest. Try both outcomes of one choice, record what to keep or change, and leave the next test. | Design Lead and their assistant |
 | Try Galaxy feedback | Verify the public and isolated releases separately, then run the [phone and desktop checks](https://github.com/jmbjr/TheFountain/issues/231#remaining-checks). | Integration Lead, with Engineering verification |
-| Learn the tools | Choose the first hands-on task together for [#252](https://github.com/jmbjr/TheFountain/issues/252). A feedback walkthrough and a companion asset exercise can use synthetic examples now. | Integration Lead and Engineering |
+| Learn the tools | [Make a feedback report](docs/onboarding/feedback.md) and [try Windpost](docs/onboarding/windpost.md). Record any help needed in the [#252 trial](docs/onboarding/HANDOFF.md#human-trial). | Integration Lead and Engineering |
 
 The Design Lead chooses the game and its priorities. The Integration Lead owns shared architecture, release decisions and merges. New collaborator write access depends on E1 below. Design, read-only onboarding and local exercises can proceed independently.
 
@@ -26,9 +26,9 @@ Use those observations to choose the next improvement. Flight, trading commands,
 
 ## Onboarding · teach through a real task
 
-[#252](https://github.com/jmbjr/TheFountain/issues/252) owns the guide to finding the right document, using the tools and handing off a result. A newcomer should produce something useful, and a returning contributor should resume from the evidence without repeating setup. Record where help was needed. The one-time [welcome offer](https://github.com/jmbjr/TheFountain/issues/201) and [War learner trial](https://github.com/jmbjr/TheFountain/issues/223) were retired. The War example remains available. No learner verdict was recorded.
+[#252](https://github.com/jmbjr/TheFountain/issues/252) owns the [task guide](docs/onboarding/README.md) to finding the right document, using the tools and handing off a result. A newcomer should produce something useful, and a returning contributor should resume from the evidence without repeating setup. Record where help was needed. The one-time [welcome offer](https://github.com/jmbjr/TheFountain/issues/201) and [War learner trial](https://github.com/jmbjr/TheFountain/issues/223) were retired. The War example remains available. No learner verdict was recorded.
 
-[#208](https://github.com/jmbjr/TheFountain/issues/208) covers how Domain Leads and assistants join and work together. Compare its acceptance criteria with the [#210 pilot](https://github.com/jmbjr/TheFountain/pull/210). Preserve useful personal, shared and hybrid workflows, assistant continuity, privacy and authority boundaries. Reconcile the draft with Edition 10. Only propose retiring #210 once the replacement is accepted and any remaining work has an owner.
+[#208](https://github.com/jmbjr/TheFountain/issues/208) covers how Domain Leads and assistants join and work together. Use the [requirements comparison](docs/onboarding/reconciliation.md) to review the [#210 pilot](https://github.com/jmbjr/TheFountain/pull/210) against accepted main, including assistant continuity, privacy and authority boundaries. Only propose retiring #210 once the replacement is accepted and any remaining work has an owner.
 
 ## Reusable capabilities
 
@@ -78,7 +78,7 @@ Verify the entire phone journey through failure, recovery, closure, removal and 
 
 ## Keep the roadmap current
 
-GitHub carries decisions across sessions. [Edition 10](docs/project/START.md) is the current six-file guide. Refresh portable copies from one accepted revision. Drafts #206 and #210 predate this edition and must reconcile their overlapping changes before integration.
+GitHub carries decisions across sessions. Check [START](docs/project/START.md) on accepted main for the current six-file edition. #252 follows Edition 10 with Edition 11. Refresh portable copies from one accepted revision. Drafts #206 and #210 predate this edition and must reconcile their overlapping changes before integration.
 
 Follow [WORK](docs/project/WORK.md) and the [decision record](docs/project/DECISIONS.md). Use the [handoff guide](docs/project/HANDOFF.md) to record the owner, rationale, tested revision, limits and next reproducible step. Keep [parked projects](docs/archive/RESUME.md) off the active queue until their restart conditions are met.
 

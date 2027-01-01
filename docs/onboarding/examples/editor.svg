@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:840px;width:100%;height:auto" width="840" height="1224" viewBox="0 0 840 1224"><title>Feedback document</title><metadata>{
+  "attachments": [],
+  "id": "report/5fa2659f-4a4f-5d4c-95f1-85e18abc2d71",
+  "manifest": {
+    "build": "build/6fff2bb1d7f0643ca911cafd5967ce3253ce7e3352341e8954b53ce2f032d6e2",
+    "definition": {
+      "blob": "2933d3060d47876c5b479de95b9eaa926e79d9d9",
+      "path": "framework/cat/v1/archive.json"
+    },
+    "edges": [
+      [
+        "instance/keeper/base/1/turn-field",
+        "instance-of",
+        "control/turn-field"
+      ],
+      [
+        "control/turn-field",
+        "expresses",
+        "capability/edit-turns"
+      ],
+      [
+        "capability/edit-turns",
+        "satisfies",
+        "requirement/wait/main/1"
+      ],
+      [
+        "capability/edit-turns",
+        "defined-by",
+        "definition/rest/base/1/turns"
+      ],
+      [
+        "definition/rest/base/1/turns",
+        "defined-in",
+        "blob/2933d3060d47876c5b479de95b9eaa926e79d9d9"
+      ],
+      [
+        "control/turn-field",
+        "implemented-by",
+        "binding/editor/compact/base/1"
+      ],
+      [
+        "binding/editor/compact/base/1",
+        "implemented-in",
+        "blob/2828daa2337430411a663137dcf28a389ec994c4"
+      ],
+      [
+        "binding/editor/compact/base/1",
+        "built-from",
+        "source/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a"
+      ],
+      [
+        "capability/edit-turns",
+        "defined-by",
+        "definition/editor/e33361c5d2f2511029d06b7b7a15a395f03b47eb82b65b92756ecab8c6002fd6"
+      ],
+      [
+        "definition/editor/e33361c5d2f2511029d06b7b7a15a395f03b47eb82b65b92756ecab8c6002fd6",
+        "defined-in",
+        "blob/2933d3060d47876c5b479de95b9eaa926e79d9d9"
+      ],
+      [
+        "binding/editor/compact/base/1",
+        "implemented-in",
+        "blob/775a2e358580714db7a82a08e6854439a907710a"
+      ]
+    ],
+    "nodes": [
+      {
+        "id": "binding/editor/compact/base/1",
+        "type": "binding"
+      },
+      {
+        "id": "blob/2828daa2337430411a663137dcf28a389ec994c4",
+        "type": "blob"
+      },
+      {
+        "id": "blob/2933d3060d47876c5b479de95b9eaa926e79d9d9",
+        "type": "blob"
+      },
+      {
+        "id": "blob/775a2e358580714db7a82a08e6854439a907710a",
+        "type": "blob"
+      },
+      {
+        "id": "capability/edit-turns",
+        "type": "capability"
+      },
+      {
+        "id": "control/turn-field",
+        "type": "control"
+      },
+      {
+        "id": "definition/editor/e33361c5d2f2511029d06b7b7a15a395f03b47eb82b65b92756ecab8c6002fd6",
+        "type": "definition"
+      },
+      {
+        "id": "definition/rest/base/1/turns",
+        "type": "definition"
+      },
+      {
+        "id": "instance/keeper/base/1/turn-field",
+        "type": "instance"
+      },
+      {
+        "id": "requirement/wait/main/1",
+        "type": "requirement"
+      },
+      {
+        "id": "source/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a",
+        "type": "source"
+      }
+    ],
+    "presentation": [
+      {
+        "label": "Interval field: 3 turns",
+        "target": "instance/keeper/base/1/turn-field"
+      }
+    ],
+    "product": "windpost/editor",
+    "renderer": {
+      "blob": "2828daa2337430411a663137dcf28a389ec994c4",
+      "path": "framework/cat/v1/surfaces.py"
+    },
+    "repository": "jmbjr/TheFountain",
+    "source": "6c49ef49def6d96e9e9909dd70c552d6ab90ba8a",
+    "version": 2
+  },
+  "observations": [
+    {
+      "id": "observation/one",
+      "marks": [
+        {
+          "attachment": null,
+          "context": [
+            {
+              "box": [
+                0.1,
+                0.25,
+                0.8,
+                0.5
+              ],
+              "target": "instance/keeper/base/1/turn-field"
+            }
+          ],
+          "frame": [
+            390,
+            200
+          ],
+          "id": "mark/one",
+          "path": [
+            [
+              0.5,
+              0.5
+            ]
+          ],
+          "point": [
+            0.5,
+            0.5
+          ],
+          "reason": null,
+          "shape": "pin",
+          "target": "instance/keeper/base/1/turn-field"
+        }
+      ],
+      "words": "The interval field is hard to adjust."
+    }
+  ],
+  "predecessor": null,
+  "revision": "revision/8f9170fd7aff84a89bcc53c25bfff2fc5ef2a237ddbb99daec1aa7934c628d0c",
+  "role": "editor",
+  "version": 2,
+  "viewport": [
+    390,
+    200
+  ]
+}</metadata><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif"><text x="20" y="36" font-size="25" textLength="373.75" lengthAdjust="spacingAndGlyphs">TheFountain feedback v2</text>
+<text x="20" y="69" font-size="17" textLength="475.15000000000003" lengthAdjust="spacingAndGlyphs">report/5fa2659f-4a4f-5d4c-95f1-85e18abc2d71</text>
+<text x="20" y="94" font-size="14" textLength="664.3" lengthAdjust="spacingAndGlyphs">revision/8f9170fd7aff84a89bcc53c25bfff2fc5ef2a237ddbb99daec1aa7934c628d0c</text>
+<text x="20" y="116" font-size="17" textLength="198.9" lengthAdjust="spacingAndGlyphs">Reported by editor</text>
+<text x="20" y="141" font-size="15" textLength="682.5" lengthAdjust="spacingAndGlyphs">build/6fff2bb1d7f0643ca911cafd5967ce3253ce7e3352341e8954b53ce2f032d6e2</text>
+<text x="20" y="164" font-size="17" textLength="519.35" lengthAdjust="spacingAndGlyphs">Source 6c49ef49def6d96e9e9909dd70c552d6ab90ba8a</text>
+<text x="20" y="189" font-size="12" textLength="647.4000000000001" lengthAdjust="spacingAndGlyphs">Definition framework/cat/v1/archive.json @ 2933d3060d47876c5b479de95b9eaa926e79d9d9</text>
+<text x="20" y="209" font-size="12" textLength="624" lengthAdjust="spacingAndGlyphs">Renderer framework/cat/v1/surfaces.py @ 2828daa2337430411a663137dcf28a389ec994c4</text>
+<text x="20" y="229" font-size="17" textLength="585.6500000000001" lengthAdjust="spacingAndGlyphs">Synthetic reconstruction · original board coordinates</text>
+<text x="20" y="254" font-size="21" textLength="177.45000000000002" lengthAdjust="spacingAndGlyphs">Observation 1</text>
+<text x="20" y="283" font-size="17" textLength="408.85" lengthAdjust="spacingAndGlyphs">The interval field is hard to adjust.</text>
+<text x="20" y="308" font-size="17" textLength="696.1500000000001" lengthAdjust="spacingAndGlyphs">#1 · instance/keeper/base/1/turn-field · pin · 390 × 200 CSS px</text>
+<text x="20" y="333" font-size="14" textLength="418.59999999999997" lengthAdjust="spacingAndGlyphs">Synthetic reconstruction · registered controls</text>
+<rect x="18" y="355" width="643.5" height="330" fill="#cfe4de"/>
+<rect x="82.35" y="437.5" width="514.8" height="165" rx="5" fill="white" stroke="#476862"/>
+<text x="339.75" y="520" dominant-baseline="middle" text-anchor="middle" font-size="26.4" textLength="396.39599999999996" lengthAdjust="spacingAndGlyphs">Interval field: 3 turns</text>
+<polyline points="339.75,520" fill="none" stroke="#98380c" stroke-width="3"/>
+<circle cx="339.75" cy="520" r="5" fill="#98380c"/>
+<path d="M339.75 520 L364.75 495" stroke="#98380c" fill="none"/>
+<rect x="349.75" y="484" width="30" height="22" rx="7" fill="#873408"/>
+<text x="364.75" y="500" fill="white" font-size="14" text-anchor="middle">1</text>
+<text x="20" y="711" font-size="22" textLength="371.8" lengthAdjust="spacingAndGlyphs">Declared engineering links</text>
+<text x="20" y="741" font-size="13" textLength="574.6" lengthAdjust="spacingAndGlyphs">instance/keeper/base/1/turn-field → instance-of → control/turn-field</text>
+<text x="20" y="762" font-size="13" textLength="456.30000000000007" lengthAdjust="spacingAndGlyphs">control/turn-field → expresses → capability/edit-turns</text>
+<text x="20" y="783" font-size="13" textLength="498.55000000000007" lengthAdjust="spacingAndGlyphs">capability/edit-turns → satisfies → requirement/wait/main/1</text>
+<text x="20" y="804" font-size="13" textLength="549.2500000000001" lengthAdjust="spacingAndGlyphs">capability/edit-turns → defined-by → definition/rest/base/1/turns</text>
+<text x="20" y="825" font-size="13" textLength="752.0500000000001" lengthAdjust="spacingAndGlyphs">definition/rest/base/1/turns → defined-in → blob/2933d3060d47876c5b479de95b9eaa926e79d9d9</text>
+<text x="20" y="846" font-size="13" textLength="566.1500000000001" lengthAdjust="spacingAndGlyphs">control/turn-field → implemented-by → binding/editor/compact/base/1</text>
+<text x="20" y="867" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">binding/editor/compact/base/1 → implemented-in → blob/2828daa2337430411a663137dcf28a389ec994c4</text>
+<text x="20" y="888" font-size="13" textLength="777.4000000000001" lengthAdjust="spacingAndGlyphs">binding/editor/compact/base/1 → built-from → source/6c49ef49def6d96e9e9909dd70c552d6ab90ba8a</text>
+<text x="20" y="909" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">capability/edit-turns → defined-by → definition/editor/e33361c5d2f2511029d06b7b7a15a395f03b47e</text>
+<text x="20" y="930" font-size="13" textLength="211.25000000000003" lengthAdjust="spacingAndGlyphs">b82b65b92756ecab8c6002fd6</text>
+<text x="20" y="951" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">definition/editor/e33361c5d2f2511029d06b7b7a15a395f03b47eb82b65b92756ecab8c6002fd6 → defined-i</text>
+<text x="20" y="972" font-size="13" textLength="414.05000000000007" lengthAdjust="spacingAndGlyphs">n → blob/2933d3060d47876c5b479de95b9eaa926e79d9d9</text>
+<text x="20" y="993" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">binding/editor/compact/base/1 → implemented-in → blob/775a2e358580714db7a82a08e6854439a907710a</text>
+<text x="20" y="1014" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">report/5fa2659f-4a4f-5d4c-95f1-85e18abc2d71 → has-revision → revision/8f9170fd7aff84a89bcc53c2</text>
+<text x="20" y="1035" font-size="13" textLength="338.00000000000006" lengthAdjust="spacingAndGlyphs">5bfff2fc5ef2a237ddbb99daec1aa7934c628d0c</text>
+<text x="20" y="1056" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">revision/8f9170fd7aff84a89bcc53c25bfff2fc5ef2a237ddbb99daec1aa7934c628d0c → observed-in → buil</text>
+<text x="20" y="1077" font-size="13" textLength="557.7" lengthAdjust="spacingAndGlyphs">d/6fff2bb1d7f0643ca911cafd5967ce3253ce7e3352341e8954b53ce2f032d6e2</text>
+<text x="20" y="1098" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">build/6fff2bb1d7f0643ca911cafd5967ce3253ce7e3352341e8954b53ce2f032d6e2 → built-from → source/6</text>
+<text x="20" y="1119" font-size="13" textLength="329.55000000000007" lengthAdjust="spacingAndGlyphs">c49ef49def6d96e9e9909dd70c552d6ab90ba8a</text>
+<text x="20" y="1140" font-size="13" textLength="794.3000000000001" lengthAdjust="spacingAndGlyphs">revision/8f9170fd7aff84a89bcc53c25bfff2fc5ef2a237ddbb99daec1aa7934c628d0c → contains → observa</text>
+<text x="20" y="1161" font-size="13" textLength="67.60000000000001" lengthAdjust="spacingAndGlyphs">tion/one</text>
+<text x="20" y="1182" font-size="13" textLength="321.1" lengthAdjust="spacingAndGlyphs">observation/one → annotates → mark/one</text>
+<text x="20" y="1203" font-size="13" textLength="456.30000000000007" lengthAdjust="spacingAndGlyphs">mark/one → selects → instance/keeper/base/1/turn-field</text></g></svg>
