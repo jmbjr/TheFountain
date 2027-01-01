@@ -22,6 +22,8 @@ Engineering delivery authority and scope / branch, draft PR URL and exact head S
 Closeout: decision owner/source, rationale, rejected alternatives, deferred/reopen, evidence and exact revision, artifacts/access, next reproducible step
 ```
 
+For a first exercise, [keep a short note](../onboarding/resume.md#keep-a-note). A returning contributor should be able to replay one choice from the note. Keep actual capability, granted authority, current access and compatibility separate. The [optional personal handoff](../onboarding/assistants.md#personal-bootstrap) can stay private. Check the destination and have the human review any transfer.
+
 ### Shared checkpoint versus game handoff
 
 `docs/CURRENT_STATE.md` is the durable **cross-project** starting point: verified main revision, active requests and PRs, outstanding decisions, engineering priorities, latest handoff locations and one next action. It is a dated snapshot, not a substitute for checking live GitHub at the next session. Keep game-specific design, tests and local next steps beside the game/PR, and link them from current state when needed. Never upload private content to this public repository without its owner's permission.

@@ -1,6 +1,12 @@
 # TheFountain
 
-**Design Lead?** Once access is ready, send Sammy this one line.
+**[Choose a first task or pick up where you left off](docs/onboarding/README.md)**
+
+[Mark a confusing button](docs/onboarding/feedback.md) · [Change a shared ability](docs/onboarding/windpost.md) · [Use your own assistant](docs/onboarding/assistants.md) · [What works today?](docs/onboarding/map.md)
+
+Start with a phone, a browser and an idea. The first exercises need no account or development tools.
+
+**Design Lead working with Sammy?** Send this one line.
 
 > Sammy, read `docs/project/START.md` in `jmbjr/TheFountain` and help me make my game.
 

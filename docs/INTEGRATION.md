@@ -1,6 +1,8 @@
 # Integration Lead checklist
 
-## Before onboarding
+[Try a task](onboarding/README.md) or [resume a result](onboarding/resume.md) before setup. These exercises and the [invitation for other domains](onboarding/assistants.md#one-invitation) are independent of shared write access.
+
+## Before collaborator write access
 
 1. Review the [six answers](https://github.com/jmbjr/TheFountain/issues/199#issuecomment-7665710835) and [versioned decisions](project/DECISIONS.md). **PR #200 is already merged**; recheck live accepted main and the existing release job/deployment. Do not confuse a PR from this transition with a working preview service.
 2. Let the Design Lead verify Codex can create, read and write a test repository they control. That proves basic setup only. First-turn design can proceed in chat even if installation or access is incomplete.
@@ -13,7 +15,7 @@
 
 ## First-session acceptance
 
-Use a fresh conversation with no issue number in the prompt. Confirm Sammy discovers the open welcome offer through the queue, asks about the designer’s own game and can try a choice without selecting a reference project. Leave a replayable note with a next test. Start again with that note. Success means Sammy resumes the designer’s work without repeating the welcome exercise. Once completed or declined, an authorized participant can close the offer with a non-sensitive outcome.
+Start in a fresh conversation without an issue number. Check that Sammy asks about the designer's own game and can try a choice. Leave a replayable note. Resume from the note without repeating the welcome. The Integration Lead retired #201 and #223, including the #229 restart. Use the [#252 trial](onboarding/HANDOFF.md#human-trial) and [#208 pilot cases](onboarding/reconciliation.md#pilot-evidence) for new evidence. Keep actual assistance, learner outcomes and device observations separate from automation.
 
 ## Organizational memory and documentation acceptance
 
@@ -34,11 +36,11 @@ For **#204**, a direct, explicit, scoped instruction to implement ordinary publi
 
 For **#203**, both assistants answer the exact **“Perform session closeout. Is this conversation safe to delete?”** request using the [WORK procedure](project/WORK.md) and [HANDOFF format](project/HANDOFF.md). Verify authority, decision, rationale and rejected alternatives, artifact/test revisions, successor access and next reproducible action. Test the **🟢** verified accepted accessible-record case (fresh chat identifies decision, reason, owner and next test), **🟡** fully recorded but **unmerged PR**, and **🔴** design decision only in chat. Missing or conflicting records prevent green. Use the most protective verdict; only the human chooses deletion. No implied publication or merge.
 
-**Cross-work dependency example at verified baseline `760b7eaa`:** R7/#202 is merged; #201 optional Sammy offer, #203/#204 governance and #205 Beta gate are open; there was **no open PR nor verifiable published E1 implementation**. The report of an E1 private candidate is not proof of public delivery. E1 **source draft/validation** can proceed independently of this documentation, subject to specific E1 direction. [#205](https://github.com/jmbjr/TheFountain/issues/205) is a **hard prerequisite to E1 production protection, publication cutover and collaborator write access**, **not** to draft work. E1-first versus E2 rollout is preferred order; E3 validator work is separately schedulable. Re-query live issues, PRs and rulesets before treating the example as current.
+**Historical cross-work example at baseline `760b7eaa`:** R7/#202 is merged; #201 optional Sammy offer, #203/#204 governance and #205 Beta gate are open; there was **no open PR nor verifiable published E1 implementation**. The report of an E1 private candidate is not proof of public delivery. E1 **source draft/validation** can proceed independently of this documentation, subject to specific E1 direction. [#205](https://github.com/jmbjr/TheFountain/issues/205) is a **hard prerequisite to E1 production protection, publication cutover and collaborator write access**, **not** to draft work. E1-first versus E2 rollout is preferred order; E3 validator work is separately schedulable. Re-query live issues, PRs and rulesets before treating the example as current.
 
 **Portable history.** #207 advanced Edition 3 to 4. #211 accepted the Edition 5 status correction. Neither changed the prior distinction between a merged implementation, issue closure and human evidence.
 
-**Edition reconciliation.** E3 (#212) advanced to Edition 8. #248 merged Edition 9 and R13 for #246. #249 proposes Edition 10 and R14 for #247. Independent drafts #206 (6, R10–R11) and #210 (7, R12) remain outside this change. Before any later integration reconcile all six files and numbering with actual main. Preserve newer decisions and reissue a changed set under the next unused edition.
+**Edition reconciliation.** E3 (#212) advanced to Edition 8. #248 merged Edition 9 and R13. #249 merged Edition 10 and R14. #252 uses Edition 11 and R15 for the documentation route. Independent drafts #206 (6, R10–R11) and #210 (7, R12) retain their own reservations. Recheck accepted main, scope, the six files and overlapping drafts before integration. The [comparison](onboarding/reconciliation.md) leaves adoption of any broader policy to Integration.
 
 ## Routing and audit
 

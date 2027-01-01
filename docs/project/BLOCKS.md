@@ -2,6 +2,8 @@
 
 Start with the Design Lead’s game. During a draft, try the smallest useful experiment and keep a list of differences. Before integration, show what connects, what remains provisional and what needs help. An unsupported player need is worth reporting even without a design for the missing block. Look up one example. Say what it does, what must change for this game and what has yet to be demonstrated. With only the phone copy available, treat code claims as reference examples until the relevant revision is checked.
 
+Prefer a short exercise? [Mark a control or a gap](../onboarding/feedback.md) or [try a shared cooldown](../onboarding/windpost.md). These are examples. Use the creator’s own task in another domain. A working game pattern alone cannot establish support for an art or audio workflow.
+
 ## Pick a starting point
 
 | Player need | Demonstrated pattern | Where to inspect and where it stops |

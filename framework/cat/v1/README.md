@@ -1,6 +1,6 @@
 # Custom Asset Tool · contract v1
 
-This is the technical contract for #247. [R14](../../../docs/project/DECISIONS.md) records the proposal and authority. Check [#249](https://github.com/jmbjr/TheFountain/pull/249) against live main. The Integration Lead approves shared architecture. A Design Lead decides what the asset should do.
+This is the technical contract for #247. [R14](../../../docs/project/DECISIONS.md) records the decision merged in [#249](https://github.com/jmbjr/TheFountain/pull/249). For a first exercise, [try Windpost](../../../docs/onboarding/windpost.md). The Integration Lead approves shared architecture. A Design Lead decides what the asset should do.
 
 ## Try one change
 

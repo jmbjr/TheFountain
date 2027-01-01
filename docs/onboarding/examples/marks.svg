@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="248" viewBox="0 0 400 248" role="img" aria-labelledby="title desc">
+  <title id="title">One mark names a button. Another marks a gap.</title>
+  <desc id="desc">Reading guide for the first two callouts in north.svg. The first mark is at the center of Advance north. The second is halfway between the two buttons after rotation.</desc>
+  <!-- Horizontal positions from the registered bounds and points in
+       framework/feedback/examples/review-248/feedback-review.svg.
+       Both center lines span 360 units. Heights and captions are schematic. -->
+  <rect width="400" height="248" rx="12" fill="#f6f5ef"/>
+  <g font-family="sans-serif" fill="#193a35" font-size="16">
+    <g font-weight="bold">
+      <text x="20" y="30">1   I expected a separate count for north.</text>
+      <text x="20" y="149">2   I looked here for a reset button.</text>
+    </g>
+    <g fill="#cfe4de">
+      <rect x="20" y="44" width="360" height="70" rx="8"/>
+      <rect x="20" y="163" width="360" height="70" rx="8"/>
+    </g>
+    <g fill="white" stroke="#476862">
+      <rect x="41.67" y="56" width="138.13" height="46" rx="6"/>
+      <rect x="219.12" y="56" width="139.20" height="46" rx="6"/>
+      <rect x="79.42" y="175" width="61.81" height="46" rx="6"/>
+      <rect x="258.28" y="175" width="62.29" height="46" rx="6"/>
+    </g>
+    <g font-size="15">
+      <text x="58" y="97">Advance north</text>
+      <text x="236" y="97">Advance south</text>
+      <text x="91" y="203">North</text>
+      <text x="269" y="203">South</text>
+    </g>
+    <g fill="#8b330a" stroke="#8b330a" stroke-width="2">
+      <path d="M110.72 79 L143 51 H171 M200 198 L226 174" fill="none"/>
+      <circle cx="110.72" cy="79" r="4"/>
+      <circle cx="200" cy="198" r="4"/>
+      <circle cx="171" cy="51" r="12"/>
+      <circle cx="226" cy="174" r="12"/>
+    </g>
+    <g font-weight="bold" fill="white">
+      <text x="166" y="57">1</text>
+      <text x="221" y="180">2</text>
+    </g>
+  </g>
+</svg>

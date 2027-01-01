@@ -119,6 +119,30 @@ def exercise(browser, directory, touch):
     context.close()
 
 
+
+def onboarding_samples(browser, touch):
+    """Open the actual archived guide, including both sides of the revision comparison."""
+    samples = ROOT / "docs/onboarding/examples"
+    context = browser.new_context(offline=True, has_touch=touch,
+                                  viewport={"width": 390 if touch else 1100, "height": 810})
+    page = context.new_page()
+    for name, hits in (("north.svg", 2), ("north-revised.svg", 1)):
+        page.goto((samples / "counter-bench.html").as_uri())
+        page.locator("#build").select_option(index=1)
+        page.locator("#file").set_input_files(samples / name)
+        expect(page.locator("#review")).to_be_visible()
+        assert page.locator("#payload").text_content() == (samples / name).read_text(encoding="utf8")
+        expect(page.locator("#build")).to_have_value("Original")
+        page.locator("#inspect").select_option("instance/north")
+        edges = page.locator("#edges").text_content()
+        assert edges.count("→ selects → instance/north") == hits
+        assert "instance/north → instance-of → control/advance" in edges
+        page.locator("#inspect").select_option("binding/browser")
+        assert "source/6c49ef49" in page.locator("#edges").text_content()
+        page.reload()
+    context.close()
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as automation:
         directory = Path(tmp)
@@ -126,6 +150,7 @@ if __name__ == "__main__":
         browser = automation.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         for touch in (False, True):
             exercise(browser, directory, touch)
+            onboarding_samples(browser, touch)
             print("PASS", "390px touch" if touch else "1100px desktop")
         output = Path(os.getenv("FEEDBACK_EVIDENCE_DIR", str(directory)))
         visual_evidence(browser, directory / "bench.html", output)

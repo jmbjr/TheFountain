@@ -1,5 +1,7 @@
 # Phase 4A — isolate two decisions on one pinned study
 
+**31 December 2026** · The [roadmap](../../ROADMAP.md) records delivered rule isolation and the independent hold on #213. The [War trial](phase-3b-handoff.md) was retired without a learner verdict. The #223 deferral and candidate status below are historical.
+
 **Voice:** Engineering AI. **Human owner / authority:** Integration Lead, direct scoped instruction 22 December 2026 (America/Los_Angeles), [#227](https://github.com/jmbjr/TheFountain/issues/227) and [#213](https://github.com/jmbjr/TheFountain/issues/213). Candidate only on `engineering/i227-rule-isolation`; no architecture or design acceptance. #223 physical-phone and unaided learner checks remain deferred under merged #229; see [War handoff](phase-3b-handoff.md).
 
 ## Source authority and reconciliation

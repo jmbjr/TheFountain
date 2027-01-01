@@ -1,5 +1,7 @@
 # Phase 3B — War browser teaching round (#222, #213)
 
+**31 December 2026 · Trial retired.** The Integration Lead [retired the remaining #223 phone and learner trial](https://github.com/jmbjr/TheFountain/issues/223), superseding the deferred restart in #229. It offered limited evidence for onboarding. No learner verdict. Keep the [round](../../war/learn.html) and [facilitator notes](../../war/facilitator.html) as examples. Use [#252 tasks](../onboarding/README.md) for onboarding. #213 retains its separate reuse goals. The checkpoints below are historical.
+
 ## War walkthrough delivered · human acceptance deferred · 22 December 2026
 
 **Voice** · Engineering AI · **Owner** · Integration Lead · [Tracker #213](https://github.com/jmbjr/TheFountain/issues/213) · [Acceptance #223](https://github.com/jmbjr/TheFountain/issues/223)
@@ -8,7 +10,7 @@
 
 **Integration Lead decision · 22 December 2026** (paraphrased by Engineering AI) · Defer the physical-phone check and unaided learner acceptance. The guide remains delivered. No human pass, failure or observations are recorded. Familiarity with ordinary cards could explain a successful prediction without showing whether someone can compose a game. This does not block #227 or #228.
 
-**Restart** · When the Integration Lead and a Design Lead choose a real design exercise, revisit #223. A War variant is an option. No game or rule is assigned. Agree on the task and assistance allowed, then observe which existing facts the designer reuses, what they change, what they predict should stay fixed and how they verify it. Record assistance separately from unaided work. Decide explicitly whether the original walkthrough trial is still useful or should be superseded. With permission, retain only anonymous evidence, revise confusing steps and recheck. A guided design session alone cannot establish unaided acceptance.
+**Former restart, superseded** · When the Integration Lead and a Design Lead choose a real design exercise, revisit #223. A War variant is an option. No game or rule is assigned. Agree on the task and assistance allowed, then observe which existing facts the designer reuses, what they change, what they predict should stay fixed and how they verify it. Record assistance separately from unaided work. Decide explicitly whether the original walkthrough trial is still useful or should be superseded. With permission, retain only anonymous evidence, revise confusing steps and recheck. A guided design session alone cannot establish unaided acceptance.
 
 **Next action** · Integration Lead sends the [#227 implementation prompt](https://github.com/jmbjr/TheFountain/issues/227#implementation-prompt) to a fresh Engineering chat. #228 can proceed independently with separate authorization. Neither example chooses the next game.
 

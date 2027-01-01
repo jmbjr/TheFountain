@@ -2,6 +2,8 @@
 
 For the Design Lead, begin at [START](docs/project/START.md). Both pairs follow [WORK](docs/project/WORK.md); review [decisions](docs/project/DECISIONS.md), [building blocks](docs/project/BLOCKS.md) and the [handoff guide](docs/project/HANDOFF.md). The persistent, repository-wide resume point is [CURRENT_STATE](docs/CURRENT_STATE.md). The Integration Lead's audit is in [INTEGRATION](docs/INTEGRATION.md).
 
+For new or returning contributors, [choose a task](docs/onboarding/README.md) or use the [personal assistant invitation](docs/onboarding/assistants.md#one-invitation). Preserve the established pair and private context. Check roles and actual access independently. The onboarding examples propose no new permissions.
+
 ## Start of every session: reconcile before acting
 
 1. Read the **live repository**: current default-branch SHA, active PRs (including drafts and review state), outstanding issues and relevant replies, and the current-state and task/game handoffs. Check recently merged/closed work when it affects the next action.
